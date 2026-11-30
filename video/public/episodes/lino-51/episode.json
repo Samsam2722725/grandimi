@@ -224,7 +224,7 @@
         ],
         "fleches": [],
         "ballon": {
-          "fichier": "ballon_15.png",
+          "fichier": "ballon_14.png",
           "a": "age:14",
           "fin": "age:14+30",
           "chute": true,

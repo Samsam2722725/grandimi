@@ -1,0 +1,543 @@
+{
+  "fps": 30,
+  "totalFrames": 1056,
+  "audio": "voice/voix.wav",
+  "lines": [
+    {
+      "id": "hook",
+      "text": "Prédiction taille maximum de nos commentaires, partie 53.",
+      "from": 2,
+      "duration": 93,
+      "words": [
+        {
+          "w": "Prédiction",
+          "f": 2
+        },
+        {
+          "w": "taille",
+          "f": 19
+        },
+        {
+          "w": "maximum",
+          "f": 26
+        },
+        {
+          "w": "de",
+          "f": 38
+        },
+        {
+          "w": "nos",
+          "f": 43
+        },
+        {
+          "w": "commentaires,",
+          "f": 48
+        },
+        {
+          "w": "partie",
+          "f": 65
+        },
+        {
+          "w": "53.",
+          "f": 77
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "text": "Aujourd'hui, c'est au tour de Nino.",
+      "from": 96,
+      "duration": 40,
+      "words": [
+        {
+          "w": "Aujourd'hui,",
+          "f": 96
+        },
+        {
+          "w": "c'est",
+          "f": 108
+        },
+        {
+          "w": "au",
+          "f": 113
+        },
+        {
+          "w": "tour",
+          "f": 118
+        },
+        {
+          "w": "de",
+          "f": 120
+        },
+        {
+          "w": "Nino.",
+          "f": 125
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "text": "À 16 ans, Nino mesure 1m67.",
+      "from": 137,
+      "duration": 66,
+      "words": [
+        {
+          "w": "À",
+          "f": 137
+        },
+        {
+          "w": "16",
+          "f": 142
+        },
+        {
+          "w": "ans,",
+          "f": 149
+        },
+        {
+          "w": "Nino",
+          "f": 154
+        },
+        {
+          "w": "mesure",
+          "f": 168
+        },
+        {
+          "w": "1m67.",
+          "f": 178
+        }
+      ]
+    },
+    {
+      "id": "norme",
+      "text": "Ce qui est un peu petit pour son âge.",
+      "from": 204,
+      "duration": 51,
+      "words": [
+        {
+          "w": "Ce",
+          "f": 204
+        },
+        {
+          "w": "qui",
+          "f": 209
+        },
+        {
+          "w": "est",
+          "f": 211
+        },
+        {
+          "w": "un",
+          "f": 216
+        },
+        {
+          "w": "peu",
+          "f": 232
+        },
+        {
+          "w": "petit",
+          "f": 236
+        },
+        {
+          "w": "pour",
+          "f": 244
+        },
+        {
+          "w": "son",
+          "f": 246
+        },
+        {
+          "w": "âge.",
+          "f": 248
+        }
+      ]
+    },
+    {
+      "id": "predit",
+      "text": "Selon le site Grandimi, sa taille adulte prédite est de 1m78,",
+      "from": 256,
+      "duration": 112,
+      "words": [
+        {
+          "w": "Selon",
+          "f": 256
+        },
+        {
+          "w": "le",
+          "f": 263
+        },
+        {
+          "w": "site",
+          "f": 265
+        },
+        {
+          "w": "Grandimi,",
+          "f": 272
+        },
+        {
+          "w": "sa",
+          "f": 294
+        },
+        {
+          "w": "taille",
+          "f": 296
+        },
+        {
+          "w": "adulte",
+          "f": 304
+        },
+        {
+          "w": "prédite",
+          "f": 316
+        },
+        {
+          "w": "est",
+          "f": 330
+        },
+        {
+          "w": "de",
+          "f": 332
+        },
+        {
+          "w": "1m78,",
+          "f": 335
+        }
+      ]
+    },
+    {
+      "id": "habitudes",
+      "text": "et avec les bonnes habitudes, Nino pourrait atteindre 1m82,",
+      "from": 368,
+      "duration": 93,
+      "words": [
+        {
+          "w": "et",
+          "f": 368
+        },
+        {
+          "w": "avec",
+          "f": 373
+        },
+        {
+          "w": "les",
+          "f": 378
+        },
+        {
+          "w": "bonnes",
+          "f": 380
+        },
+        {
+          "w": "habitudes,",
+          "f": 388
+        },
+        {
+          "w": "Nino",
+          "f": 400
+        },
+        {
+          "w": "pourrait",
+          "f": 414
+        },
+        {
+          "w": "atteindre",
+          "f": 424
+        },
+        {
+          "w": "1m82,",
+          "f": 433
+        }
+      ]
+    },
+    {
+      "id": "optim",
+      "text": "donc 4 cm de croissance supplémentaire grâce à l'optimisation de sa croissance.",
+      "from": 463,
+      "duration": 124,
+      "words": [
+        {
+          "w": "donc",
+          "f": 463
+        },
+        {
+          "w": "4",
+          "f": 472
+        },
+        {
+          "w": "cm",
+          "f": 479
+        },
+        {
+          "w": "de",
+          "f": 496
+        },
+        {
+          "w": "croissance",
+          "f": 499
+        },
+        {
+          "w": "supplémentaire",
+          "f": 511
+        },
+        {
+          "w": "grâce",
+          "f": 532
+        },
+        {
+          "w": "à",
+          "f": 539
+        },
+        {
+          "w": "l'optimisation",
+          "f": 542
+        },
+        {
+          "w": "de",
+          "f": 563
+        },
+        {
+          "w": "sa",
+          "f": 568
+        },
+        {
+          "w": "croissance.",
+          "f": 573
+        }
+      ]
+    },
+    {
+      "id": "pct",
+      "text": "Actuellement, Nino est plus grand que 25,6% des personnes de son âge,",
+      "from": 587,
+      "duration": 123,
+      "words": [
+        {
+          "w": "Actuellement,",
+          "f": 587
+        },
+        {
+          "w": "Nino",
+          "f": 604
+        },
+        {
+          "w": "est",
+          "f": 621
+        },
+        {
+          "w": "plus",
+          "f": 623
+        },
+        {
+          "w": "grand",
+          "f": 628
+        },
+        {
+          "w": "que",
+          "f": 635
+        },
+        {
+          "w": "25,6%",
+          "f": 640
+        },
+        {
+          "w": "des",
+          "f": 679
+        },
+        {
+          "w": "personnes",
+          "f": 683
+        },
+        {
+          "w": "de",
+          "f": 691
+        },
+        {
+          "w": "son",
+          "f": 693
+        },
+        {
+          "w": "âge,",
+          "f": 698
+        }
+      ]
+    },
+    {
+      "id": "fini",
+      "text": "et il a déjà terminé 93,8% de sa croissance.",
+      "from": 711,
+      "duration": 97,
+      "words": [
+        {
+          "w": "et",
+          "f": 711
+        },
+        {
+          "w": "il",
+          "f": 716
+        },
+        {
+          "w": "a",
+          "f": 721
+        },
+        {
+          "w": "déjà",
+          "f": 723
+        },
+        {
+          "w": "terminé",
+          "f": 730
+        },
+        {
+          "w": "93,8%",
+          "f": 745
+        },
+        {
+          "w": "de",
+          "f": 788
+        },
+        {
+          "w": "sa",
+          "f": 790
+        },
+        {
+          "w": "croissance.",
+          "f": 795
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Si tu veux connaître ton potentiel de taille,",
+      "from": 809,
+      "duration": 52,
+      "words": [
+        {
+          "w": "Si",
+          "f": 809
+        },
+        {
+          "w": "tu",
+          "f": 814
+        },
+        {
+          "w": "veux",
+          "f": 817
+        },
+        {
+          "w": "connaître",
+          "f": 821
+        },
+        {
+          "w": "ton",
+          "f": 831
+        },
+        {
+          "w": "potentiel",
+          "f": 836
+        },
+        {
+          "w": "de",
+          "f": 848
+        },
+        {
+          "w": "taille,",
+          "f": 850
+        }
+      ]
+    },
+    {
+      "id": "com",
+      "text": "écrivez votre âge et votre taille actuelle en commentaire sous cette vidéo,",
+      "from": 862,
+      "duration": 96,
+      "words": [
+        {
+          "w": "écrivez",
+          "f": 862
+        },
+        {
+          "w": "votre",
+          "f": 877
+        },
+        {
+          "w": "âge",
+          "f": 881
+        },
+        {
+          "w": "et",
+          "f": 886
+        },
+        {
+          "w": "votre",
+          "f": 891
+        },
+        {
+          "w": "taille",
+          "f": 896
+        },
+        {
+          "w": "actuelle",
+          "f": 903
+        },
+        {
+          "w": "en",
+          "f": 913
+        },
+        {
+          "w": "commentaire",
+          "f": 928
+        },
+        {
+          "w": "sous",
+          "f": 940
+        },
+        {
+          "w": "cette",
+          "f": 944
+        },
+        {
+          "w": "vidéo,",
+          "f": 949
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "text": "ou va directement sur grandimi.com pour tout avoir.",
+      "from": 959,
+      "duration": 94,
+      "words": [
+        {
+          "w": "ou",
+          "f": 959
+        },
+        {
+          "w": "va",
+          "f": 964
+        },
+        {
+          "w": "directement",
+          "f": 968
+        },
+        {
+          "w": "sur",
+          "f": 978
+        },
+        {
+          "w": "grandimi.com",
+          "f": 985
+        },
+        {
+          "w": "pour",
+          "f": 1019
+        },
+        {
+          "w": "tout",
+          "f": 1024
+        },
+        {
+          "w": "avoir.",
+          "f": 1031
+        }
+      ]
+    }
+  ]
+}
