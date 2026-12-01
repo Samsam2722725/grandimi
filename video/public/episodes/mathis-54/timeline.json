@@ -1,0 +1,543 @@
+{
+  "fps": 30,
+  "totalFrames": 1081,
+  "audio": "voice/voix.wav",
+  "lines": [
+    {
+      "id": "hook",
+      "text": "Prédiction taille maximum de nos commentaires, partie 54.",
+      "from": 0,
+      "duration": 95,
+      "words": [
+        {
+          "w": "Prédiction",
+          "f": 0
+        },
+        {
+          "w": "taille",
+          "f": 17
+        },
+        {
+          "w": "maximum",
+          "f": 26
+        },
+        {
+          "w": "de",
+          "f": 41
+        },
+        {
+          "w": "nos",
+          "f": 43
+        },
+        {
+          "w": "commentaires,",
+          "f": 48
+        },
+        {
+          "w": "partie",
+          "f": 65
+        },
+        {
+          "w": "54.",
+          "f": 77
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "text": "Aujourd'hui, c'est au tour de Mathis.",
+      "from": 96,
+      "duration": 49,
+      "words": [
+        {
+          "w": "Aujourd'hui,",
+          "f": 96
+        },
+        {
+          "w": "c'est",
+          "f": 110
+        },
+        {
+          "w": "au",
+          "f": 118
+        },
+        {
+          "w": "tour",
+          "f": 120
+        },
+        {
+          "w": "de",
+          "f": 127
+        },
+        {
+          "w": "Mathis.",
+          "f": 127
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "text": "À 15 ans, Mathis mesure 1m71.",
+      "from": 146,
+      "duration": 81,
+      "words": [
+        {
+          "w": "À",
+          "f": 146
+        },
+        {
+          "w": "15",
+          "f": 151
+        },
+        {
+          "w": "ans,",
+          "f": 158
+        },
+        {
+          "w": "Mathis",
+          "f": 163
+        },
+        {
+          "w": "mesure",
+          "f": 180
+        },
+        {
+          "w": "1m71.",
+          "f": 190
+        }
+      ]
+    },
+    {
+      "id": "norme",
+      "text": "Ce qui est un peu petit pour son âge.",
+      "from": 228,
+      "duration": 42,
+      "words": [
+        {
+          "w": "Ce",
+          "f": 228
+        },
+        {
+          "w": "qui",
+          "f": 233
+        },
+        {
+          "w": "est",
+          "f": 235
+        },
+        {
+          "w": "un",
+          "f": 240
+        },
+        {
+          "w": "peu",
+          "f": 242
+        },
+        {
+          "w": "petit",
+          "f": 245
+        },
+        {
+          "w": "pour",
+          "f": 252
+        },
+        {
+          "w": "son",
+          "f": 257
+        },
+        {
+          "w": "âge.",
+          "f": 262
+        }
+      ]
+    },
+    {
+      "id": "predit",
+      "text": "Selon le site Grandimi, sa taille adulte prédite est de 1m84,",
+      "from": 271,
+      "duration": 119,
+      "words": [
+        {
+          "w": "Selon",
+          "f": 271
+        },
+        {
+          "w": "le",
+          "f": 278
+        },
+        {
+          "w": "site",
+          "f": 281
+        },
+        {
+          "w": "Grandimi,",
+          "f": 288
+        },
+        {
+          "w": "sa",
+          "f": 312
+        },
+        {
+          "w": "taille",
+          "f": 317
+        },
+        {
+          "w": "adulte",
+          "f": 324
+        },
+        {
+          "w": "prédite",
+          "f": 336
+        },
+        {
+          "w": "est",
+          "f": 350
+        },
+        {
+          "w": "de",
+          "f": 353
+        },
+        {
+          "w": "1m84,",
+          "f": 358
+        }
+      ]
+    },
+    {
+      "id": "habitudes",
+      "text": "et avec les bonnes habitudes, Mathis pourrait atteindre 1m87,",
+      "from": 391,
+      "duration": 101,
+      "words": [
+        {
+          "w": "et",
+          "f": 391
+        },
+        {
+          "w": "avec",
+          "f": 396
+        },
+        {
+          "w": "les",
+          "f": 401
+        },
+        {
+          "w": "bonnes",
+          "f": 403
+        },
+        {
+          "w": "habitudes,",
+          "f": 410
+        },
+        {
+          "w": "Mathis",
+          "f": 425
+        },
+        {
+          "w": "pourrait",
+          "f": 442
+        },
+        {
+          "w": "atteindre",
+          "f": 449
+        },
+        {
+          "w": "1m87,",
+          "f": 461
+        }
+      ]
+    },
+    {
+      "id": "optim",
+      "text": "donc 3 cm de croissance supplémentaire grâce à l'optimisation de sa croissance.",
+      "from": 493,
+      "duration": 124,
+      "words": [
+        {
+          "w": "donc",
+          "f": 493
+        },
+        {
+          "w": "3",
+          "f": 505
+        },
+        {
+          "w": "cm",
+          "f": 512
+        },
+        {
+          "w": "de",
+          "f": 529
+        },
+        {
+          "w": "croissance",
+          "f": 532
+        },
+        {
+          "w": "supplémentaire",
+          "f": 544
+        },
+        {
+          "w": "grâce",
+          "f": 565
+        },
+        {
+          "w": "à",
+          "f": 572
+        },
+        {
+          "w": "l'optimisation",
+          "f": 575
+        },
+        {
+          "w": "de",
+          "f": 594
+        },
+        {
+          "w": "sa",
+          "f": 599
+        },
+        {
+          "w": "croissance.",
+          "f": 604
+        }
+      ]
+    },
+    {
+      "id": "pct",
+      "text": "Actuellement, Mathis est plus grand que 42,3% des personnes de son âge,",
+      "from": 618,
+      "duration": 114,
+      "words": [
+        {
+          "w": "Actuellement,",
+          "f": 618
+        },
+        {
+          "w": "Mathis",
+          "f": 630
+        },
+        {
+          "w": "est",
+          "f": 649
+        },
+        {
+          "w": "plus",
+          "f": 652
+        },
+        {
+          "w": "grand",
+          "f": 654
+        },
+        {
+          "w": "que",
+          "f": 661
+        },
+        {
+          "w": "42,3%",
+          "f": 666
+        },
+        {
+          "w": "des",
+          "f": 704
+        },
+        {
+          "w": "personnes",
+          "f": 709
+        },
+        {
+          "w": "de",
+          "f": 716
+        },
+        {
+          "w": "son",
+          "f": 719
+        },
+        {
+          "w": "âge,",
+          "f": 724
+        }
+      ]
+    },
+    {
+      "id": "fini",
+      "text": "et il a déjà terminé 92,9% de sa croissance.",
+      "from": 733,
+      "duration": 102,
+      "words": [
+        {
+          "w": "et",
+          "f": 733
+        },
+        {
+          "w": "il",
+          "f": 737
+        },
+        {
+          "w": "a",
+          "f": 742
+        },
+        {
+          "w": "déjà",
+          "f": 747
+        },
+        {
+          "w": "terminé",
+          "f": 754
+        },
+        {
+          "w": "92,9%",
+          "f": 769
+        },
+        {
+          "w": "de",
+          "f": 812
+        },
+        {
+          "w": "sa",
+          "f": 817
+        },
+        {
+          "w": "croissance.",
+          "f": 821
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Si tu veux connaître ton potentiel de taille,",
+      "from": 836,
+      "duration": 54,
+      "words": [
+        {
+          "w": "Si",
+          "f": 836
+        },
+        {
+          "w": "tu",
+          "f": 841
+        },
+        {
+          "w": "veux",
+          "f": 843
+        },
+        {
+          "w": "connaître",
+          "f": 848
+        },
+        {
+          "w": "ton",
+          "f": 857
+        },
+        {
+          "w": "potentiel",
+          "f": 862
+        },
+        {
+          "w": "de",
+          "f": 874
+        },
+        {
+          "w": "taille,",
+          "f": 879
+        }
+      ]
+    },
+    {
+      "id": "com",
+      "text": "écrivez votre âge et votre taille actuelle en commentaire sous cette vidéo,",
+      "from": 891,
+      "duration": 91,
+      "words": [
+        {
+          "w": "écrivez",
+          "f": 891
+        },
+        {
+          "w": "votre",
+          "f": 903
+        },
+        {
+          "w": "âge",
+          "f": 910
+        },
+        {
+          "w": "et",
+          "f": 915
+        },
+        {
+          "w": "votre",
+          "f": 920
+        },
+        {
+          "w": "taille",
+          "f": 927
+        },
+        {
+          "w": "actuelle",
+          "f": 937
+        },
+        {
+          "w": "en",
+          "f": 946
+        },
+        {
+          "w": "commentaire",
+          "f": 951
+        },
+        {
+          "w": "sous",
+          "f": 963
+        },
+        {
+          "w": "cette",
+          "f": 970
+        },
+        {
+          "w": "vidéo,",
+          "f": 975
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "text": "ou va directement sur grandimi.com pour tout avoir.",
+      "from": 983,
+      "duration": 95,
+      "words": [
+        {
+          "w": "ou",
+          "f": 983
+        },
+        {
+          "w": "va",
+          "f": 988
+        },
+        {
+          "w": "directement",
+          "f": 993
+        },
+        {
+          "w": "sur",
+          "f": 1003
+        },
+        {
+          "w": "grandimi.com",
+          "f": 1007
+        },
+        {
+          "w": "pour",
+          "f": 1043
+        },
+        {
+          "w": "tout",
+          "f": 1048
+        },
+        {
+          "w": "avoir.",
+          "f": 1055
+        }
+      ]
+    }
+  ]
+}
