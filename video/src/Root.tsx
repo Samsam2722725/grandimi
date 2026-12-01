@@ -2,6 +2,7 @@ import {Composition} from 'remotion';
 import {calculateTexteAnimeMetadata, TexteAnime, TexteAnimeProps} from './texte-anime/TexteAnime';
 import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode';
 import {Video} from './Video';
+import {calculateFacecamMetadata, Facecam, FacecamProps} from './facecam/Facecam';
 import timeline from './timeline.json';
 
 export const Root: React.FC = () => (
@@ -33,6 +34,17 @@ export const Root: React.FC = () => (
 			component={TexteAnime}
 			calculateMetadata={calculateTexteAnimeMetadata}
 			defaultProps={{video: 'deux-raisons'} as TexteAnimeProps}
+			durationInFrames={1}
+			fps={30}
+			width={1080}
+			height={1920}
+		/>
+		{/* Style « facecam animée » (v9) : npx remotion render Facecam out/x.mp4 --props='{"episode":"yanis-54"}' */}
+		<Composition
+			id="Facecam"
+			component={Facecam}
+			calculateMetadata={calculateFacecamMetadata}
+			defaultProps={{episode: 'yanis-54'} as FacecamProps}
 			durationInFrames={1}
 			fps={30}
 			width={1080}

@@ -1,0 +1,42 @@
+{
+  "hook": [
+    "JE",
+    "PRÉDIS",
+    "TA",
+    "TAILLE",
+    "MAXIMALE",
+    "!"
+  ],
+  "hookOrange": [
+    "TAILLE",
+    "MAXIMALE"
+  ],
+  "donnees": {
+    "actuelle": "169 cm",
+    "predite": "181 cm",
+    "optimiser": "+3 cm",
+    "bulle": "176 cm",
+    "courbe": [
+      169,
+      173,
+      176,
+      178.5,
+      180,
+      180.7,
+      181
+    ],
+    "ages": [
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "rang": "34,8 %",
+    "chances": "20 %",
+    "chancesCm": "184 cm",
+    "croissance": "93,4 %"
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "fps": 30,
+  "totalFrames": 1100,
+  "audio": "voice/voix.wav",
+  "lines": [
+    {
+      "id": "hook",
+      "text": "Je prédis vos tailles maximales, partie 54.",
+      "from": 0,
+      "duration": 78,
+      "words": [
+        {
+          "w": "Je",
+          "f": 0
+        },
+        {
+          "w": "prédis",
+          "f": 5
+        },
+        {
+          "w": "vos",
+          "f": 17
+        },
+        {
+          "w": "tailles",
+          "f": 22
+        },
+        {
+          "w": "maximales,",
+          "f": 29
+        },
+        {
+          "w": "partie",
+          "f": 46
+        },
+        {
+          "w": "54.",
+          "f": 58
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "text": "Aujourd'hui, on regarde les infos de Yanis.",
+      "from": 79,
+      "duration": 59,
+      "words": [
+        {
+          "w": "Aujourd'hui,",
+          "f": 79
+        },
+        {
+          "w": "on",
+          "f": 91
+        },
+        {
+          "w": "regarde",
+          "f": 96
+        },
+        {
+          "w": "les",
+          "f": 106
+        },
+        {
+          "w": "infos",
+          "f": 108
+        },
+        {
+          "w": "de",
+          "f": 115
+        },
+        {
+          "w": "Yanis.",
+          "f": 120
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "text": "À 15 ans, Yanis mesure 1m69,",
+      "from": 139,
+      "duration": 73,
+      "words": [
+        {
+          "w": "À",
+          "f": 139
+        },
+        {
+          "w": "15",
+          "f": 144
+        },
+        {
+          "w": "ans,",
+          "f": 149
+        },
+        {
+          "w": "Yanis",
+          "f": 156
+        },
+        {
+          "w": "mesure",
+          "f": 173
+        },
+        {
+          "w": "1m69,",
+          "f": 182
+        }
+      ]
+    },
+    {
+      "id": "norme",
+      "text": "ce qui est un peu petit pour son âge.",
+      "from": 214,
+      "duration": 49,
+      "words": [
+        {
+          "w": "ce",
+          "f": 214
+        },
+        {
+          "w": "qui",
+          "f": 221
+        },
+        {
+          "w": "est",
+          "f": 228
+        },
+        {
+          "w": "un",
+          "f": 233
+        },
+        {
+          "w": "peu",
+          "f": 235
+        },
+        {
+          "w": "petit",
+          "f": 240
+        },
+        {
+          "w": "pour",
+          "f": 247
+        },
+        {
+          "w": "son",
+          "f": 250
+        },
+        {
+          "w": "âge.",
+          "f": 254
+        }
+      ]
+    },
+    {
+      "id": "predit",
+      "text": "Selon le site Grandimi, sa taille adulte prédite est de 1m81,",
+      "from": 264,
+      "duration": 117,
+      "words": [
+        {
+          "w": "Selon",
+          "f": 264
+        },
+        {
+          "w": "le",
+          "f": 271
+        },
+        {
+          "w": "site",
+          "f": 274
+        },
+        {
+          "w": "Grandimi,",
+          "f": 281
+        },
+        {
+          "w": "sa",
+          "f": 305
+        },
+        {
+          "w": "taille",
+          "f": 310
+        },
+        {
+          "w": "adulte",
+          "f": 317
+        },
+        {
+          "w": "prédite",
+          "f": 329
+        },
+        {
+          "w": "est",
+          "f": 343
+        },
+        {
+          "w": "de",
+          "f": 346
+        },
+        {
+          "w": "1m81,",
+          "f": 350
+        }
+      ]
+    },
+    {
+      "id": "habitudes",
+      "text": "et avec les bonnes habitudes, Yanis pourrait atteindre 1m84.",
+      "from": 382,
+      "duration": 102,
+      "words": [
+        {
+          "w": "et",
+          "f": 382
+        },
+        {
+          "w": "avec",
+          "f": 386
+        },
+        {
+          "w": "les",
+          "f": 391
+        },
+        {
+          "w": "bonnes",
+          "f": 396
+        },
+        {
+          "w": "habitudes,",
+          "f": 401
+        },
+        {
+          "w": "Yanis",
+          "f": 415
+        },
+        {
+          "w": "pourrait",
+          "f": 432
+        },
+        {
+          "w": "atteindre",
+          "f": 439
+        },
+        {
+          "w": "1m84.",
+          "f": 449
+        }
+      ]
+    },
+    {
+      "id": "optim",
+      "text": "Donc 3 cm de croissance supplémentaire grâce à l'optimisation de sa croissance.",
+      "from": 484,
+      "duration": 129,
+      "words": [
+        {
+          "w": "Donc",
+          "f": 484
+        },
+        {
+          "w": "3",
+          "f": 496
+        },
+        {
+          "w": "cm",
+          "f": 503
+        },
+        {
+          "w": "de",
+          "f": 520
+        },
+        {
+          "w": "croissance",
+          "f": 525
+        },
+        {
+          "w": "supplémentaire",
+          "f": 537
+        },
+        {
+          "w": "grâce",
+          "f": 559
+        },
+        {
+          "w": "à",
+          "f": 566
+        },
+        {
+          "w": "l'optimisation",
+          "f": 568
+        },
+        {
+          "w": "de",
+          "f": 592
+        },
+        {
+          "w": "sa",
+          "f": 595
+        },
+        {
+          "w": "croissance.",
+          "f": 599
+        }
+      ]
+    },
+    {
+      "id": "pct",
+      "text": "Actuellement, Yanis est plus grand que 34,8% des personnes de son âge.",
+      "from": 614,
+      "duration": 126,
+      "words": [
+        {
+          "w": "Actuellement,",
+          "f": 614
+        },
+        {
+          "w": "Yanis",
+          "f": 628
+        },
+        {
+          "w": "est",
+          "f": 650
+        },
+        {
+          "w": "plus",
+          "f": 652
+        },
+        {
+          "w": "grand",
+          "f": 655
+        },
+        {
+          "w": "que",
+          "f": 662
+        },
+        {
+          "w": "34,8%",
+          "f": 667
+        },
+        {
+          "w": "des",
+          "f": 705
+        },
+        {
+          "w": "personnes",
+          "f": 710
+        },
+        {
+          "w": "de",
+          "f": 717
+        },
+        {
+          "w": "son",
+          "f": 722
+        },
+        {
+          "w": "âge.",
+          "f": 727
+        }
+      ]
+    },
+    {
+      "id": "fini",
+      "text": "Et il a déjà terminé 93,4% de sa croissance.",
+      "from": 740,
+      "duration": 100,
+      "words": [
+        {
+          "w": "Et",
+          "f": 740
+        },
+        {
+          "w": "il",
+          "f": 745
+        },
+        {
+          "w": "a",
+          "f": 750
+        },
+        {
+          "w": "déjà",
+          "f": 752
+        },
+        {
+          "w": "terminé",
+          "f": 760
+        },
+        {
+          "w": "93,4%",
+          "f": 774
+        },
+        {
+          "w": "de",
+          "f": 817
+        },
+        {
+          "w": "sa",
+          "f": 822
+        },
+        {
+          "w": "croissance.",
+          "f": 827
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Si tu veux connaître ton potentiel de taille,",
+      "from": 841,
+      "duration": 54,
+      "words": [
+        {
+          "w": "Si",
+          "f": 841
+        },
+        {
+          "w": "tu",
+          "f": 848
+        },
+        {
+          "w": "veux",
+          "f": 851
+        },
+        {
+          "w": "connaître",
+          "f": 856
+        },
+        {
+          "w": "ton",
+          "f": 865
+        },
+        {
+          "w": "potentiel",
+          "f": 870
+        },
+        {
+          "w": "de",
+          "f": 882
+        },
+        {
+          "w": "taille,",
+          "f": 884
+        }
+      ]
+    },
+    {
+      "id": "com",
+      "text": "écrivez votre âge et votre taille actuelle en commentaire sous cette vidéo,",
+      "from": 896,
+      "duration": 97,
+      "words": [
+        {
+          "w": "écrivez",
+          "f": 896
+        },
+        {
+          "w": "votre",
+          "f": 911
+        },
+        {
+          "w": "âge",
+          "f": 916
+        },
+        {
+          "w": "et",
+          "f": 920
+        },
+        {
+          "w": "votre",
+          "f": 925
+        },
+        {
+          "w": "taille",
+          "f": 930
+        },
+        {
+          "w": "actuelle",
+          "f": 937
+        },
+        {
+          "w": "en",
+          "f": 947
+        },
+        {
+          "w": "commentaire",
+          "f": 964
+        },
+        {
+          "w": "sous",
+          "f": 976
+        },
+        {
+          "w": "cette",
+          "f": 980
+        },
+        {
+          "w": "vidéo,",
+          "f": 985
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "text": "ou va directement sur grandimi.com pour tout avoir.",
+      "from": 995,
+      "duration": 102,
+      "words": [
+        {
+          "w": "ou",
+          "f": 995
+        },
+        {
+          "w": "va",
+          "f": 1000
+        },
+        {
+          "w": "directement",
+          "f": 1007
+        },
+        {
+          "w": "sur",
+          "f": 1016
+        },
+        {
+          "w": "grandimi.com",
+          "f": 1024
+        },
+        {
+          "w": "pour",
+          "f": 1060
+        },
+        {
+          "w": "tout",
+          "f": 1064
+        },
+        {
+          "w": "avoir.",
+          "f": 1072
+        }
+      ]
+    }
+  ]
+}
