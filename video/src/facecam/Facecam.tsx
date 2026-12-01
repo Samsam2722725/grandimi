@@ -274,7 +274,7 @@ export const Facecam: React.FC<FacecamProps> = ({episode, timeline, config}) => 
 
 			{/* sous-titres : un mot à la fois */}
 			{mot && (
-				<div style={{position: 'absolute', left: 0, right: 0, top: 1540, textAlign: 'center'}}>
+				<div style={{position: 'absolute', left: 0, right: 0, top: rect(phone, 1262, 1318), textAlign: 'center'}}>
 					<span
 						style={{
 							fontSize: mot.cle ? 108 : 92,
