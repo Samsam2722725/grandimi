@@ -1,4 +1,6 @@
-# Style « prédiction à partir de vos commentaires » — référence figée
+# Direction artistique (DA)
+
+## Format 1 — « prédiction à partir de vos commentaires » (référence figée)
 
 Validé le 15/10/2026 sur la partie 5. Rendu de référence : `rendu/grandimi-partie5.mp4`.
 Point de sauvegarde git : commit `14398f8` (branche `claude/nifty-johnson-y0b55m`) ; pour revenir à ce style : `git checkout 14398f8 -- video/src video/public/episodes/partie-5`. Ne pas modifier ce style sans accord explicite :
@@ -7,7 +9,7 @@ les épisodes suivants changent **les personnes et les chiffres**, pas le style.
 Le style recopie la vidéo virale de référence (mesures dans
 `public/episodes/partie-5/reference.json`, outil `scripts/analyse_reference.py`).
 
-## Déroulé (8 plans, chacun accroché à un mot de la voix)
+### Déroulé (8 plans, chacun accroché à un mot de la voix)
 
 | # | Plan | Démarre sur | Contenu | Entrée |
 |---|---|---|---|---|
@@ -23,7 +25,7 @@ Le style recopie la vidéo virale de référence (mesures dans
 Pas de sous-titres pendant les plans 2 à 6 (comme l'original). La carte « réponse au commentaire »
 n'est **pas** dans la vidéo : elle est ajoutée sur TikTok au moment de publier.
 
-## Typographie et couleurs
+### Typographie et couleurs
 
 | Élément | Police | Couleur |
 |---|---|---|
@@ -35,7 +37,7 @@ n'est **pas** dans la vidéo : elle est ajoutée sur TikTok au moment de publier
 | Pastilles lien et mots-clés | Inter 800 | blanc sur orange `#ff5a1f` |
 | Flèche courbe / flèche rouge | trait 16 / 20 px, ombre portée | `#fff200` / `#e8202a` |
 
-## Son
+### Son
 
 **Préférence de l'utilisateur (17/10) : whooshs moins forts et moins fréquents.** Un whoosh seulement
 aux changements de plan (pas à chaque zoom, flèche ou secousse), volume ≤ 0,25.
@@ -45,7 +47,7 @@ pop sur les apparitions, tic par lettre tapée, slam sur le chiffre et le verdic
 Mix final normalisé à −14 LUFS. Viser **30-31 s** au total, comme l'original : voix rapide,
 presque sans pause, coupée net sur le dernier mot (la vidéo reboucle).
 
-## Ce qui suit chaque vidéo de référence
+### Ce qui suit chaque vidéo de référence
 
 Chaque épisode recopie **sa** vidéo de référence (fiche dans `references/<id>/fiche.md`) pour ce qui
 varie d'un original à l'autre : flèches (forme, couleur, cible), transitions (flash, lumière jaune,
@@ -54,7 +56,7 @@ chiffre de l'écorché. Les zooms sont recalculés pour que chaque carte Grandim
 et à la même taille à l'écran que dans la référence. Le reste de ce document (déroulé, typographie de
 base, sons, durée) reste la règle.
 
-## Ce qui change d'un épisode à l'autre
+### Ce qui change d'un épisode à l'autre
 
 - le texte (même structure de phrases, autre personne et autres chiffres) ;
 - la photo de l'accroche et la photo du verdict (une autre personne à chaque fois) ;
@@ -65,7 +67,7 @@ base, sons, durée) reste la règle.
 Si une capture Grandimi garde la même disposition, les zones de caméra et la position des flèches
 (`zones`, éléments `trait` dans `episode.json`) restent valables telles quelles.
 
-## Variante en test : V2 (partie 7, 17/10)
+### Variante en test : V2 (partie 7, 17/10)
 
 Trois changements, à comparer avec la V1 sur 3 à 5 épisodes (rétention à 3 s, durée moyenne,
 commentaires pour 1 000 vues) avant de les adopter dans ce style :
@@ -75,3 +77,28 @@ commentaires pour 1 000 vues) avant de les adopter dans ce style :
    adulte qui grandit jusqu'à la taille optimisée, pastille verte du gain), à la place de l'écorché.
 3. **Zone de commentaire** qui s'écrit toute seule à la fin (âge, taille, père, mère), à la place des émojis.
 Éléments : `compteur`, `commentaire`, plan `famille` (voir `src/episode/types.ts`).
+
+## Format 2 — texte animé mot par mot (« 2 raisons », « signes »…)
+
+Référence : `references/7508794377276296491/fiche.md`. Rendu : `rendu/grandimi-deux-raisons.mp4`.
+Moteur : `src/texte-anime/TexteAnime.tsx`.
+
+| Élément | Règle |
+|---|---|
+| Fond | blanc, aucune coupe franche (tout s'enchaîne par apparitions / disparitions) |
+| Texte | Poppins 800, noir `#111`, tailles de la référence ×1,3 plafonnées à la largeur de l'écran |
+| Mots-clés | `*violet*` `#5b16d6` (sujet, bénéfice), `!rouge!` `#e3262f` (danger, âge limite), `+vert+` `#22c55e` (positif), `~gris~` `#3b3b3b` |
+| Rythme | un mot ou groupe de 2-3 mots apparaît à chaque mot prononcé, petit pop / glissé avec léger flou |
+| Illustrations | cartoon, extraites de la référence (`scripts/extraire_illustrations.py`) ; cartes violettes pour les scènes clés |
+| Fin | icône de l'app qui tombe en tournant puis rebondit, « grandimi.com » dessous |
+
+## Format 3 — « 2 erreurs » (animation silhouette)
+
+Fond `#ffffff`, encre `#141414`, accent orange `#ff5a1f` (fond doux `#ffe3d6`), rouge `#e5322d`,
+vert `#1fae5b`, gris `#d9d6d2` / `#8c8780` (`src/theme.ts`). Police Inter (repli Montserrat, Arial Black).
+Silhouette animable + accessoires (`src/components/`), sous-titres synchronisés mot à mot.
+
+## Règles communes
+
+1080×1920, 30 i/s, son normalisé à −14 LUFS, voix au premier plan, whooshs discrets (≤ 0,25).
+Toute correction de style validée par l'utilisateur est reportée ici le jour même.

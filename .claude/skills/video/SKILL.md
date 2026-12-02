@@ -5,7 +5,7 @@ description: Produire une vidéo TikTok Grandimi en recopiant une vidéo virale 
 
 # Vidéo TikTok Grandimi
 
-Tout le savoir est dans `video/` : lis d'abord `video/CLAUDE.md`, `video/PROCESSUS.md`, `video/STYLE.md`
+Tout le savoir est dans `video/` : lis d'abord `video/CLAUDE.md`, `video/METHODE.md`, `video/DA.md`
 et `video/README.md`. Réponds en français, directement, sans flatterie. Ne modifie jamais le texte de
 l'utilisateur : signale un problème une seule fois, puis applique son choix.
 
@@ -23,7 +23,7 @@ Transcrire par morceaux de ~9 s (un bloc unique saute des phrases).
 ## Déroulé (une étape à la fois, attendre l'utilisateur quand c'est son tour)
 
 1. **Vidéo à recopier reçue** → l'enregistrer dans `video/references/<id>/original.mp4`, transcrire,
-   **inventaire image par image** (méthode de `PROCESSUS.md`), écrire `fiche.md`. Envoyer : fiche,
+   **inventaire image par image** (méthode de `METHODE.md`), écrire `fiche.md`. Envoyer : fiche,
    transcription anglaise, chiffres convertis, liste exacte des images à fournir. Ne rien construire.
 2. **Texte français + voix ElevenLabs** de l'utilisateur → retirer les blancs, caler la durée sur
    l'original (accélération ≤ ~12-14 %, au-delà le dire), transcrire, aligner sur le texte.
@@ -48,4 +48,4 @@ Transcrire par morceaux de ~9 s (un bloc unique saute des phrases).
 - Carte « réponse au commentaire » jamais dans la vidéo (ajoutée sur TikTok).
 - Lien `grandimi.com` bien visible.
 - Copier l'original au maximum ; les chiffres affichés suivent le texte de l'utilisateur.
-- Alternance V1 / V2 d'un épisode à l'autre pour le test (voir `STYLE.md`).
+- Alternance V1 / V2 d'un épisode à l'autre pour le test (voir `DA.md`).

@@ -1,4 +1,4 @@
-# Processus d'un nouvel épisode
+# Méthode — de la vidéo de référence à la vidéo livrée
 
 | # | Qui | Quoi | Livrable / validation |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | 6 | Claude | `nouvel_episode.py`, nettoyage des images, transcription de la voix (temps par mot), ancres, rendu, kit CapCut | Vidéo + kit |
 | 7 | Claude | Audit : planche côte à côte original / épisode sur chaque moment clé, durée, chiffres affichés, voix complète et bien prononcée | Planche + liste d'écarts |
 | 8 | Utilisateur | Regarde vidéo + planche, envoie ses remarques avec timecode ou numéro d'image | — |
-| 9 | Claude | Corrige ; toute correction de style est reportée dans `STYLE.md` | Version finale |
+| 9 | Claude | Corrige ; toute correction de style est reportée dans `DA.md` | Version finale |
 
 ## Recopier une vidéo à l'identique (méthode obligatoire, validée le 17/10)
 
