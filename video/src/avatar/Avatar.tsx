@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
 	AbsoluteFill, Audio, CalculateMetadataFunction, cancelRender, continueRender, delayRender, Easing, interpolate,
-	OffthreadVideo, random, Sequence, spring, staticFile, useCurrentFrame,
+	Img, OffthreadVideo, random, Sequence, spring, staticFile, useCurrentFrame,
 } from 'remotion';
 import {Perso, PoseCle} from './Perso';
 
@@ -283,118 +283,264 @@ const R = (n: number) => `avatar/${VIDEO}/rushes/onboarding-${n}.mp4`;
 let VIDEO = 'grandimi-5cm';
 const CX = 540;
 
-// ---------- Plans : le vrai écran du site au mot prononcé (logique de la v9 de l'utilisateur) ----------
+// ---------- Plans : le vrai écran du site au mot prononcé ; hook recopié de la vidéo virale ----------
+type At = [string, string, number?];
 type Plan =
-	| {at: [string, string, number?]; type: 'tel'; n: number; debut: number; fin: number; cadre?: number}
-	| {at: [string, string, number?]; type: 'pov' | 'site' | 'quatre'};
+	| {at: At; type: 'tel'; n: number; debut: number; fin: number; nom: string; cadre?: number}
+	| {at: At; type: 'hook1' | 'hook2' | 'hook3' | 'site' | 'quatre' | 'final'};
 const PLANS: Plan[] = [
-	{at: ['resultat', ''], type: 'pov'},
+	{at: ['resultat', ''], type: 'hook1'},
+	{at: ['rappel', ''], type: 'hook2'},
+	{at: ['aujourdhui', ''], type: 'hook3'},
 	{at: ['site', ''], type: 'site'},
-	{at: ['debut', ''], type: 'tel', n: 1, debut: 0, fin: 3.6},
-	{at: ['reve', 'Quelle'], type: 'tel', n: 3, debut: 20.8, fin: 21.6},
-	{at: ['infos', 'Après'], type: 'tel', n: 1, debut: 9.3, fin: 11.2},
-	{at: ['infos', 'informations'], type: 'tel', n: 1, debut: 5.0, fin: 9.2},
-	{at: ['infos', 'franchement'], type: 'tel', n: 1, debut: 11.3, fin: 13.9},
-	{at: ['parents', 'Taille'], type: 'tel', n: 2, debut: 4.0, fin: 12.4},
-	{at: ['posture', 'séance'], type: 'tel', n: 1, debut: 9.8, fin: 10.9, cadre: 0.61},
-	{at: ['posture', 'va'], type: 'tel', n: 4, debut: 15.0, fin: 18.0},
-	{at: ['etirements', ''], type: 'tel', n: 3, debut: 5.25, fin: 11.4},
-	{at: ['etirements', 'genre'], type: 'tel', n: 3, debut: 11.5, fin: 18.5},
+	{at: ['debut', ''], type: 'tel', n: 1, debut: 0, fin: 3.6, nom: 'QUESTIONNAIRE'},
+	{at: ['reve', 'Quelle'], type: 'tel', n: 3, debut: 20.8, fin: 21.6, nom: 'TAILLE DE RÊVE'},
+	{at: ['infos', 'Après'], type: 'tel', n: 1, debut: 9.3, fin: 11.2, nom: 'OBJECTIFS'},
+	{at: ['infos', 'informations'], type: 'tel', n: 1, debut: 5.0, fin: 9.2, nom: 'TAILLE & POIDS'},
+	{at: ['infos', 'franchement'], type: 'tel', n: 1, debut: 11.3, fin: 13.9, nom: 'SPORT'},
+	{at: ['parents', 'Taille'], type: 'tel', n: 2, debut: 4.0, fin: 12.4, nom: 'PARENTS'},
+	{at: ['posture', 'séance'], type: 'tel', n: 1, debut: 9.8, fin: 10.9, nom: 'POSTURE', cadre: 0.61},
+	{at: ['posture', 'va'], type: 'tel', n: 4, debut: 15.0, fin: 18.0, nom: 'TES JOURS'},
+	{at: ['etirements', ''], type: 'tel', n: 3, debut: 5.25, fin: 11.4, nom: 'HABITUDES'},
+	{at: ['etirements', 'genre'], type: 'tel', n: 3, debut: 11.5, fin: 18.5, nom: 'TON POTENTIEL'},
 	{at: ['etirements', 'genre', 1], type: 'quatre'},
-	{at: ['routine', ''], type: 'tel', n: 4, debut: 5.25, fin: 20.6},
-	{at: ['fin', ''], type: 'pov'},
+	{at: ['routine', ''], type: 'tel', n: 4, debut: 5.25, fin: 20.6, nom: 'TA ROUTINE'},
+	{at: ['fin', ''], type: 'final'},
 ];
 
+const IMG = (nom: string) => staticFile(`avatar/${VIDEO}/ecrans/${nom}.png`);
+const MiniTel: React.FC<{img: string; w?: number}> = ({img, w = 190}) => (
+	<div style={{width: w + 14, borderRadius: w * 0.16, background: '#0c0c0e', padding: 7, boxShadow: '0 16px 30px rgba(0,0,0,0.25)'}}>
+		<Img src={IMG(img)} style={{width: w, height: w / 0.555, objectFit: 'cover', borderRadius: w * 0.13, display: 'block'}} />
+	</div>
+);
+const Etiquette: React.FC<{texte: string; rouge?: boolean}> = ({texte, rouge}) => (
+	<div style={{display: 'inline-block', background: rouge ? ROUGE : '#fff', color: rouge ? '#fff' : NOIR, border: `3px solid ${NOIR}`, borderRadius: 10, padding: '4px 14px', fontFamily: TAMPON, fontSize: 30, letterSpacing: 1, whiteSpace: 'nowrap'}}>{texte}</div>
+);
+
+// Carte « grandimi » du hook (comme la carte « motionlab » de l'original) avec compteur
+const CarteHook: React.FC<{f: number; at: number}> = ({f, at}) => {
+	const p = interpolate(f, [at, at + 18], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+	const v = Math.round(5 * p);
+	return (
+		<div style={{width: 460, height: 300, borderRadius: 34, background: '#8fc1ef', boxShadow: '0 24px 50px rgba(60,120,200,0.35)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, position: 'relative'}}>
+			<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 66, color: '#fff', letterSpacing: -1}}>grandimi</div>
+			<div style={{background: '#fff', borderRadius: 999, border: `3px solid ${NOIR}`, padding: '8px 22px', display: 'flex', alignItems: 'center', gap: 16}}>
+				<span style={{fontFamily: MONO, fontSize: 22, fontWeight: 700}}>TAILLE PRISE</span>
+				<span style={{fontFamily: TAMPON, fontSize: 40, color: ROUGE, transform: `scale(${1 + 0.3 * Math.max(0, 1 - Math.abs(f - at - 18) / 5)})`}}>+{v} CM</span>
+			</div>
+			<div style={{position: 'absolute', right: -22, top: -22, width: 56, height: 56, borderRadius: '50%', background: '#fff', border: `3px solid ${ROUGE}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: ROUGE, fontSize: 34, transform: `rotate(${f * 3}deg)`}}>✱</div>
+		</div>
+	);
+};
+
+type Son = {f: number; src: string; v: number};
+
 const Plans: React.FC<{phrases: Phrase[]; frame: number; fin: number}> = ({phrases, frame, fin}) => {
-	const starts = PLANS.map((pl) => {
-		const ph = phrases.find((q) => q.id === pl.at[0])!;
-		if (!pl.at[1]) return Math.round(ph.start * FPS);
-		const hits = ph.words.filter((w) => w.w.startsWith(pl.at[1]));
-		const w = hits[Math.min(pl.at[2] ?? 0, hits.length - 1)];
+	const motF = (id: string, debut: string, n = 0) => {
+		const ph = phrases.find((q) => q.id === id)!;
+		if (!debut) return Math.round(ph.start * FPS);
+		const hits = ph.words.filter((w) => w.w.startsWith(debut));
+		const w = hits[Math.min(n, hits.length - 1)];
 		return Math.round((w ? w.t - 0.08 : ph.start) * FPS);
-	});
+	};
+	const starts = PLANS.map((pl) => motF(pl.at[0], pl.at[1], pl.at[2] ?? 0));
 	const ends = starts.map((s, i) => (i + 1 < starts.length ? starts[i + 1] : Math.ceil((fin + 0.5) * FPS)));
-	// début de chaque série de plans téléphone (le téléphone n'entre qu'une fois par série)
 	const serie = PLANS.map((pl, i) => {
 		let k = i;
 		while (k > 0 && PLANS[k - 1].type === 'tel' && pl.type === 'tel') k--;
 		return starts[k];
 	});
-	return (
-		<>
-			{PLANS.map((pl, i) => {
-				const from = starts[i];
-				const dur = ends[i] - from;
-				if (dur <= 0) return null;
-				const f = frame - from;
-				const finSerie = pl.type !== 'tel' || i + 1 >= PLANS.length || PLANS[i + 1].type !== 'tel';
-				const sortie = finSerie ? interpolate(f, [dur - 4, dur], [0, 1], clamp) : 0;
-				let contenu: React.ReactNode = null;
-				if (pl.type === 'tel') {
-					const fs = frame - serie[i];
-					const rate = Math.min(3.5, Math.max(0.15, (pl.fin - pl.debut) / (dur / FPS)));
-					const h = 400 / 0.555;
-					const ent = spring({frame: fs, fps: FPS, config: {damping: 13, stiffness: 190, mass: 0.6}});
-					contenu = (
-						<div style={{position: 'absolute', left: CX, top: 860, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * ent})`, opacity: interpolate(fs, [0, 4], [0, 1], clamp), filter: `blur(${interpolate(fs, [0, 6], [12, 0], clamp)}px)`}}>
-							<div style={{width: 428, height: h + 28, borderRadius: 66, background: '#0c0c0e', padding: 14, boxShadow: '0 30px 60px rgba(0,0,0,0.25)', position: 'relative'}}>
-								<div style={{width: 400, height: h, borderRadius: 54, overflow: 'hidden', background: '#000', position: 'relative'}}>
-									<OffthreadVideo src={staticFile(R(pl.n))} startFrom={Math.round(pl.debut * FPS)} playbackRate={rate} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-									{pl.cadre !== undefined && f > 8 && (
-										<div style={{position: 'absolute', left: '7%', width: '86%', top: `${pl.cadre * 100 - 4}%`, height: '8%', borderRadius: 40, border: `6px solid ${ORANGE}`, boxShadow: `0 0 ${20 + 10 * Math.sin(f / 3)}px ${ORANGE}`, transform: `scale(${spring({frame: f - 8, fps: FPS, config: {damping: 8}})})`}} />
-									)}
-								</div>
-							</div>
-						</div>
-					);
-				} else if (pl.type === 'pov') {
-					contenu = (
-						<Pop f={f} at={0} style={{left: CX, top: 780}}>
-							<div style={{textAlign: 'center', width: 940}}>
-								<div style={{fontFamily: MONO, fontSize: 30, color: '#8d8a86', marginBottom: 14}}>POV :</div>
-								<div style={{fontFamily: TAMPON, fontSize: 112, lineHeight: 1.08, color: NOIR}}>
-									J’AI PRIS <span style={{color: ROUGE}}>+5 CM</span>
-									<br />
-									EN <span style={{color: ROUGE, borderBottom: `7px solid ${ROUGE}`}}>1 MOIS ET DEMI</span>
-								</div>
-								{i === PLANS.length - 1 && (
-									<div style={{display: 'flex', justifyContent: 'center', marginTop: 50}}>
-										<Lien />
-									</div>
+	const sons: Son[] = [];
+	const S = (f: number, src: string, v: number) => sons.push({f, src, v});
+
+	const rendu = PLANS.map((pl, i) => {
+		const from = starts[i];
+		const dur = ends[i] - from;
+		if (dur <= 0) return null;
+		const f = frame - from;
+		const rel = (id: string, mot: string, n = 0) => motF(id, mot, n) - from;
+		const finSerie = pl.type !== 'tel' || i + 1 >= PLANS.length || PLANS[i + 1].type !== 'tel';
+		const sortie = finSerie ? interpolate(f, [dur - 4, dur], [0, 1], clamp) : 0;
+		let contenu: React.ReactNode = null;
+		if (pl.type === 'tel') {
+			const fs = frame - serie[i];
+			const rate = Math.min(3.5, Math.max(0.15, (pl.fin - pl.debut) / (dur / FPS)));
+			const h = 400 / 0.555;
+			const ent = spring({frame: fs, fps: FPS, config: {damping: 13, stiffness: 190, mass: 0.6}});
+			const bump = interpolate(f, [0, 3, 9], [1, 1.045, 1], clamp);
+			const flotte = Math.sin(frame / 22) * 6;
+			const incl = Math.sin(frame / 37) * 1.2;
+			S(from, 'pop', serie[i] === from ? 0.35 : 0.22);
+			if (pl.cadre !== undefined) S(from + 8, 'ding', 0.25);
+			contenu = (
+				<>
+					<div style={{position: 'absolute', left: CX, top: 845 + flotte, transform: `translate(-50%, -50%) scale(${(0.85 + 0.15 * ent) * bump}) rotate(${incl}deg)`, opacity: interpolate(fs, [0, 4], [0, 1], clamp), filter: `blur(${interpolate(fs, [0, 6], [12, 0], clamp)}px)`}}>
+						<div style={{width: 428, height: h + 28, borderRadius: 66, background: '#0c0c0e', padding: 14, boxShadow: '0 30px 60px rgba(0,0,0,0.25)', position: 'relative'}}>
+							<div style={{width: 400, height: h, borderRadius: 54, overflow: 'hidden', background: '#000', position: 'relative'}}>
+								<OffthreadVideo src={staticFile(R(pl.n))} startFrom={Math.round(pl.debut * FPS)} playbackRate={rate} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+								{pl.cadre !== undefined && f > 8 && (
+									<div style={{position: 'absolute', left: '7%', width: '86%', top: `${pl.cadre * 100 - 4}%`, height: '8%', borderRadius: 40, border: `6px solid ${ORANGE}`, boxShadow: `0 0 ${20 + 10 * Math.sin(f / 3)}px ${ORANGE}`, transform: `scale(${spring({frame: f - 8, fps: FPS, config: {damping: 8}})})`}} />
 								)}
 							</div>
-							<Confettis f={f} at={4} x={470} y={0} />
-						</Pop>
-					);
-				} else if (pl.type === 'site') {
-					contenu = (
-						<>
-							<Pop f={f} at={0} style={{left: CX, top: 540}}>
-								<Tampon noir="LE" rouge="SITE" />
-							</Pop>
-							<Pop f={f} at={4} style={{left: CX, top: 880}}>
-								<div style={{width: 760, height: 330, borderRadius: 40, background: `linear-gradient(135deg, ${ORANGE}, #ff3d5a)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 30px 60px rgba(255,90,60,0.35)'}}>
-									<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 130, color: '#fff', letterSpacing: -3}}>Grandimi</div>
+						</div>
+					</div>
+					<Pop f={f} at={2} style={{left: CX, top: 1262 + flotte}} rot={-3}>
+						<Etiquette texte={pl.nom} rouge={pl.cadre !== undefined} />
+					</Pop>
+				</>
+			);
+		} else if (pl.type === 'hook1') {
+			const t5 = rel('resultat', '5cm');
+			const tFan = rel('resultat', '5cm') + 6;
+			S(from, 'slam', 0.3);
+			S(from + 4, 'pop', 0.3);
+			S(from + t5 + 18, 'ding', 0.3);
+			S(from + tFan, 'sparkle', 0.25);
+			const tels = ['sexe', 'reve', 'parents', 'posture', 'calcul'];
+			contenu = (
+				<>
+					<Pop f={f} at={0} style={{left: CX, top: 470}}>
+						<Tampon noir="+5 CM" rouge="EN 1 MOIS ½" />
+					</Pop>
+					{tels.map((im, k) => {
+						const d = f - tFan - k * 2;
+						const p = spring({frame: d, fps: FPS, config: {damping: 12, stiffness: 160}});
+						if (d < 0) return null;
+						const ang = (k - 2) * 16;
+						return (
+							<div key={im} style={{position: 'absolute', left: CX + (k - 2) * 150 * p, top: 820 - 60 * p + Math.abs(k - 2) * 30 * p, transform: `translate(-50%, -50%) rotate(${ang * p}deg) scale(${0.7 + 0.15 * p})`, opacity: Math.min(1, d / 3)}}>
+								<MiniTel img={im} w={170} />
+							</div>
+						);
+					})}
+					<Pop f={f} at={4} style={{left: CX, top: 900}}>
+						<CarteHook f={f} at={t5} />
+					</Pop>
+					<Confettis f={f} at={t5 + 18} x={CX} y={820} />
+				</>
+			);
+		} else if (pl.type === 'hook2') {
+			const tels: [string, string][] = [['taille', 'QUESTIONNAIRE'], ['posture', 'POSTURE'], ['calcul', 'ROUTINE']];
+			S(from, 'slam', 0.25);
+			contenu = (
+				<>
+					<Pop f={f} at={0} style={{left: CX, top: 470}}>
+						<Tampon noir="LA" rouge="SUITE" />
+					</Pop>
+					{tels.map(([im, nom], k) => {
+						const at = 4 + k * 5;
+						S(from + at, 'pop', 0.25);
+						return (
+							<Pop key={im} f={f} at={at} style={{left: CX + (k - 1) * 300, top: 860}} rot={(k - 1) * 3}>
+								<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
+									<MiniTel img={im} w={240} />
+									<Etiquette texte={nom} rouge={k === 2} />
 								</div>
-								<div style={{display: 'flex', justifyContent: 'center', marginTop: 40}}>
-									<Lien />
-								</div>
 							</Pop>
-						</>
-					);
-				} else {
-					contenu = (
-						<Pop f={f} at={Math.round((phrases.find((q) => q.id === 'etirements')!.words.find((w) => w.w.startsWith('80'))!.t * FPS) - from)} style={{left: CX, top: 840}}>
-							<div style={{fontFamily: TAMPON, fontSize: 300, color: ROUGE, lineHeight: 1, whiteSpace: 'nowrap'}}>80 %</div>
+						);
+					})}
+				</>
+			);
+		} else if (pl.type === 'hook3') {
+			const tq = rel('aujourdhui', 'quel');
+			S(from, 'pop', 0.3);
+			for (let k = 0; k < 6; k++) S(from + tq + 2 + k * 3, 'tick', 0.12);
+			S(from + rel('aujourdhui', 'montre'), 'pop', 0.25);
+			contenu = (
+				<>
+					{['sexe', 'parents', 'grandir'].map((im, k) => (
+						<Pop key={im} f={f} at={k * 3} style={{left: CX + (k - 1) * 220, top: 690 + (k === 1 ? -20 : 0)}} rot={(k - 1) * 6}>
+							<div style={{filter: k === 1 ? 'none' : 'blur(2px)', opacity: k === 1 ? 1 : 0.8}}>
+								<MiniTel img={im} w={180} />
+							</div>
 						</Pop>
-					);
-				}
-				return (
-					<Sequence key={i} from={from} durationInFrames={dur}>
-						<AbsoluteFill style={{opacity: 1 - sortie, filter: `blur(${sortie * 12}px)`}}>{contenu}</AbsoluteFill>
-					</Sequence>
-				);
-			})}
+					))}
+					<Pop f={f} at={6} style={{left: CX, top: 980}}>
+						<div style={{...carte, width: 760, padding: '22px 34px', position: 'relative'}}>
+							<div style={{fontFamily: MONO, fontSize: 20, color: '#9a9590'}}>// pas à pas, avec quel site</div>
+							<div style={{fontFamily: TAMPON, fontSize: 82, lineHeight: 1.1}}>
+								COMMENT J’AI <span style={{color: ROUGE}}>FAIT</span>
+							</div>
+							<div style={{fontFamily: SANS, fontWeight: 700, fontSize: 40, marginTop: 6}}>
+								🔍 <Tape texte="grandimi.com" f={f} at={tq} vitesse={2.2} />
+							</div>
+						</div>
+					</Pop>
+					<Pop f={f} at={rel('aujourdhui', 'montre')} style={{left: CX, top: 1150}}>
+						<div style={{width: 56, height: 56, borderRadius: '50%', background: ROUGE, color: '#fff', fontSize: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateY(${Math.sin(f / 4) * 6}px)`}}>↓</div>
+					</Pop>
+				</>
+			);
+		} else if (pl.type === 'site') {
+			const tg = rel('site', 'Grandimi');
+			S(from, 'slam', 0.3);
+			S(from + Math.max(4, tg), 'sparkle', 0.25);
+			contenu = (
+				<>
+					<Pop f={f} at={0} style={{left: CX, top: 540}}>
+						<Tampon noir="LE" rouge="SITE" />
+					</Pop>
+					<Pop f={f} at={4} style={{left: CX, top: 880}}>
+						<div style={{width: 760, height: 330, borderRadius: 40, background: `linear-gradient(135deg, ${ORANGE}, #ff3d5a)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 30px 60px rgba(255,90,60,0.35)'}}>
+							<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 130, color: '#fff', letterSpacing: -3}}>Grandimi</div>
+						</div>
+						<div style={{display: 'flex', justifyContent: 'center', marginTop: 40}}>
+							<Lien />
+						</div>
+					</Pop>
+					<Confettis f={f} at={Math.max(4, tg)} x={CX} y={760} />
+				</>
+			);
+		} else if (pl.type === 'quatre') {
+			const t8 = rel('etirements', '80');
+			S(from + t8, 'slam', 0.4);
+			S(from + t8 + 2, 'sparkle', 0.2);
+			contenu = (
+				<>
+					<Pop f={f} at={t8} style={{left: CX, top: 840}}>
+						<div style={{fontFamily: TAMPON, fontSize: 300, color: ROUGE, lineHeight: 1, whiteSpace: 'nowrap'}}>80 %</div>
+						<div style={{textAlign: 'center', marginTop: 10}}>
+							<Etiquette texte="DU RÉSULTAT" />
+						</div>
+					</Pop>
+					<Confettis f={f} at={t8} x={CX} y={760} />
+				</>
+			);
+		} else {
+			const t5 = rel('fin', '5cm');
+			S(from, 'pop', 0.3);
+			S(from + t5, 'ding', 0.3);
+			S(from + t5 + 2, 'sparkle', 0.25);
+			contenu = (
+				<>
+					<Pop f={f} at={0} style={{left: CX, top: 470}}>
+						<Tampon noir="+5 CM" rouge="EN 1 MOIS ½" />
+					</Pop>
+					<Pop f={f} at={2} style={{left: CX, top: 820}}>
+						<CarteHook f={f} at={t5} />
+					</Pop>
+					<Pop f={f} at={t5} style={{left: CX, top: 1100}}>
+						<Lien />
+					</Pop>
+					<Confettis f={f} at={t5 + 18} x={CX} y={760} />
+				</>
+			);
+		}
+		return (
+			<Sequence key={i} from={from} durationInFrames={dur}>
+				<AbsoluteFill style={{opacity: 1 - sortie, filter: `blur(${sortie * 12}px)`}}>{contenu}</AbsoluteFill>
+			</Sequence>
+		);
+	});
+	return (
+		<>
+			{rendu}
+			{sons.map((s, k) => (
+				<Sequence key={`s${k}`} from={Math.max(0, s.f)} durationInFrames={30}>
+					<Audio src={staticFile(`sfx/${s.src}.wav`)} volume={s.v} />
+				</Sequence>
+			))}
 		</>
 	);
 };
@@ -457,6 +603,7 @@ export const Avatar: React.FC<AvatarProps> = ({video, timeline}) => {
 				return p ? <Trame key={id} f={frame - Math.round(p.start * FPS) + 8} /> : null;
 			})}
 			<Audio src={staticFile(`avatar/${video}/voice/voix.wav`)} />
+			<Audio src={staticFile('sfx/music.wav')} volume={0.06} loop />
 			{trames.map((id) => {
 				const p = phrases.find((q) => q.id === id);
 				return p ? (
