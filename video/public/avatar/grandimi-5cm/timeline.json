@@ -1,0 +1,1030 @@
+{
+ "fps": 30,
+ "duree": 49.956,
+ "phrases": [
+  {
+   "id": "resultat",
+   "start": 0.0,
+   "end": 1.988,
+   "words": [
+    {
+     "w": "J'ai",
+     "key": false,
+     "t": 0.0
+    },
+    {
+     "w": "pris",
+     "key": false,
+     "t": 0.16
+    },
+    {
+     "w": "5cm",
+     "key": true,
+     "t": 0.4
+    },
+    {
+     "w": "en",
+     "key": false,
+     "t": 0.56
+    },
+    {
+     "w": "1",
+     "key": true,
+     "t": 1.04
+    },
+    {
+     "w": "mois",
+     "key": false,
+     "t": 1.12
+    },
+    {
+     "w": "et",
+     "key": false,
+     "t": 1.28
+    },
+    {
+     "w": "demi",
+     "key": false,
+     "t": 1.6
+    }
+   ]
+  },
+  {
+   "id": "rappel",
+   "start": 2.048,
+   "end": 4.07,
+   "words": [
+    {
+     "w": "comme",
+     "key": false,
+     "t": 2.048
+    },
+    {
+     "w": "je",
+     "key": false,
+     "t": 2.208
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 2.368
+    },
+    {
+     "w": "l'avais",
+     "key": false,
+     "t": 2.528
+    },
+    {
+     "w": "dit",
+     "key": false,
+     "t": 2.848
+    },
+    {
+     "w": "sur",
+     "key": false,
+     "t": 3.008
+    },
+    {
+     "w": "une",
+     "key": true,
+     "t": 3.168
+    },
+    {
+     "w": "précédente",
+     "key": true,
+     "t": 3.328
+    },
+    {
+     "w": "vidéo.",
+     "key": true,
+     "t": 3.728
+    }
+   ]
+  },
+  {
+   "id": "aujourdhui",
+   "start": 4.13,
+   "end": 8.729,
+   "words": [
+    {
+     "w": "Aujourd'hui",
+     "key": false,
+     "t": 4.13
+    },
+    {
+     "w": "je",
+     "key": false,
+     "t": 4.53
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 4.69
+    },
+    {
+     "w": "prends",
+     "key": false,
+     "t": 4.85
+    },
+    {
+     "w": "direct",
+     "key": false,
+     "t": 5.17
+    },
+    {
+     "w": "comment",
+     "key": true,
+     "t": 5.49
+    },
+    {
+     "w": "j'ai",
+     "key": true,
+     "t": 5.81
+    },
+    {
+     "w": "fait,",
+     "key": true,
+     "t": 6.05
+    },
+    {
+     "w": "avec",
+     "key": false,
+     "t": 6.29
+    },
+    {
+     "w": "quel",
+     "key": true,
+     "t": 6.53
+    },
+    {
+     "w": "site.",
+     "key": true,
+     "t": 6.85
+    },
+    {
+     "w": "Donc",
+     "key": false,
+     "t": 7.33
+    },
+    {
+     "w": "je",
+     "key": false,
+     "t": 7.57
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 7.73
+    },
+    {
+     "w": "montre",
+     "key": false,
+     "t": 7.81
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 8.13
+    },
+    {
+     "w": "les",
+     "key": false,
+     "t": 8.37
+    },
+    {
+     "w": "gars.",
+     "key": false,
+     "t": 8.45
+    }
+   ]
+  },
+  {
+   "id": "site",
+   "start": 8.789,
+   "end": 10.018,
+   "words": [
+    {
+     "w": "Donc",
+     "key": false,
+     "t": 8.789
+    },
+    {
+     "w": "le",
+     "key": false,
+     "t": 8.949
+    },
+    {
+     "w": "site",
+     "key": false,
+     "t": 9.029
+    },
+    {
+     "w": "c'est",
+     "key": false,
+     "t": 9.269
+    },
+    {
+     "w": "Grandimi.",
+     "key": true,
+     "t": 9.429
+    }
+   ]
+  },
+  {
+   "id": "debut",
+   "start": 10.078,
+   "end": 12.35,
+   "words": [
+    {
+     "w": "Donc",
+     "key": false,
+     "t": 10.078
+    },
+    {
+     "w": "t'arrives,",
+     "key": false,
+     "t": 10.318
+    },
+    {
+     "w": "au",
+     "key": false,
+     "t": 10.798
+    },
+    {
+     "w": "début",
+     "key": false,
+     "t": 10.958
+    },
+    {
+     "w": "t'as",
+     "key": false,
+     "t": 11.278
+    },
+    {
+     "w": "un",
+     "key": false,
+     "t": 11.518
+    },
+    {
+     "w": "petit",
+     "key": false,
+     "t": 11.598
+    },
+    {
+     "w": "questionnaire.",
+     "key": true,
+     "t": 11.838
+    }
+   ]
+  },
+  {
+   "id": "reve",
+   "start": 12.41,
+   "end": 18.739,
+   "words": [
+    {
+     "w": "Quelle",
+     "key": false,
+     "t": 12.41
+    },
+    {
+     "w": "taille",
+     "key": true,
+     "t": 12.65
+    },
+    {
+     "w": "tu",
+     "key": false,
+     "t": 13.05
+    },
+    {
+     "w": "veux",
+     "key": false,
+     "t": 13.21
+    },
+    {
+     "w": "faire",
+     "key": false,
+     "t": 13.45
+    },
+    {
+     "w": "plus",
+     "key": false,
+     "t": 13.69
+    },
+    {
+     "w": "tard",
+     "key": false,
+     "t": 13.85
+    },
+    {
+     "w": "?",
+     "key": false,
+     "t": 13.85
+    },
+    {
+     "w": "Donc",
+     "key": false,
+     "t": 14.09
+    },
+    {
+     "w": "moi",
+     "key": false,
+     "t": 14.25
+    },
+    {
+     "w": "je",
+     "key": false,
+     "t": 14.49
+    },
+    {
+     "w": "crois",
+     "key": false,
+     "t": 14.73
+    },
+    {
+     "w": "j'avais",
+     "key": false,
+     "t": 14.81
+    },
+    {
+     "w": "mis",
+     "key": false,
+     "t": 15.05
+    },
+    {
+     "w": "aux",
+     "key": false,
+     "t": 15.37
+    },
+    {
+     "w": "alentours",
+     "key": false,
+     "t": 15.53
+    },
+    {
+     "w": "d'1m85,",
+     "key": true,
+     "t": 15.69
+    },
+    {
+     "w": "donc",
+     "key": false,
+     "t": 16.17
+    },
+    {
+     "w": "on",
+     "key": false,
+     "t": 16.17
+    },
+    {
+     "w": "va",
+     "key": false,
+     "t": 17.45
+    },
+    {
+     "w": "mettre",
+     "key": false,
+     "t": 17.69
+    },
+    {
+     "w": "pareil.",
+     "key": false,
+     "t": 17.85
+    }
+   ]
+  },
+  {
+   "id": "infos",
+   "start": 18.799,
+   "end": 26.017,
+   "words": [
+    {
+     "w": "Après",
+     "key": false,
+     "t": 18.799
+    },
+    {
+     "w": "hop,",
+     "key": false,
+     "t": 19.039
+    },
+    {
+     "w": "un",
+     "key": false,
+     "t": 19.359
+    },
+    {
+     "w": "p'tit",
+     "key": false,
+     "t": 19.519
+    },
+    {
+     "w": "questionnaire",
+     "key": false,
+     "t": 19.919
+    },
+    {
+     "w": "avec",
+     "key": false,
+     "t": 20.559
+    },
+    {
+     "w": "quelques",
+     "key": false,
+     "t": 21.359
+    },
+    {
+     "w": "informations",
+     "key": true,
+     "t": 21.759
+    },
+    {
+     "w": "à",
+     "key": false,
+     "t": 22.159
+    },
+    {
+     "w": "rentrer",
+     "key": false,
+     "t": 22.319
+    },
+    {
+     "w": "sur",
+     "key": false,
+     "t": 22.719
+    },
+    {
+     "w": "vous,",
+     "key": false,
+     "t": 22.879
+    },
+    {
+     "w": "des",
+     "key": false,
+     "t": 23.199
+    },
+    {
+     "w": "simples",
+     "key": false,
+     "t": 23.439
+    },
+    {
+     "w": "à",
+     "key": false,
+     "t": 23.839
+    },
+    {
+     "w": "rentrer,",
+     "key": false,
+     "t": 23.999
+    },
+    {
+     "w": "franchement",
+     "key": false,
+     "t": 24.559
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 25.039
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 25.199
+    },
+    {
+     "w": "rien",
+     "key": true,
+     "t": 25.279
+    },
+    {
+     "w": "de",
+     "key": true,
+     "t": 25.439
+    },
+    {
+     "w": "compliqué.",
+     "key": true,
+     "t": 25.599
+    }
+   ]
+  },
+  {
+   "id": "parents",
+   "start": 26.077,
+   "end": 28.697,
+   "words": [
+    {
+     "w": "Taille",
+     "key": true,
+     "t": 26.077
+    },
+    {
+     "w": "des",
+     "key": true,
+     "t": 26.397
+    },
+    {
+     "w": "parents,",
+     "key": true,
+     "t": 26.557
+    },
+    {
+     "w": "si",
+     "key": false,
+     "t": 26.957
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 27.037
+    },
+    {
+     "w": "connaissez",
+     "key": false,
+     "t": 27.197
+    },
+    {
+     "w": "pas",
+     "key": false,
+     "t": 27.517
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 27.677
+    },
+    {
+     "w": "mettez",
+     "key": false,
+     "t": 27.837
+    },
+    {
+     "w": "je",
+     "key": true,
+     "t": 28.157
+    },
+    {
+     "w": "connais",
+     "key": true,
+     "t": 28.317
+    },
+    {
+     "w": "pas.",
+     "key": true,
+     "t": 28.557
+    }
+   ]
+  },
+  {
+   "id": "posture",
+   "start": 28.757,
+   "end": 35.68,
+   "words": [
+    {
+     "w": "Hop,",
+     "key": false,
+     "t": 28.757
+    },
+    {
+     "w": "ensuite",
+     "key": false,
+     "t": 29.077
+    },
+    {
+     "w": "séance",
+     "key": true,
+     "t": 29.397
+    },
+    {
+     "w": "posture,",
+     "key": true,
+     "t": 29.877
+    },
+    {
+     "w": "c'est",
+     "key": false,
+     "t": 30.357
+    },
+    {
+     "w": "hyper",
+     "key": false,
+     "t": 30.677
+    },
+    {
+     "w": "important",
+     "key": false,
+     "t": 30.997
+    },
+    {
+     "w": "ça,",
+     "key": false,
+     "t": 31.477
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 31.877
+    },
+    {
+     "w": "va",
+     "key": false,
+     "t": 32.037
+    },
+    {
+     "w": "déterminer",
+     "key": false,
+     "t": 32.197
+    },
+    {
+     "w": "vos",
+     "key": false,
+     "t": 32.757
+    },
+    {
+     "w": "jours",
+     "key": true,
+     "t": 32.997
+    },
+    {
+     "w": "de",
+     "key": true,
+     "t": 33.237
+    },
+    {
+     "w": "repos",
+     "key": true,
+     "t": 33.317
+    },
+    {
+     "w": "et",
+     "key": false,
+     "t": 33.717
+    },
+    {
+     "w": "les",
+     "key": false,
+     "t": 33.877
+    },
+    {
+     "w": "jours",
+     "key": false,
+     "t": 33.957
+    },
+    {
+     "w": "où",
+     "key": false,
+     "t": 34.197
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 34.437
+    },
+    {
+     "w": "allez",
+     "key": false,
+     "t": 34.597
+    },
+    {
+     "w": "faire",
+     "key": false,
+     "t": 34.837
+    },
+    {
+     "w": "des",
+     "key": false,
+     "t": 34.917
+    },
+    {
+     "w": "étirements.",
+     "key": true,
+     "t": 35.077
+    }
+   ]
+  },
+  {
+   "id": "etirements",
+   "start": 35.74,
+   "end": 43.168,
+   "words": [
+    {
+     "w": "Et",
+     "key": false,
+     "t": 35.74
+    },
+    {
+     "w": "les",
+     "key": false,
+     "t": 35.82
+    },
+    {
+     "w": "étirements",
+     "key": false,
+     "t": 35.98
+    },
+    {
+     "w": "frère,",
+     "key": false,
+     "t": 36.62
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 36.94
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 36.94
+    },
+    {
+     "w": "rien",
+     "key": true,
+     "t": 37.26
+    },
+    {
+     "w": "de",
+     "key": true,
+     "t": 37.5
+    },
+    {
+     "w": "plus",
+     "key": true,
+     "t": 37.58
+    },
+    {
+     "w": "important,",
+     "key": true,
+     "t": 37.82
+    },
+    {
+     "w": "genre",
+     "key": false,
+     "t": 38.3
+    },
+    {
+     "w": "c'est",
+     "key": false,
+     "t": 38.7
+    },
+    {
+     "w": "vraiment",
+     "key": false,
+     "t": 38.86
+    },
+    {
+     "w": "genre,",
+     "key": false,
+     "t": 39.18
+    },
+    {
+     "w": "je",
+     "key": false,
+     "t": 39.66
+    },
+    {
+     "w": "dirais",
+     "key": false,
+     "t": 39.82
+    },
+    {
+     "w": "pas",
+     "key": false,
+     "t": 39.82
+    },
+    {
+     "w": "le",
+     "key": false,
+     "t": 40.14
+    },
+    {
+     "w": "plus",
+     "key": false,
+     "t": 40.38
+    },
+    {
+     "w": "important",
+     "key": false,
+     "t": 40.54
+    },
+    {
+     "w": "mais",
+     "key": false,
+     "t": 40.7
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 41.02
+    },
+    {
+     "w": "fait",
+     "key": false,
+     "t": 41.18
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 41.34
+    },
+    {
+     "w": "avec",
+     "key": false,
+     "t": 41.58
+    },
+    {
+     "w": "80%",
+     "key": true,
+     "t": 41.58
+    },
+    {
+     "w": "du",
+     "key": false,
+     "t": 41.82
+    },
+    {
+     "w": "truc.",
+     "key": false,
+     "t": 41.98
+    }
+   ]
+  },
+  {
+   "id": "routine",
+   "start": 43.228,
+   "end": 46.974,
+   "words": [
+    {
+     "w": "Ensuite",
+     "key": false,
+     "t": 43.228
+    },
+    {
+     "w": "hop,",
+     "key": false,
+     "t": 43.548
+    },
+    {
+     "w": "et",
+     "key": false,
+     "t": 43.868
+    },
+    {
+     "w": "là",
+     "key": false,
+     "t": 43.948
+    },
+    {
+     "w": "les",
+     "key": false,
+     "t": 44.188
+    },
+    {
+     "w": "gars",
+     "key": false,
+     "t": 44.268
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 44.588
+    },
+    {
+     "w": "vous",
+     "key": false,
+     "t": 44.668
+    },
+    {
+     "w": "crée",
+     "key": false,
+     "t": 44.828
+    },
+    {
+     "w": "une",
+     "key": false,
+     "t": 44.988
+    },
+    {
+     "w": "routine",
+     "key": true,
+     "t": 45.068
+    },
+    {
+     "w": "de",
+     "key": true,
+     "t": 45.068
+    },
+    {
+     "w": "A",
+     "key": true,
+     "t": 45.308
+    },
+    {
+     "w": "à",
+     "key": true,
+     "t": 45.388
+    },
+    {
+     "w": "Z,",
+     "key": true,
+     "t": 45.548
+    },
+    {
+     "w": "comme",
+     "key": false,
+     "t": 45.708
+    },
+    {
+     "w": "moi",
+     "key": false,
+     "t": 46.028
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 46.188
+    },
+    {
+     "w": "me",
+     "key": false,
+     "t": 46.348
+    },
+    {
+     "w": "l'a",
+     "key": false,
+     "t": 46.508
+    },
+    {
+     "w": "fait,",
+     "key": false,
+     "t": 46.588
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "start": 47.034,
+   "end": 49.896,
+   "words": [
+    {
+     "w": "et",
+     "key": false,
+     "t": 47.034
+    },
+    {
+     "w": "c'est",
+     "key": false,
+     "t": 47.194
+    },
+    {
+     "w": "grâce",
+     "key": false,
+     "t": 47.354
+    },
+    {
+     "w": "à",
+     "key": false,
+     "t": 47.594
+    },
+    {
+     "w": "ça",
+     "key": false,
+     "t": 47.674
+    },
+    {
+     "w": "que",
+     "key": false,
+     "t": 47.914
+    },
+    {
+     "w": "j'ai",
+     "key": false,
+     "t": 47.994
+    },
+    {
+     "w": "pris",
+     "key": false,
+     "t": 48.154
+    },
+    {
+     "w": "5cm,",
+     "key": true,
+     "t": 48.394
+    },
+    {
+     "w": "donc",
+     "key": false,
+     "t": 48.714
+    },
+    {
+     "w": "voilà.",
+     "key": false,
+     "t": 49.274
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "note": "Texte de l'utilisateur (seuls les « euh » retirés). *mot* = mot-clé rouge italique. {affiché|prononcé}.",
+  "phrases": [
+    {"id": "resultat", "text": "J'ai pris *{5cm|cinq centimètres}* en *{1|un}* mois et demi"},
+    {"id": "rappel", "text": "comme je vous l'avais dit sur *une précédente vidéo.*"},
+    {"id": "aujourdhui", "text": "Aujourd'hui je vous prends direct *comment j'ai fait,* avec *quel site.* Donc je vous montre ça les gars."},
+    {"id": "site", "text": "Donc le site c'est *Grandimi.*"},
+    {"id": "debut", "text": "Donc t'arrives, au début t'as un petit *questionnaire.*"},
+    {"id": "reve", "text": "Quelle *taille* tu veux faire plus tard ? Donc moi je crois j'avais mis aux alentours d'*{1m85|un mètre quatre-vingt-cinq},* donc on va mettre pareil."},
+    {"id": "infos", "text": "Après hop, un p'tit questionnaire avec quelques *informations* à rentrer sur vous, des simples à rentrer, franchement y a *rien de compliqué.*"},
+    {"id": "parents", "text": "*Taille des parents,* si vous connaissez pas vous mettez *je connais pas.*"},
+    {"id": "posture", "text": "Hop, ensuite *séance posture,* c'est hyper important ça, ça va déterminer vos *jours de repos* et les jours où vous allez faire des *étirements.*"},
+    {"id": "etirements", "text": "Et les étirements frère, y a *rien de plus important,* genre c'est vraiment genre, je dirais pas le plus important mais ça fait ça avec *{80%|quatre-vingts pour cent}* du truc."},
+    {"id": "routine", "text": "Ensuite hop, et là les gars ça vous crée une *routine de A à Z,* comme moi ça me l'a fait,"},
+    {"id": "fin", "text": "et c'est grâce à ça que j'ai pris *{5cm|cinq centimètres},* donc voilà."}
+  ]
+}
