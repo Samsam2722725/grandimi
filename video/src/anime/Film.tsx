@@ -522,14 +522,14 @@ const PLANS: Plan[] = [
 	{
 		de: 58.4,
 		decor: 'D08-caisse-cinema',
-		avant: 600,
+		avant: 990,
 		cam: [
 			[540, 1250, 1.05],
 			[540, 1250, 1.1],
 		],
 		sujets: (t) => (
 			<g>
-				<Adulte x={540} y={1000} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur={t > 61.8 ? 'determine' : 'neutre'} cligne={clin(t, 6)} regard={-1} />
+				<Adulte x={540} y={1130} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur={t > 61.8 ? 'determine' : 'neutre'} cligne={clin(t, 6)} regard={-1} />
 			</g>
 		),
 			devant: (t) => (
@@ -587,14 +587,14 @@ const PLANS: Plan[] = [
 	{
 		de: 73.3,
 		decor: 'D08-caisse-cinema',
-		avant: 600,
+		avant: 990,
 		cam: [
 			[540, 1250, 1.1],
 			[540, 1250, 1.15],
 		],
 		sujets: (t) => (
 			<g>
-				<Adulte x={540} y={1000} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur="surpris" cligne={clin(t, 6)} />
+				<Adulte x={540} y={1130} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur="surpris" cligne={clin(t, 6)} />
 			</g>
 		),
 			devant: (t) => (
@@ -772,14 +772,14 @@ const PLANS: Plan[] = [
 	{
 		de: 103.7,
 		decor: 'D08-caisse-cinema',
-		avant: 600,
+		avant: 990,
 		cam: [
 			[540, 1250, 1.05],
 			[540, 1180, 1.3],
 		],
 		sujets: (t) => (
 			<g>
-				<Adulte x={540} y={1000} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur="neutre" cligne={t > 105.6} />
+				<Adulte x={540} y={1130} echelle={0.42} coiffure="gris" haut="#d9413a" lunettes humeur="neutre" cligne={t > 105.6} />
 			</g>
 		),
 			devant: (t) => (
