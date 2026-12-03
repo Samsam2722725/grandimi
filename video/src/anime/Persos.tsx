@@ -389,8 +389,12 @@ export const Bebe: React.FC<{x: number; y: number; echelle?: number; humeur?: Hu
 	<g transform={`translate(${x},${y}) scale(${echelle})`}>
 		<rect x={-110} y={-10} width={220} height={190} rx={90} fill="#8fc1ea" stroke={TRAIT} strokeWidth={SW} />
 		<Tete humeur={humeur} cligne={cligne} cheveux={null} />
-		<path d="M-96 -20 Q-100 -120 0 -122 Q100 -120 96 -20 Z" fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
-		<rect x={-100} y={-40} width={200} height={34} rx={14} fill="#6d9de0" stroke={TRAIT} strokeWidth={SW} />
+		<path d="M-92 -52 Q-96 -136 0 -138 Q96 -136 92 -52 Z" fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
+		<rect x={-98} y={-72} width={196} height={30} rx={14} fill="#6d9de0" stroke={TRAIT} strokeWidth={SW} />
+		<circle cx={0} cy={-146} r={22} fill="#f4f1ea" stroke={TRAIT} strokeWidth={6} />
+		<g transform="translate(0,4)">
+			<Sourcils humeur={humeur} />
+		</g>
 	</g>
 );
 

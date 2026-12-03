@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Easing, interpolate, Loop, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Adulte, Ballon, Bebe, Clown, Cousin, Garcon, GarconProps, Humeur, Operateur, Pancarte, TRAIT} from './Persos';
+import {Adulte, Ballon, Bebe, Clown, Cousin, Garcon, GarconProps, Humeur, Operateur, Pancarte, PEAU, TRAIT} from './Persos';
 import {EcranListe, EcranMessage, EcranQuestion, EcranResultat, Telephone} from './Ecrans';
 
 /* Film complet « garçon petit » : décors ChatGPT + personnages SVG animés, découpage de l'original. */
@@ -127,6 +127,21 @@ const Cadre: React.FC<{front: boolean}> = ({front}) => {
 	);
 };
 
+const BebeGrosPlan: React.FC<{t: number; ouvre: number}> = ({t, ouvre}) => (
+	<g>
+		<rect x={70} y={980} width={940} height={760} rx={110} fill="#dff1fa" opacity={0.55} stroke={TRAIT} strokeWidth={8} />
+		<Bebe x={540} y={640} echelle={2.6} humeur={t < ouvre ? 'neutre' : 'fache'} cligne={t < ouvre} />
+		<rect x={40} y={960} width={1000} height={70} rx={30} fill="#eef8fc" opacity={0.8} stroke={TRAIT} strokeWidth={8} />
+		<rect x={120} y={1760} width={840} height={40} rx={14} fill="#cfd8de" stroke={TRAIT} strokeWidth={6} />
+		<rect x={170} y={1800} width={30} height={200} fill="#cfd8de" stroke={TRAIT} strokeWidth={6} />
+		<rect x={880} y={1800} width={30} height={200} fill="#cfd8de" stroke={TRAIT} strokeWidth={6} />
+		<Pancarte x={540} y={1060} texte={['46', 'CM']} echelle={1.15} />
+		<path d="M760 1080 L1180 1060" stroke={TRAIT} strokeWidth={84} strokeLinecap="round" />
+		<path d="M760 1080 L1180 1060" stroke="#7fb6e6" strokeWidth={70} strokeLinecap="round" />
+		<ellipse cx={720} cy={1080} rx={50} ry={44} fill={PEAU} stroke={TRAIT} strokeWidth={7} />
+	</g>
+);
+
 const Vent: React.FC<{t: number}> = ({t}) => (
 	<g stroke="#fff" strokeWidth={10} strokeLinecap="round" opacity={0.8}>
 		{[0, 1, 2, 3, 4, 5].map((i) => {
@@ -139,49 +154,121 @@ const Vent: React.FC<{t: number}> = ({t}) => (
 const operateur = (x: number, brasD = 15, pas = 0, humeur: Humeur = 'neutre') => <Operateur x={x} y={G} echelle={0.58} brasD={brasD} pas={pas} humeur={humeur} />;
 
 const PLANS: Plan[] = [
-	// 1. bébé « 46 CM »
+	// 1. gros plan : bébé dans le berceau transparent, main qui tend « 46 CM », yeux qui s'ouvrent fâchés
 	{
 		de: 0,
 		decor: 'D01-maternite',
-		flou: 12,
+		flou: 14,
 		cam: [
 			[540, 960, 1],
-			[540, 960, 1.06],
+			[540, 960, 1.04],
+		],
+		sujets: (t) => <BebeGrosPlan t={t} ouvre={0.6} />,
+	},
+	// 2. photo de famille autour du chariot
+	{
+		de: 1.3,
+		decor: 'D01-maternite',
+		cam: [
+			[540, 1180, 1.25],
+			[540, 1180, 1.3],
 		],
 		sujets: (t) => (
 			<g>
-				<Bebe x={540} y={900} echelle={2.2} humeur={t < 0.9 ? 'neutre' : 'fache'} cligne={t < 0.9} />
-				<Pancarte x={540} y={1430} texte={['46', 'CM']} echelle={1.1 * pop(t, 0.3)} />
+				<Adulte x={240} y={1820} echelle={0.62} coiffure="gris" haut="#f2b8c6" humeur="content" cligne={clin(t, 3)} />
+				<Adulte x={470} y={1840} echelle={0.7} coiffure="chignon" haut="#9ccbe8" bas="#9ccbe8" humeur="content" cligne={clin(t, 5)} />
+				<Adulte x={760} y={1850} echelle={0.78} coiffure="court" cheveuxC="#8a5a2b" haut="#5fb563" moustache humeur="content" cligne={clin(t, 7)} />
+				<g transform="translate(560,1560)">
+					<rect x={-150} y={0} width={300} height={130} rx={18} fill="#eaf6fb" stroke={TRAIT} strokeWidth={7} opacity={0.95} />
+					<line x1={-130} y1={130} x2={-130} y2={240} stroke={TRAIT} strokeWidth={8} />
+					<line x1={130} y1={130} x2={130} y2={240} stroke={TRAIT} strokeWidth={8} />
+					<rect x={-150} y={200} width={300} height={16} fill="#c9d6de" stroke={TRAIT} strokeWidth={5} />
+					<circle cx={-130} cy={262} r={18} fill="#555" />
+					<circle cx={130} cy={262} r={18} fill="#555" />
+				</g>
+				<Bebe x={560} y={1530} echelle={0.5} humeur="fache" />
+				<Pancarte x={560} y={1640} texte={['46', 'CM']} echelle={0.42} />
 			</g>
 		),
 	},
-	// 2. maternité, sage-femme mesure
+	// 3. retour gros plan bébé fâché
 	{
 		de: 1.8,
 		decor: 'D01-maternite',
+		flou: 14,
 		cam: [
-			[540, 1100, 1.15],
-			[540, 1080, 1.2],
+			[540, 960, 1.04],
+			[540, 960, 1.08],
 		],
-		sujets: (t) => (
-			<g>
-				<Bebe x={510} y={960} echelle={0.62} humeur="fache" cligne={clin(t)} />
-				<Adulte x={860} y={1880} echelle={0.75} coiffure="chignon" cheveuxC="#6b3f22" haut="#7fc6d6" bas="#7fc6d6" brasD={lin(t, 3.3, 3.6, -8, 120) - Math.sin(t * 14) * (t > 3.6 ? 10 : 0)} humeur={t > 4.5 ? 'surpris' : 'neutre'} regard={-1} cligne={clin(t, 3)} />
-				{t > 3.5 && <Regle x={380} y={1010 + Math.sin(t * 6) * 6} l={260} />}
-				{t > 3.8 && <Pancarte x={300} y={1260} texte={['46', 'CM']} echelle={0.45 * pop(t, 3.8)} />}
-			</g>
-		),
+		sujets: (t) => <BebeGrosPlan t={t} ouvre={0} />,
 	},
-	// 3. gros plan sage-femme perplexe
+	// 4. sur la toise : une main descend la règle « 46 CM », deux fois
+	{
+		de: 2.7,
+		decor: 'D01-maternite',
+		cam: [
+			[560, 680, 1.5],
+			[560, 680, 1.55],
+		],
+		sujets: (t) => {
+			const h = t < 3.4 ? lin(t, 2.8, 3.3, 380, 0) : t < 3.75 ? lin(t, 3.45, 3.6, 0, 140) : lin(t, 3.75, 3.9, 140, 0);
+			return (
+				<g>
+					<rect x={0} y={860} width={1080} height={400} fill="#9fd3ea" stroke={TRAIT} strokeWidth={8} />
+					<rect x={60} y={900} width={420} height={330} rx={14} fill="#bfe4f3" stroke={TRAIT} strokeWidth={6} />
+					<rect x={600} y={900} width={420} height={330} rx={14} fill="#bfe4f3" stroke={TRAIT} strokeWidth={6} />
+					<rect x={0} y={800} width={1080} height={70} fill="#f6f1e4" stroke={TRAIT} strokeWidth={6} />
+					{Array.from({length: 27}, (_, i) => (
+						<line key={i} x1={20 + i * 40} y1={800} x2={20 + i * 40} y2={i % 2 ? 818 : 830} stroke={TRAIT} strokeWidth={4} />
+					))}
+					<g transform="translate(400,685) rotate(-90)">
+						<Bebe x={0} y={0} echelle={1.05} humeur="fache" cligne={clin(t)} />
+					</g>
+					<g transform={`translate(0,${-h})`}>
+						<rect x={636} y={420} width={22} height={380} fill="#d9d9d9" stroke={TRAIT} strokeWidth={5} />
+						<g transform="translate(700,470)">
+							<rect x={-110} y={-50} width={220} height={90} rx={14} fill="#fff" stroke="#2b4fa8" strokeWidth={10} />
+							<text x={0} y={22} fontFamily="'Poppins'" fontWeight={800} fontSize={58} fill="#2b4fa8" textAnchor="middle">
+								46 CM
+							</text>
+						</g>
+						<path d="M760 420 L1100 120" stroke={TRAIT} strokeWidth={84} strokeLinecap="round" />
+						<path d="M760 420 L1100 120" stroke="#7fb6e6" strokeWidth={70} strokeLinecap="round" />
+						<circle cx={740} cy={436} r={40} fill={PEAU} stroke={TRAIT} strokeWidth={7} />
+					</g>
+				</g>
+			);
+		},
+	},
+	// 5. la sage-femme penchée, bouche en « o »
 	{
 		de: 4.2,
 		decor: 'D01-maternite',
-		flou: 12,
+		flou: 10,
 		cam: [
 			[540, 960, 1],
-			[540, 940, 1.08],
+			[540, 940, 1.06],
 		],
-		sujets: (t) => <Adulte x={540} y={2350} echelle={1.9} coiffure="chignon" haut="#7fc6d6" bas="#7fc6d6" humeur={t > 4.8 ? 'surpris' : 'neutre'} regard={Math.sin(t * 3)} cligne={clin(t)} />,
+		sujets: (t) => (
+			<g>
+				<g transform="rotate(12 540 1700)">
+					<Adulte x={520} y={1880} echelle={1.55} coiffure="chignon" haut="#7fc6d6" bas="#7fc6d6" humeur={t > 4.4 ? 'surpris' : 'determine'} regard={0.5} cligne={clin(t, 2)} brasD={-60} brasG={-20} />
+				</g>
+				<rect x={0} y={1350} width={1080} height={600} fill="#9fd3ea" stroke={TRAIT} strokeWidth={8} />
+				<rect x={80} y={1420} width={400} height={420} rx={14} fill="#bfe4f3" stroke={TRAIT} strokeWidth={6} />
+				<rect x={600} y={1420} width={400} height={420} rx={14} fill="#bfe4f3" stroke={TRAIT} strokeWidth={6} />
+				<rect x={0} y={1300} width={1080} height={60} fill="#f6f1e4" stroke={TRAIT} strokeWidth={6} />
+				<g transform="translate(330,1150) rotate(-90)">
+					<Bebe x={0} y={0} echelle={0.9} humeur="fache" />
+				</g>
+				<g transform="translate(760,1140)">
+					<rect x={-100} y={-44} width={200} height={80} rx={12} fill="#fff" stroke="#2b4fa8" strokeWidth={9} />
+					<text x={0} y={18} fontFamily="'Poppins'" fontWeight={800} fontSize={50} fill="#2b4fa8" textAnchor="middle">
+						46 CM
+					</text>
+				</g>
+			</g>
+		),
 	},
 	// 4. fête foraine, plan large
 	{
