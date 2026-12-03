@@ -4,6 +4,7 @@ import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode
 import {Video} from './Video';
 import timeline from './timeline.json';
 import {PlanTest, PLAN_TEST_DUREE} from './anime/PlanTest';
+import {Film, FILM_DUREE} from './anime/Film';
 
 export const Root: React.FC = () => (
 	<>
@@ -39,6 +40,7 @@ export const Root: React.FC = () => (
 			width={1080}
 			height={1920}
 		/>
+		<Composition id="GarconPetit" component={Film} durationInFrames={FILM_DUREE} fps={30} width={1080} height={1920} />
 		<Composition id="PlanTest" component={PlanTest} durationInFrames={PLAN_TEST_DUREE} fps={30} width={1080} height={1920} />
 	</>
 );

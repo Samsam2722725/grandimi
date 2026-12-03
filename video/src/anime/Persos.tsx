@@ -102,10 +102,14 @@ export type GarconProps = Visage & {
 	crete?: number; // 0 = cheveux normaux, 1 = crête au gel
 	maillot?: string;
 	cheveuxC?: string;
+	assis?: boolean;
+	court?: boolean; // jean trop court
+	gel?: number; // 0..1 gel qui coule
+	sweat?: boolean;
 	tient?: React.ReactNode; // objet dans la main droite
 };
 
-export const Garcon: React.FC<GarconProps> = ({x, y, echelle = 1, brasG = 8, brasD = -8, pas = 0, crete = 0, maillot = '#5fb563', cheveuxC = '#7a4a26', tient, ...v}) => {
+export const Garcon: React.FC<GarconProps> = ({x, y, echelle = 1, brasG = 8, brasD = -8, pas = 0, crete = 0, maillot = '#5fb563', cheveuxC = '#7a4a26', tient, assis, court, gel = 0, sweat, ...v}) => {
 	const j1 = Math.sin(pas) * 14;
 	const rebond = pas ? Math.abs(Math.sin(pas)) * -8 : 0;
 	const cheveux = (
@@ -124,15 +128,23 @@ export const Garcon: React.FC<GarconProps> = ({x, y, echelle = 1, brasG = 8, bra
 	);
 	return (
 		<g transform={`translate(${x},${y + rebond}) scale(${echelle})`}>
+			<g transform={assis ? 'translate(0,140)' : undefined}>
 			{/* jambes */}
-			<g transform={`translate(-26,-150) rotate(${j1})`}>
-				<rect x={-19} y={0} width={38} height={140} rx={16} fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
-				<ellipse cx={-4} cy={144} rx={30} ry={14} fill="#f4f1ea" stroke={TRAIT} strokeWidth={SW} />
-			</g>
-			<g transform={`translate(26,-150) rotate(${-j1})`}>
-				<rect x={-19} y={0} width={38} height={140} rx={16} fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
-				<ellipse cx={4} cy={144} rx={30} ry={14} fill="#f4f1ea" stroke={TRAIT} strokeWidth={SW} />
-			</g>
+			{assis ? (
+				<g>
+					<rect x={-80} y={-60} width={160} height={52} rx={24} fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
+					<ellipse cx={-90} cy={-14} rx={30} ry={16} fill="#f4f1ea" stroke={TRAIT} strokeWidth={SW} />
+					<ellipse cx={90} cy={-14} rx={30} ry={16} fill="#f4f1ea" stroke={TRAIT} strokeWidth={SW} />
+				</g>
+			) : (
+				[-26, 26].map((lx, k) => (
+					<g key={k} transform={`translate(${lx},-150) rotate(${k ? -j1 : j1})`}>
+						{court && <rect x={-15} y={90} width={30} height={50} fill={PEAU} stroke={TRAIT} strokeWidth={SW} />}
+						<rect x={-19} y={0} width={38} height={court ? 100 : 140} rx={16} fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
+						<ellipse cx={k ? 4 : -4} cy={144} rx={30} ry={14} fill="#f4f1ea" stroke={TRAIT} strokeWidth={SW} />
+					</g>
+				))
+			)}
 			{/* bras derrière le corps */}
 			<g transform="translate(0,-330)">
 				<Bras x={-66} angle={brasG + j1 * 0.6} couleur={maillot} />
@@ -141,9 +153,29 @@ export const Garcon: React.FC<GarconProps> = ({x, y, echelle = 1, brasG = 8, bra
 			{/* corps */}
 			<rect x={-78} y={-345} width={156} height={205} rx={46} fill={maillot} stroke={TRAIT} strokeWidth={SW} />
 			<path d="M-30 -345 Q0 -318 30 -345" stroke={TRAIT} strokeWidth={6} fill="none" />
+			{sweat && (
+				<g>
+					<path d="M-70 -350 Q0 -300 70 -350" stroke={TRAIT} strokeWidth={7} fill={maillot} />
+					<path d="M-50 -220 L50 -220 L60 -160 L-60 -160 Z" fill={maillot} stroke={TRAIT} strokeWidth={6} />
+					<path d="M-14 -330 L-18 -270 M14 -330 L18 -270" stroke="#f4f1ea" strokeWidth={6} strokeLinecap="round" />
+				</g>
+			)}
 			{/* tête */}
 			<g transform="translate(0,-440)">
-				<Tete {...v} cheveux={cheveux} />
+				<Tete
+					{...v}
+					cheveux={cheveux}
+					avant={
+						gel > 0 ? (
+							<g fill="#9fd8f0" stroke={TRAIT} strokeWidth={4} opacity={0.95}>
+								{[-60, -20, 30, 66].map((gx, i) => (
+									<path key={i} d={`M${gx - 9} -60 L${gx + 9} -60 L${gx + 7} ${-60 + gel * (60 + i * 25)} Q${gx} ${-48 + gel * (60 + i * 25)} ${gx - 7} ${-60 + gel * (60 + i * 25)} Z`} />
+								))}
+							</g>
+						) : undefined
+					}
+				/>
+			</g>
 			</g>
 		</g>
 	);
@@ -269,3 +301,107 @@ export const Ballon: React.FC<{x: number; y: number; t: number; fil?: number}> =
 		</g>
 	);
 };
+
+/* Adulte générique : coiffure, haut, bas. */
+export type AdulteProps = {
+	x: number;
+	y: number;
+	echelle?: number;
+	humeur?: Humeur;
+	cligne?: boolean;
+	regard?: number;
+	coiffure: 'chignon' | 'long' | 'gris' | 'chauve' | 'court' | 'toque';
+	cheveuxC?: string;
+	haut: string;
+	bas?: string;
+	brasG?: number;
+	brasD?: number;
+	pas?: number;
+	lunettes?: boolean;
+	moustache?: boolean;
+	tientD?: React.ReactNode;
+	peau?: string;
+	taille?: number; // 1 = adulte
+};
+
+export const Adulte: React.FC<AdulteProps> = ({x, y, echelle = 1, humeur = 'neutre', cligne, regard, coiffure, cheveuxC = '#6b3f22', haut, bas = '#2f3446', brasG = 8, brasD = -8, pas = 0, lunettes, moustache, tientD, taille = 1}) => {
+	const j1 = Math.sin(pas) * 12;
+	const L = 250 * taille;
+	const cheveux =
+		coiffure === 'chauve' ? (
+			<path d="M-98 10 Q-100 -40 -70 -60 L-60 -10 Z M98 10 Q100 -40 70 -60 L60 -10 Z" fill="#8a8a8a" stroke={TRAIT} strokeWidth={SW} />
+		) : coiffure === 'long' ? (
+			<path d="M-110 160 Q-130 -110 0 -116 Q130 -110 110 160 Q60 170 70 40 Q40 -40 0 -60 Q-40 -40 -70 40 Q-60 170 -110 160 Z" fill={cheveuxC} stroke={TRAIT} strokeWidth={SW} strokeLinejoin="round" />
+		) : coiffure === 'toque' ? (
+			<g>
+				<rect x={-80} y={-150} width={160} height={70} fill="#fff" stroke={TRAIT} strokeWidth={SW} />
+				<circle cx={-50} cy={-170} r={45} fill="#fff" stroke={TRAIT} strokeWidth={SW} />
+				<circle cx={50} cy={-170} r={45} fill="#fff" stroke={TRAIT} strokeWidth={SW} />
+				<circle cx={0} cy={-190} r={50} fill="#fff" stroke={TRAIT} strokeWidth={SW} />
+			</g>
+		) : (
+			<g>
+				{coiffure === 'chignon' && <circle cx={0} cy={-120} r={52} fill={cheveuxC} stroke={TRAIT} strokeWidth={SW} />}
+				{coiffure === 'gris' && <circle cx={0} cy={-110} r={60} fill="#c9c9c9" stroke={TRAIT} strokeWidth={SW} />}
+				<path d="M-96 10 Q-104 -100 0 -108 Q104 -100 96 10 Q70 -60 0 -62 Q-70 -60 -96 10 Z" fill={coiffure === 'gris' ? '#c9c9c9' : cheveuxC} stroke={TRAIT} strokeWidth={SW} strokeLinejoin="round" />
+			</g>
+		);
+	return (
+		<g transform={`translate(${x},${y}) scale(${echelle})`}>
+			{[-30, 30].map((lx, k) => (
+				<g key={k} transform={`translate(${lx},${-L - 10}) rotate(${k ? -j1 : j1})`}>
+					<rect x={-22} y={0} width={44} height={L} rx={18} fill={bas} stroke={TRAIT} strokeWidth={SW} />
+					<ellipse cx={k ? 6 : -6} cy={L + 2} rx={34} ry={14} fill="#3a2416" />
+				</g>
+			))}
+			<g transform={`translate(0,${-L - 300})`}>
+				<Bras x={-92} angle={brasG + j1 * 0.5} couleur={haut} long={220} />
+				<Bras x={92} angle={brasD - j1 * 0.5} couleur={haut} long={220} main={tientD} />
+			</g>
+			<rect x={-108} y={-L - 330} width={216} height={330} rx={44} fill={haut} stroke={TRAIT} strokeWidth={SW} />
+			<path d={`M-30 ${-L - 330} L0 ${-L - 280} L30 ${-L - 330}`} fill="#fff" stroke={TRAIT} strokeWidth={5} />
+			<g transform={`translate(0,${-L - 430})`}>
+				<Tete
+					humeur={humeur}
+					cligne={cligne}
+					regard={regard}
+					cheveux={cheveux}
+					avant={
+						<g>
+							{lunettes && (
+								<g fill="none" stroke={TRAIT} strokeWidth={5}>
+									<circle cx={-38} cy={4} r={26} />
+									<circle cx={38} cy={4} r={26} />
+									<path d="M-12 4 L12 4" />
+								</g>
+							)}
+							{moustache && <path d="M-46 30 Q-24 14 0 28 Q24 14 46 30 Q30 44 0 36 Q-30 44 -46 30 Z" fill="#5a3a22" stroke={TRAIT} strokeWidth={5} />}
+						</g>
+					}
+				/>
+			</g>
+		</g>
+	);
+};
+
+/* Bébé emmailloté avec bonnet. */
+export const Bebe: React.FC<{x: number; y: number; echelle?: number; humeur?: Humeur; cligne?: boolean}> = ({x, y, echelle = 1, humeur = 'fache', cligne}) => (
+	<g transform={`translate(${x},${y}) scale(${echelle})`}>
+		<rect x={-110} y={-10} width={220} height={190} rx={90} fill="#8fc1ea" stroke={TRAIT} strokeWidth={SW} />
+		<Tete humeur={humeur} cligne={cligne} cheveux={null} />
+		<path d="M-96 -20 Q-100 -120 0 -122 Q100 -120 96 -20 Z" fill="#3f6fb5" stroke={TRAIT} strokeWidth={SW} />
+		<rect x={-100} y={-40} width={200} height={34} rx={14} fill="#6d9de0" stroke={TRAIT} strokeWidth={SW} />
+	</g>
+);
+
+/* Petite pancarte texte (46 CM, 6e B…). */
+export const Pancarte: React.FC<{x: number; y: number; texte: string[]; echelle?: number; fond?: string; encre?: string; bord?: string}> = ({x, y, texte, echelle = 1, fond = '#fff', encre = TRAIT, bord = '#e86aa6'}) => (
+	<g transform={`translate(${x},${y}) scale(${echelle})`}>
+		<rect x={-130} y={-20 - texte.length * 50} width={260} height={40 + texte.length * 100} rx={24} fill={fond} stroke={bord} strokeWidth={14} />
+		{texte.map((l, i) => (
+			<text key={i} x={0} y={i * 100 - texte.length * 50 + 80} fontFamily="'Poppins', sans-serif" fontWeight={800} fontSize={92} fill={encre} textAnchor="middle">
+				{l}
+			</text>
+		))}
+	</g>
+);
