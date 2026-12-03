@@ -109,7 +109,7 @@ const Karaoke: React.FC<{ecrans: Ecran[]; t: number; fin: number}> = ({ecrans, t
 	const sortie = interpolate(t, [finEcran - 0.1, finEcran], [0, 1], clamp);
 	const prochain = e.mots.findIndex((m) => m.t > t);
 	return (
-		<div style={{position: 'absolute', top: 130, left: 60, right: 60, fontFamily: SANS, fontWeight: 700, fontSize: 60, lineHeight: 1.22, color: NOIR, opacity: 1 - sortie, filter: `blur(${sortie * 10}px)`}}>
+		<div style={{position: 'absolute', top: 150, left: 60, right: 60, fontFamily: SANS, fontWeight: 700, fontSize: 60, lineHeight: 1.22, color: NOIR, opacity: 1 - sortie, filter: `blur(${sortie * 10}px)`}}>
 			{e.mots.map((m, k) => {
 				const p = interpolate(t, [m.t, m.t + 0.17], [0, 1], clamp);
 				const vu = t >= m.t;
@@ -279,236 +279,9 @@ const Trame: React.FC<{f: number}> = ({f}) => {
 	);
 };
 
-// ---------- Scènes ----------
-type SceneP = {f: number; T: (mot: string, n?: number) => number; dur: number};
-let VIDEO = 'grandimi-5cm';
 const R = (n: number) => `avatar/${VIDEO}/rushes/onboarding-${n}.mp4`;
+let VIDEO = 'grandimi-5cm';
 const CX = 540;
-
-const SCENES: Record<string, React.FC<SceneP>> = {
-	resultat: ({f, T}) => (
-		<>
-			<Pop f={f} at={0} style={{left: CX, top: 760}}>
-				<Compteur f={f} at={T('5cm')} de={175} a={180} />
-			</Pop>
-			<Pop f={f} at={T('5cm') + 26} style={{left: 850, top: 560}} rot={8}>
-				<Badge texte="+5 CM" sous="EN 1 MOIS ½" />
-			</Pop>
-			<Confettis f={f} at={T('5cm') + 26} x={850} y={560} />
-		</>
-	),
-	rappel: ({f, T}) => (
-		<>
-			<Pop f={f} at={0} style={{left: CX, top: 800}}>
-				<div style={{...carteNoire, width: 400, height: 700, borderRadius: 56, border: '12px solid #0c0c0e', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, background: 'linear-gradient(160deg,#2a2440,#14141a)'}}>
-					<div style={{fontFamily: TAMPON, fontSize: 70, color: '#fff'}}>PARTIE 1</div>
-					<div style={{width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 60}}>▶</div>
-					<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 40, color: '#fff', background: ROUGE, padding: '6px 18px', borderRadius: 10}}>+5 cm ?!</div>
-				</div>
-			</Pop>
-			<Pop f={f} at={T('précédente')} style={{left: 800, top: 520}} rot={-6}>
-				<Badge texte="DÉJÀ VU" sous="VIDÉO PRÉCÉDENTE" couleur={NOIR} />
-			</Pop>
-		</>
-	),
-	aujourdhui: ({f, T}) => (
-		<>
-			<Pop f={f} at={Math.min(4, T('comment'))} style={{left: CX, top: 470}}>
-				<Tampon noir="COMMENT" rouge="J’AI FAIT" />
-			</Pop>
-			<Pop f={f} at={T('quel')} style={{left: CX, top: 800}}>
-				<div style={{...carte, width: 860, padding: '30px 36px', display: 'flex', alignItems: 'center', gap: 22}}>
-					<span style={{fontSize: 48}}>🔍</span>
-					<span style={{fontFamily: SANS, fontWeight: 700, fontSize: 52, color: NOIR}}>
-						<Tape texte="quel site ?" f={f} at={T('quel')} vitesse={2} />
-					</span>
-				</div>
-			</Pop>
-			<Pop f={f} at={T('montre')} style={{left: CX, top: 1050}}>
-				<div style={{fontFamily: MONO, fontSize: 30, color: '#8d8a86'}}>↓ je vous montre</div>
-			</Pop>
-		</>
-	),
-	site: ({f, T}) => (
-		<>
-			<Pop f={f} at={8} style={{left: CX, top: 480}}>
-				<Tampon noir="LE" rouge="SITE" />
-			</Pop>
-			<Pop f={f} at={T('Grandimi')} style={{left: CX, top: 820}}>
-				<div style={{width: 760, height: 360, borderRadius: 40, background: `linear-gradient(135deg, ${ORANGE}, #ff3d5a)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 30px 60px rgba(255,90,60,0.35)'}}>
-					<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 130, color: '#fff', letterSpacing: -3}}>Grandimi</div>
-					<div style={{fontFamily: MONO, fontSize: 28, color: 'rgba(255,255,255,0.85)', marginTop: 6}}>atteins ta taille maximale</div>
-				</div>
-			</Pop>
-			<Pop f={f} at={T('Grandimi') + 8} style={{left: CX, top: 1100}}>
-				<Lien />
-			</Pop>
-			<Confettis f={f} at={T('Grandimi')} x={CX} y={700} />
-		</>
-	),
-	debut: ({f, T, dur}) => (
-		<>
-			<Pop f={f} at={0} style={{left: CX, top: 800}}>
-				<Telephone src={R(1)} debut={0} fin={4.4} duree={dur / FPS} largeur={400} />
-			</Pop>
-			<Pop f={f} at={T('questionnaire')} style={{left: 820, top: 520}} rot={6}>
-				<Badge texte="QUESTIONNAIRE" sous="ÉTAPE 1" couleur={NOIR} />
-			</Pop>
-		</>
-	),
-	reve: ({f, T}) => (
-		<>
-			<Pop f={f} at={0} style={{left: CX, top: 500}}>
-				<Objection num={1} titre="TAILLE DE RÊVE" texte="quelle taille plus tard ?" f={f} at={4} />
-			</Pop>
-			<Pop f={f} at={T('plus', 0) + 6} style={{left: CX, top: 960}}>
-				<Telephone src={R(3)} debut={20.5} fin={21.6} duree={1} largeur={330} lent />
-			</Pop>
-			<Pop f={f} at={T('1m85')} style={{left: 830, top: 880}} rot={7}>
-				<Badge texte="1M85" sous="MON OBJECTIF" />
-			</Pop>
-			<Confettis f={f} at={T('1m85')} x={830} y={880} />
-		</>
-	),
-	infos: ({f, T, dur}) => {
-		const items = ['Taille & poids', 'Pointure', 'Objectifs', 'Sport'];
-		const debut = T('informations');
-		return (
-			<>
-				<Pop f={f} at={0} style={{left: 330, top: 800}}>
-					<Telephone src={R(1)} debut={4.4} fin={13.8} duree={dur / FPS} largeur={380} />
-				</Pop>
-				{items.map((it, i) => (
-					<Pop key={it} f={f} at={debut + i * 12} style={{left: 800, top: 560 + i * 120}}>
-						<div style={{...carte, width: 420, padding: '18px 24px', display: 'flex', alignItems: 'center', gap: 16, fontFamily: SANS, fontWeight: 700, fontSize: 34}}>
-							<span style={{width: 40, height: 40, borderRadius: '50%', background: VERT, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26}}>✓</span>
-							{it}
-						</div>
-					</Pop>
-				))}
-				<Pop f={f} at={T('compliqué.')} style={{left: 800, top: 1080}} rot={-5}>
-					<Badge texte="FACILE" sous="RIEN DE COMPLIQUÉ" couleur={VERT} />
-				</Pop>
-			</>
-		);
-	},
-	parents: ({f, T, dur}) => (
-		<>
-			<Pop f={f} at={0} style={{left: 360, top: 800}}>
-				<Telephone src={R(2)} debut={4} fin={13.5} duree={dur / FPS} largeur={380} />
-			</Pop>
-			<Pop f={f} at={T('Taille')} style={{left: 810, top: 560}}>
-				<div style={{...carte, width: 420, padding: '22px 26px', fontFamily: SANS, fontWeight: 700, fontSize: 32}}>
-					<div style={{fontFamily: MONO, fontSize: 20, color: '#8d8a86'}}>// parents</div>
-					<div style={{marginTop: 8}}>👨 Papa · 185 cm</div>
-					<div>👩 Maman · 165 cm</div>
-				</div>
-			</Pop>
-			<Pop f={f} at={T('connais', 1)} style={{left: 810, top: 860}} rot={-6}>
-				<div style={{background: ORANGE, color: '#fff', borderRadius: 999, padding: '20px 36px', fontFamily: SANS, fontWeight: 800, fontSize: 40, boxShadow: '0 12px 0 rgba(0,0,0,0.15)'}}>Je ne sais pas ✓</div>
-			</Pop>
-		</>
-	),
-	posture: ({f, T}) => {
-		const jours = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-		const repos = [1, 3, 6];
-		const tRepos = T('repos');
-		const tEti = T('étirements.');
-		return (
-			<>
-				<Pop f={f} at={T('séance')} style={{left: CX, top: 470}}>
-					<Tampon noir="SÉANCE" rouge="POSTURE" taille={96} />
-				</Pop>
-				<Pop f={f} at={2} style={{left: CX, top: 850}}>
-					<div style={{...carte, width: 900, padding: '30px 30px'}}>
-						<div style={{fontFamily: MONO, fontSize: 22, color: '#8d8a86', marginBottom: 18}}>// ta semaine</div>
-						<div style={{display: 'flex', gap: 12}}>
-							{jours.map((j, i) => {
-								const estRepos = repos.includes(i);
-								const at = estRepos ? tRepos + repos.indexOf(i) * 5 : tEti + i * 3;
-								const on = f >= at;
-								const s = spring({frame: f - at, fps: FPS, config: {damping: 10, stiffness: 220}});
-								return (
-									<div key={i} style={{flex: 1, height: 260, borderRadius: 20, background: on ? (estRepos ? '#dedad5' : ORANGE) : '#f3f1ee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', transform: `scale(${on ? 0.9 + 0.1 * s : 1})`}}>
-										<span style={{fontFamily: SANS, fontWeight: 800, fontSize: 36, color: on && !estRepos ? '#fff' : NOIR}}>{j}</span>
-										<span style={{fontSize: 44, opacity: on ? 1 : 0}}>{estRepos ? '😴' : '🧘'}</span>
-										<span style={{fontFamily: MONO, fontSize: 15, color: on && !estRepos ? '#fff' : '#6b6762', opacity: on ? 1 : 0}}>{estRepos ? 'repos' : 'étire.'}</span>
-									</div>
-								);
-							})}
-						</div>
-					</div>
-				</Pop>
-			</>
-		);
-	},
-	etirements: ({f, T}) => {
-		const at = T('80%');
-		const p = interpolate(f, [at, at + 24], [0, 0.8], {...clamp, easing: Easing.out(Easing.cubic)});
-		const r = 150;
-		const c = Math.PI * r;
-		return (
-			<>
-				<Pop f={f} at={0} style={{left: CX, top: 800}}>
-					<div style={{...carte, width: 700, padding: '36px 40px', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-						<div style={{fontFamily: MONO, fontSize: 22, color: '#8d8a86', alignSelf: 'flex-start'}}>// importance des étirements</div>
-						<svg width={380} height={220} viewBox="-190 -180 380 220" style={{marginTop: 20}}>
-							<path d={`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0`} stroke="#eceae6" strokeWidth={34} fill="none" strokeLinecap="round" />
-							<path d={`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0`} stroke={ROUGE} strokeWidth={34} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
-							<text x={0} y={-20} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={78} fill={ROUGE}>{Math.round(p * 100)}%</text>
-						</svg>
-					</div>
-				</Pop>
-				<Pop f={f} at={T('rien')} style={{left: 830, top: 520}} rot={8}>
-					<Badge texte="N°1" sous="RIEN DE PLUS IMPORTANT" />
-				</Pop>
-			</>
-		);
-	},
-	routine: ({f, T, dur}) => {
-		const items = ['Sommeil', 'Posture', 'Étirements', 'Nutrition', 'Sport'];
-		const at = T('routine');
-		return (
-			<>
-				<Pop f={f} at={0} style={{left: 330, top: 800}}>
-					<Telephone src={R(4)} debut={5} fin={20.6} duree={dur / FPS} largeur={380} />
-				</Pop>
-				<Pop f={f} at={at} style={{left: 800, top: 820}}>
-					<div style={{...carteNoire, width: 440, padding: '26px 28px'}}>
-						<div style={{fontFamily: MONO, fontSize: 20, color: '#8d8a86', marginBottom: 12}}>// ta routine de A à Z</div>
-						{items.map((it, i) => {
-							const ok = f >= at + 8 + i * 7;
-							return (
-								<div key={it} style={{display: 'flex', alignItems: 'center', gap: 14, fontFamily: SANS, fontWeight: 700, fontSize: 32, padding: '9px 0', color: ok ? '#fff' : '#77736f'}}>
-									<span style={{width: 34, height: 34, borderRadius: '50%', background: ok ? VERT : 'transparent', border: ok ? 'none' : '3px solid #55524e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22}}>{ok ? '✓' : ''}</span>
-									{it}
-								</div>
-							);
-						})}
-					</div>
-				</Pop>
-				<Pop f={f} at={T('Z,')} style={{left: CX, top: 450}}>
-					<Tampon noir="DE A" rouge="À Z" />
-				</Pop>
-			</>
-		);
-	},
-	fin: ({f, T}) => (
-		<>
-			<Pop f={f} at={0} style={{left: CX, top: 700}}>
-				<Compteur f={f} at={2} de={175} a={180} />
-			</Pop>
-			<Pop f={f} at={T('5cm,')} style={{left: 850, top: 500}} rot={8}>
-				<Badge texte="+5 CM" />
-			</Pop>
-			<Confettis f={f} at={T('5cm,')} x={850} y={500} />
-			<Pop f={f} at={T('voilà.') - 6} style={{left: CX, top: 1060}}>
-				<Lien />
-			</Pop>
-		</>
-	),
-};
-
 
 // ---------- Plans : le vrai écran du site au mot prononcé (logique de la v9 de l'utilisateur) ----------
 type Plan =
@@ -560,12 +333,12 @@ const Plans: React.FC<{phrases: Phrase[]; frame: number; fin: number}> = ({phras
 				if (pl.type === 'tel') {
 					const fs = frame - serie[i];
 					const rate = Math.min(3.5, Math.max(0.15, (pl.fin - pl.debut) / (dur / FPS)));
-					const h = 440 / 0.555;
+					const h = 400 / 0.555;
 					const ent = spring({frame: fs, fps: FPS, config: {damping: 13, stiffness: 190, mass: 0.6}});
 					contenu = (
-						<div style={{position: 'absolute', left: CX, top: 790, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * ent})`, opacity: interpolate(fs, [0, 4], [0, 1], clamp), filter: `blur(${interpolate(fs, [0, 6], [12, 0], clamp)}px)`}}>
-							<div style={{width: 468, height: h + 28, borderRadius: 66, background: '#0c0c0e', padding: 14, boxShadow: '0 30px 60px rgba(0,0,0,0.25)', position: 'relative'}}>
-								<div style={{width: 440, height: h, borderRadius: 54, overflow: 'hidden', background: '#000', position: 'relative'}}>
+						<div style={{position: 'absolute', left: CX, top: 860, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * ent})`, opacity: interpolate(fs, [0, 4], [0, 1], clamp), filter: `blur(${interpolate(fs, [0, 6], [12, 0], clamp)}px)`}}>
+							<div style={{width: 428, height: h + 28, borderRadius: 66, background: '#0c0c0e', padding: 14, boxShadow: '0 30px 60px rgba(0,0,0,0.25)', position: 'relative'}}>
+								<div style={{width: 400, height: h, borderRadius: 54, overflow: 'hidden', background: '#000', position: 'relative'}}>
 									<OffthreadVideo src={staticFile(R(pl.n))} startFrom={Math.round(pl.debut * FPS)} playbackRate={rate} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 									{pl.cadre !== undefined && f > 8 && (
 										<div style={{position: 'absolute', left: '7%', width: '86%', top: `${pl.cadre * 100 - 4}%`, height: '8%', borderRadius: 40, border: `6px solid ${ORANGE}`, boxShadow: `0 0 ${20 + 10 * Math.sin(f / 3)}px ${ORANGE}`, transform: `scale(${spring({frame: f - 8, fps: FPS, config: {damping: 8}})})`}} />
@@ -576,7 +349,7 @@ const Plans: React.FC<{phrases: Phrase[]; frame: number; fin: number}> = ({phras
 					);
 				} else if (pl.type === 'pov') {
 					contenu = (
-						<Pop f={f} at={0} style={{left: CX, top: 700}}>
+						<Pop f={f} at={0} style={{left: CX, top: 780}}>
 							<div style={{textAlign: 'center', width: 940}}>
 								<div style={{fontFamily: MONO, fontSize: 30, color: '#8d8a86', marginBottom: 14}}>POV :</div>
 								<div style={{fontFamily: TAMPON, fontSize: 112, lineHeight: 1.08, color: NOIR}}>
@@ -596,10 +369,10 @@ const Plans: React.FC<{phrases: Phrase[]; frame: number; fin: number}> = ({phras
 				} else if (pl.type === 'site') {
 					contenu = (
 						<>
-							<Pop f={f} at={0} style={{left: CX, top: 470}}>
+							<Pop f={f} at={0} style={{left: CX, top: 540}}>
 								<Tampon noir="LE" rouge="SITE" />
 							</Pop>
-							<Pop f={f} at={4} style={{left: CX, top: 800}}>
+							<Pop f={f} at={4} style={{left: CX, top: 880}}>
 								<div style={{width: 760, height: 330, borderRadius: 40, background: `linear-gradient(135deg, ${ORANGE}, #ff3d5a)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 30px 60px rgba(255,90,60,0.35)'}}>
 									<div style={{fontFamily: SANS, fontWeight: 800, fontSize: 130, color: '#fff', letterSpacing: -3}}>Grandimi</div>
 								</div>
@@ -611,7 +384,7 @@ const Plans: React.FC<{phrases: Phrase[]; frame: number; fin: number}> = ({phras
 					);
 				} else {
 					contenu = (
-						<Pop f={f} at={Math.round((phrases.find((q) => q.id === 'etirements')!.words.find((w) => w.w.startsWith('80'))!.t * FPS) - from)} style={{left: CX, top: 760}}>
+						<Pop f={f} at={Math.round((phrases.find((q) => q.id === 'etirements')!.words.find((w) => w.w.startsWith('80'))!.t * FPS) - from)} style={{left: CX, top: 840}}>
 							<div style={{fontFamily: TAMPON, fontSize: 300, color: ROUGE, lineHeight: 1, whiteSpace: 'nowrap'}}>80 %</div>
 						</Pop>
 					);
@@ -675,7 +448,7 @@ export const Avatar: React.FC<AvatarProps> = ({video, timeline}) => {
 			<Plans phrases={phrases} frame={frame} fin={timeline.duree} />
 			<Bandeau id={ph.id} />
 			<Karaoke ecrans={decoupe(ph)} t={t} fin={ph.end + 0.04} />
-			<div style={{position: 'absolute', left: 0, top: 1250}}>
+			<div style={{position: 'absolute', left: 0, top: 1145, transform: 'scale(0.8)', transformOrigin: '540px 720px'}}>
 				<div style={{position: 'absolute', left: 290, top: 640, width: 500, height: 60, borderRadius: '50%', background: 'radial-gradient(rgba(0,0,0,0.15), transparent 70%)'}} />
 				<Perso t={t} cles={cles} parle={parle} />
 			</div>
