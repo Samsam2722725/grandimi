@@ -81,3 +81,10 @@ Décors repris des fichiers `decors/D11-chambre-nuit.png` et `decors/D12-chambre
 
 ## Correction du 04/12/2026 : plan 01
 | 01_0.58.png | Refait (remplace l'ancien) : bébé aux yeux fermés, visage calme, cheveux bruns en pétard à mèches pointues identiques au plan 03, pancarte « 46 CM » lisible au même endroit que l'original, couverture verte, main de la sage-femme à droite. Vérifié contre 03 et l'ancien 01, un seul essai. |
+
+## Décors vides et bras (04/12/2026, 2e demande)
+| Fichier | Statut |
+|---|---|
+| 10_vide.png | OK, un essai. Plan 10 sans l'opérateur : décor de fête foraine complété derrière, clown et garçon identiques, sans trou |
+| 14_vide.png | OK, un essai. Plan 14 sans le cousin blond : le décor et le monsieur sont complets derrière, tout le reste identique |
+| 04_bras.png | Fait en 3 essais, transparent (vrai canal alpha). Essais 1 et 2 écartés (bras parti du bord de l'image, puis bout de manche arrondi qui dépassait). Version gardée : bras plié, main juste au-dessus de la tête du bébé, règle et pancarte « 46 CM » lisibles. **Réserve :** en superposant sur 04_fond, la manche sort du côté gauche du torse à hauteur de poitrine ; son extrémité coupée est un peu à gauche et plus bas que le point exact de l'épaule droite de la sage-femme. À recaler de quelques dizaines de pixels dans l'animation si on veut qu'elle parte pile de l'épaule. |
