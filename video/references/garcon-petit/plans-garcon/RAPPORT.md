@@ -78,3 +78,6 @@ Décors repris des fichiers `decors/D11-chambre-nuit.png` et `decors/D12-chambre
 ## Reste à faire (hors de cette tâche)
 - Plans 47 à 61 de la tâche précédente : toujours aucun fichier.
 - Plans 45 et 46 (clown) : non revérifiés visuellement, 45 peut être une copie de 44.
+
+## Correction du 04/12/2026 : plan 01
+| 01_0.58.png | Refait (remplace l'ancien) : bébé aux yeux fermés, visage calme, cheveux bruns en pétard à mèches pointues identiques au plan 03, pancarte « 46 CM » lisible au même endroit que l'original, couverture verte, main de la sage-femme à droite. Vérifié contre 03 et l'ancien 01, un seul essai. |
