@@ -1147,7 +1147,7 @@ export const Film: React.FC = () => {
 				<div
 					style={{
 						position: 'absolute',
-						top: 1175,
+						top: 1160,
 						width: '100%',
 						textAlign: 'center',
 						fontFamily: 'Poppins',
@@ -1155,7 +1155,7 @@ export const Film: React.FC = () => {
 						fontSize: 70,
 						color: '#fff',
 						letterSpacing: -0.5,
-						textShadow: '0 0 6px rgba(0,0,0,.85), 0 3px 10px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.9)',
+						WebkitTextStroke: '5px #1a1a1a', paintOrder: 'stroke fill', textShadow: '0 2px 6px rgba(0,0,0,.5)',
 						transform: `scale(${0.92 + 0.08 * pc})`,
 					}}
 				>
