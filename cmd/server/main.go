@@ -69,6 +69,11 @@ func main() {
 		   quelqu'un qui a paye. */
 		paye.GET("/preferences", api.GetPreferencesPlan)
 		paye.POST("/preferences", api.EnregistrerPreferencesPlan)
+
+		/* Ce que disent les clients : pourquoi ils partent (questionnaire
+		   de resiliation) et leur avis. Plafonne : une reponse humaine
+		   par heure suffit largement, une boucle non. */
+		paye.POST("/retours", api.RateLimit(20, time.Hour), api.EnregistrerRetour)
 	}
 
 	/* Auth — débit limité : sans plafond, un mot de passe se teste en
