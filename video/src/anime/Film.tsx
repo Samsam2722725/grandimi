@@ -1053,7 +1053,7 @@ export const Film: React.FC = () => {
 	const ii = IMAGES.findIndex((p, i) => t >= p[0] && (i === IMAGES.length - 1 || t < IMAGES[i + 1][0]));
 	const [deb, imgPlan] = IMAGES[ii];
 	const finI = ii < IMAGES.length - 1 ? IMAGES[ii + 1][0] : 114.7;
-	const kI = Math.min(1, (t - deb) / (finI - deb));
+	const kI = 1 - Math.pow(1 - Math.min(1, (t - deb) / (finI - deb)), 2);
 	const [, , zFin, zcx, zcy] = IMAGES[ii];
 	// zoom avant : 1 → zFin ; dézoom : 1/zFin → 1 (pas de bord noir)
 	const zI = zFin >= 1 ? 1 + (zFin - 1) * kI : 1 / zFin + (1 - 1 / zFin) * kI;
@@ -1072,29 +1072,7 @@ export const Film: React.FC = () => {
 			{imgPlan ? (
 				<div style={{position: 'absolute', width: 1080, height: 1920, transform: `scale(${zI})`, transformOrigin: `${zcx * 100}% ${zcy * 100}%`}}>
 					<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
-					{(parts[imgPlan] ?? []).map((pt, k) => {
-						// personnage vivant : respiration (écrasement depuis les pieds) + léger balancement
-						const ph = t * 2.1 + k * 1.7;
-						const sy = 1 + 0.014 * Math.sin(ph);
-						const sx = 1 - 0.006 * Math.sin(ph);
-						const rot = 0.6 * Math.sin(t * 1.3 + k);
-						const dy = -4 * Math.abs(Math.sin(ph / 2)) * 0;
-						return (
-							<img
-								key={pt.f}
-								src={staticFile(`${DIR}parts/${pt.f}`)}
-								style={{
-									position: 'absolute',
-									left: pt.x * 1080,
-									top: pt.y * 1920 + dy,
-									width: pt.w * 1080,
-									height: pt.h * 1920,
-									transform: `rotate(${rot}deg) scale(${sx},${sy})`,
-									transformOrigin: '50% 100%',
-								}}
-							/>
-						);
-					})}
+					
 				</div>
 			) : (
 			<>
