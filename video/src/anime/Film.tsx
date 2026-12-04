@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Easing, interpolate, Loop, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Easing, Img, interpolate, Loop, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Adulte, Ballon, Bebe, Clown, Cousin, Garcon, GarconProps, Humeur, Operateur, Pancarte, PEAU, TRAIT} from './Persos';
 import {EcranListe, EcranMessage, EcranQuestion, EcranResultat, Telephone} from './Ecrans';
 
@@ -1061,7 +1061,7 @@ export const Film: React.FC = () => {
 	const ii = IMAGES.findIndex((p, i) => t >= p[0] && (i === IMAGES.length - 1 || t < IMAGES[i + 1][0]));
 	const [deb, imgPlan] = IMAGES[ii];
 	const finI = ii < IMAGES.length - 1 ? IMAGES[ii + 1][0] : 114.7;
-	const kI = 1 - Math.pow(1 - Math.min(1, (t - deb) / (finI - deb)), 2);
+	const kI = Math.min(1, (t - deb) / (finI - deb));
 	const [, , zFin, zcx, zcy] = IMAGES[ii];
 	// zoom avant : 1 → zFin ; dézoom : 1/zFin → 1 (pas de bord noir)
 	const zI = zFin >= 1 ? 1 + (zFin - 1) * kI : 1 / zFin + (1 - 1 / zFin) * kI;
@@ -1079,7 +1079,7 @@ export const Film: React.FC = () => {
 			))}
 			{imgPlan ? (
 				<div style={{position: 'absolute', width: 1080, height: 1920, transform: `scale(${zI})`, transformOrigin: `${zcx * 100}% ${zcy * 100}%`}}>
-					<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
+					<Img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
 					{(() => {
 						// éléments animés posés sur les décors vides : [plan, image, début, échelle, x, y, entrée dx, entrée dy, marche]
 						const EL: [string, string, number, number, number, number, number, number, boolean][] = [
@@ -1094,7 +1094,7 @@ export const Film: React.FC = () => {
 							const rot = marche && k < 1 ? Math.sin((t - d0) * 14) * 2 : Math.sin((t - d0) * 3) * 0.8;
 							const bob = !marche && k >= 1 ? Math.sin((t - d0) * 9) * 6 : 0;
 							return (
-								<img
+								<Img
 									key={f}
 									src={staticFile(`${DIR}plans/${f}.png`)}
 									style={{position: 'absolute', left: x, top: y, width: 1080 * sc, height: 1920 * sc, transform: `translate(${dx * (1 - e)}px, ${dy * (1 - e) + pas + bob}px) rotate(${rot}deg)`, transformOrigin: '50% 95%'}}
