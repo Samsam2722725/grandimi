@@ -992,18 +992,18 @@ const IMAGES: [number, string | null, number, number, number][] = [
 	[1.3, '02_1.58', 1.030, 0.50, 0.50],
 	[1.8, '03_2.65', 1.019, 0.36, 0.39],
 	[2.7, '04_4.05', 1.031, 0.50, 0.45],
-	[4.2, 'x_5.0', 1.026, 0.52, 0.51],
+	[4.2, '04_fond', 1.026, 0.52, 0.51],
 	[5.5, '05_6.38', 1.031, 0.53, 0.51],
 	[7.1, '06_8.57', 1.038, 0.50, 0.51],
 	[8.6, '07_9.6', 1.025, 0.49, 0.51],
 	[9.5, '08_10.67', 1.030, 0.50, 0.50],
 	[12.4, '09_12.58', 1.014, 0.48, 0.52],
-	[13.5, '10_14.45', 1.034, 0.50, 0.51],
+	[13.5, '10_vide', 1.034, 0.50, 0.51],
 	[14.6, '11_15.63', 1.030, 0.50, 0.50],
 	[15.6, '11b', 1.030, 0.50, 0.50],
 	[16.6, '12_17.77', 1.021, 0.50, 0.51],
 	[18.1, '13_19.97', 1.029, 0.49, 0.51],
-	[19.3, '14_21.05', 1.032, 0.50, 0.52],
+	[19.3, '14_vide', 1.032, 0.50, 0.52],
 	[20.2, 'x_21.5', 1.041, 0.50, 0.51],
 	[22.6, '15_24.6', 1.038, 0.50, 0.51],
 	[23.6, '15b', 1.030, 0.50, 0.50],
@@ -1080,6 +1080,28 @@ export const Film: React.FC = () => {
 			{imgPlan ? (
 				<div style={{position: 'absolute', width: 1080, height: 1920, transform: `scale(${zI})`, transformOrigin: `${zcx * 100}% ${zcy * 100}%`}}>
 					<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
+					{(() => {
+						// éléments animés posés sur les décors vides : [plan, image, début, échelle, x, y, entrée dx, entrée dy, marche]
+						const EL: [string, string, number, number, number, number, number, number, boolean][] = [
+							['04_fond', '04_bras', 4.2, 1, 30, -30, -420, -260, false],
+							['10_vide', '10_operateur', 13.5, 0.504, 518, 493, 520, 0, true],
+							['14_vide', '14_cousin', 19.3, 0.795, 169, 226, 420, 0, true],
+						];
+						return EL.filter((e) => e[0] === imgPlan).map(([, f, d0, sc, x, y, dx, dy, marche]) => {
+							const k = Math.min(1, Math.max(0, (t - d0) / (marche ? 0.55 : 0.35)));
+							const e = 1 - Math.pow(1 - k, 3);
+							const pas = marche && k < 1 ? -Math.abs(Math.sin((t - d0) * 14)) * 22 : 0;
+							const rot = marche && k < 1 ? Math.sin((t - d0) * 14) * 2 : Math.sin((t - d0) * 3) * 0.8;
+							const bob = !marche && k >= 1 ? Math.sin((t - d0) * 9) * 6 : 0;
+							return (
+								<img
+									key={f}
+									src={staticFile(`${DIR}plans/${f}.png`)}
+									style={{position: 'absolute', left: x, top: y, width: 1080 * sc, height: 1920 * sc, transform: `translate(${dx * (1 - e)}px, ${dy * (1 - e) + pas + bob}px) rotate(${rot}deg)`, transformOrigin: '50% 95%'}}
+								/>
+							);
+						});
+					})()}
 					{imgPlan === 'n2_tel_gros_plan' && (
 						<svg viewBox="-226 -476 452 952" preserveAspectRatio="none" style={{position: 'absolute', left: 253, top: 357, width: 600, height: 1095, borderRadius: 40}}>
 							<rect x={-226} y={-476} width={452} height={952} fill="#fff" />
