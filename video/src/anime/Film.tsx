@@ -1000,13 +1000,16 @@ const IMAGES: [number, string | null, number, number, number][] = [
 	[12.4, '09_12.58', 1.014, 0.48, 0.52],
 	[13.5, '10_14.45', 1.034, 0.50, 0.51],
 	[14.6, '11_15.63', 1.030, 0.50, 0.50],
+	[15.6, '11b', 1.030, 0.50, 0.50],
 	[16.6, '12_17.77', 1.021, 0.50, 0.51],
 	[18.1, '13_19.97', 1.029, 0.49, 0.51],
 	[19.3, '14_21.05', 1.032, 0.50, 0.52],
 	[20.2, 'x_21.5', 1.041, 0.50, 0.51],
 	[22.6, '15_24.6', 1.038, 0.50, 0.51],
-	[24.7, '16_29.38', 1.030, 0.50, 0.50],
-	[29.0, '17_32.82', 1.030, 0.50, 0.50],
+	[23.6, '15b', 1.030, 0.50, 0.50],
+	[24.7, '16a', 1.030, 0.50, 0.50],
+	[26.4, '16b', 1.030, 0.50, 0.50],
+	[29.0, '17', 1.030, 0.50, 0.50],
 	[32.6, 'x_34.0', 1.030, 0.50, 0.50],
 	[35.4, 'x_37.0', 1.036, 0.49, 0.51],
 	[38.6, '18_38.75', 0.942, 0.50, 0.77],
@@ -1023,11 +1026,16 @@ const IMAGES: [number, string | null, number, number, number][] = [
 	[64.6, '29_65.78', 0.949, 0.50, 0.76],
 	[67.1, '30_68.72', 1.044, 0.50, 0.51],
 	[69.6, 'x_69.8', 1.036, 0.51, 0.50],
-	[71.8, 'x_71.3', 1.040, 0.50, 0.51],
+	[71.8, 'x_72.6', 1.040, 0.50, 0.51],
 	[73.3, '27_61.33', 1.038, 0.49, 0.51],
 	[75.1, '31_74.55', 1.039, 0.55, 0.49],
-	[77.7, null, 1.030, 0.50, 0.50],
-	[110.3, 'x_71.3', 1.030, 0.50, 0.50],
+	[77.7, 'n1_chambre_tel', 1.040, 0.50, 0.45],
+	[79.9, 'n2_tel_gros_plan', 1.030, 0.50, 0.45],
+	[96.8, 'n3_jean', 1.040, 0.55, 0.60],
+	[99.3, 'n4_grand', 0.940, 0.50, 0.45],
+	[101.0, 'n5_caisse17', 1.040, 0.50, 0.50],
+	[108.0, 'n6_popcorn17', 1.040, 0.50, 0.50],
+	[110.3, 'n5_caisse17', 1.060, 0.30, 0.75],
 	[112.3, '08_10.67', 1.030, 0.50, 0.50],
 ];
 
@@ -1053,7 +1061,7 @@ export const Film: React.FC = () => {
 	const ii = IMAGES.findIndex((p, i) => t >= p[0] && (i === IMAGES.length - 1 || t < IMAGES[i + 1][0]));
 	const [deb, imgPlan] = IMAGES[ii];
 	const finI = ii < IMAGES.length - 1 ? IMAGES[ii + 1][0] : 114.7;
-	const kI = Math.min(1, (t - deb) / (finI - deb));
+	const kI = 1 - Math.pow(1 - Math.min(1, (t - deb) / (finI - deb)), 2);
 	const [, , zFin, zcx, zcy] = IMAGES[ii];
 	// zoom avant : 1 → zFin ; dézoom : 1/zFin → 1 (pas de bord noir)
 	const zI = zFin >= 1 ? 1 + (zFin - 1) * kI : 1 / zFin + (1 - 1 / zFin) * kI;
@@ -1072,29 +1080,21 @@ export const Film: React.FC = () => {
 			{imgPlan ? (
 				<div style={{position: 'absolute', width: 1080, height: 1920, transform: `scale(${zI})`, transformOrigin: `${zcx * 100}% ${zcy * 100}%`}}>
 					<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
-					{(parts[imgPlan] ?? []).map((pt, k) => {
-						// personnage vivant : respiration (écrasement depuis les pieds) + léger balancement
-						const ph = t * 2.1 + k * 1.7;
-						const sy = 1 + 0.014 * Math.sin(ph);
-						const sx = 1 - 0.006 * Math.sin(ph);
-						const rot = 0.6 * Math.sin(t * 1.3 + k);
-						const dy = -4 * Math.abs(Math.sin(ph / 2)) * 0;
-						return (
-							<img
-								key={pt.f}
-								src={staticFile(`${DIR}parts/${pt.f}`)}
-								style={{
-									position: 'absolute',
-									left: pt.x * 1080,
-									top: pt.y * 1920 + dy,
-									width: pt.w * 1080,
-									height: pt.h * 1920,
-									transform: `rotate(${rot}deg) scale(${sx},${sy})`,
-									transformOrigin: '50% 100%',
-								}}
-							/>
-						);
-					})}
+					{imgPlan === 'n2_tel_gros_plan' && (
+						<svg viewBox="-226 -476 452 952" preserveAspectRatio="none" style={{position: 'absolute', left: 253, top: 357, width: 600, height: 1095, borderRadius: 40}}>
+							<rect x={-226} y={-476} width={452} height={952} fill="#fff" />
+							{t < 83.7 ? (
+								<EcranQuestion p={(t - 79.9) / 3.8} />
+							) : t < 89.1 ? (
+								<EcranResultat p={(t - 83.7) / 1.4} revele={t > 85.1} />
+							) : t < 94.3 ? (
+								<EcranListe titre="Ce qui te freine" items={['', '', '']} n={Math.min(3, Math.floor((t - 89.6) * 2))} bon={false} />
+							) : (
+								<EcranListe titre="Ton plan" items={['', '', '']} n={Math.min(3, Math.floor((t - 94.8) * 2))} bon={true} />
+							)}
+						</svg>
+					)}
+					
 				</div>
 			) : (
 			<>
