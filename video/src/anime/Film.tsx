@@ -951,11 +951,13 @@ const SONS_LISTE: [number, string, number][] = [
 const usePret = () => {
 	const [h] = useState(() => delayRender('police + mots'));
 	const [mots, setMots] = useState<[string, number][]>([]);
+	const [parts, setParts] = useState<Parts>({});
 	useEffect(() => {
 		const f = new FontFace('Poppins', `url(${staticFile('fonts/poppins-latin-800-normal.woff2')})`, {weight: '800'});
 		const f7 = new FontFace('Poppins', `url(${staticFile('fonts/poppins-latin-700-normal.woff2')})`, {weight: '700'});
-		Promise.all([f.load(), f7.load(), fetch(staticFile(DIR + 'mots.json')).then((r) => r.json())])
-			.then(([a, b, m]) => {
+		Promise.all([f.load(), f7.load(), fetch(staticFile(DIR + 'mots.json')).then((r) => r.json()), fetch(staticFile(DIR + 'parts/parts.json')).then((r) => r.json())])
+			.then(([a, b, m, pj]) => {
+				setParts(pj);
 				document.fonts.add(a);
 				document.fonts.add(b);
 				setMots(m);
@@ -963,8 +965,10 @@ const usePret = () => {
 			})
 			.catch(cancelRender);
 	}, [h]);
-	return mots;
+	return {mots, parts};
 };
+
+type Parts = Record<string, {f: string; x: number; y: number; w: number; h: number}[]>;
 
 /* Sous-titres comme l'original : 1 ou 2 mots, blanc, ombre douce, au centre-bas. */
 const blocs = (mots: [string, number][]) => {
@@ -981,18 +985,54 @@ const blocs = (mots: [string, number][]) => {
 };
 
 /* Plans recopiés de l'original (images ChatGPT, même cadrage que l'original). [début, image] ; null = scène dessinée. */
-const IMAGES: [number, string | null][] = [
-	[0, '01_0.58'], [0.6, '03_2.65'], [1.3, '02_1.58'], [1.8, '03_2.65'], [2.7, '04_4.05'], [4.2, 'x_5.0'],
-	[5.5, '05_6.38'], [7.1, '06_8.57'], [8.6, '07_9.6'], [9.5, '08_10.67'], [12.4, '09_12.58'], [13.5, '10_14.45'],
-	[14.6, '11_15.63'], [16.6, '12_17.77'], [18.1, '13_19.97'], [19.3, '14_21.05'], [20.2, 'x_21.5'], [22.6, '15_24.6'],
-	[24.7, '16_29.38'], [29.0, '17_32.82'], [32.6, 'x_34.0'], [35.4, 'x_37.0'], [38.6, '18_38.75'], [40.8, '19_43.48'],
-	[44.9, '20_45.6'], [47.7, '21_48.55'], [50.2, '22_50.85'], [51.0, '23_52.38'], [52.5, '24_54.17'], [54.7, '25_56.2'],
-	[58.4, '26_58.57'], [60.9, '27_61.33'], [62.9, '28_63.9'], [64.6, '29_65.78'], [67.1, '30_68.72'], [69.6, 'x_69.8'],
-	[71.8, 'x_71.3'], [73.3, '27_61.33'], [75.1, '31_74.55'], [77.7, null], [110.3, 'x_71.3'], [112.3, '08_10.67'],
+/* [début, image, zoom final mesuré sur l'original (<1 = dézoom), centre x, centre y] */
+const IMAGES: [number, string | null, number, number, number][] = [
+	[0, '01_0.58', 1.021, 0.50, 0.47],
+	[0.6, '03_2.65', 1.030, 0.50, 0.50],
+	[1.3, '02_1.58', 1.030, 0.50, 0.50],
+	[1.8, '03_2.65', 1.019, 0.36, 0.39],
+	[2.7, '04_4.05', 1.031, 0.50, 0.45],
+	[4.2, 'x_5.0', 1.026, 0.52, 0.51],
+	[5.5, '05_6.38', 1.031, 0.53, 0.51],
+	[7.1, '06_8.57', 1.038, 0.50, 0.51],
+	[8.6, '07_9.6', 1.025, 0.49, 0.51],
+	[9.5, '08_10.67', 1.030, 0.50, 0.50],
+	[12.4, '09_12.58', 1.014, 0.48, 0.52],
+	[13.5, '10_14.45', 1.034, 0.50, 0.51],
+	[14.6, '11_15.63', 1.030, 0.50, 0.50],
+	[16.6, '12_17.77', 1.021, 0.50, 0.51],
+	[18.1, '13_19.97', 1.029, 0.49, 0.51],
+	[19.3, '14_21.05', 1.032, 0.50, 0.52],
+	[20.2, 'x_21.5', 1.041, 0.50, 0.51],
+	[22.6, '15_24.6', 1.038, 0.50, 0.51],
+	[24.7, '16_29.38', 1.030, 0.50, 0.50],
+	[29.0, '17_32.82', 1.030, 0.50, 0.50],
+	[32.6, 'x_34.0', 1.030, 0.50, 0.50],
+	[35.4, 'x_37.0', 1.036, 0.49, 0.51],
+	[38.6, '18_38.75', 0.942, 0.50, 0.77],
+	[40.8, '19_43.48', 1.030, 0.50, 0.50],
+	[44.9, '20_45.6', 0.913, 0.50, 0.50],
+	[47.7, '21_48.55', 1.030, 0.50, 0.50],
+	[50.2, '22_50.85', 1.014, 0.51, 0.52],
+	[51.0, '23_52.38', 1.043, 0.50, 0.51],
+	[52.5, '24_54.17', 1.043, 0.50, 0.51],
+	[54.7, '25_56.2', 0.805, 0.50, 0.51],
+	[58.4, '26_58.57', 1.202, 0.43, 0.27],
+	[60.9, '27_61.33', 1.026, 0.49, 0.52],
+	[62.9, '28_63.9', 1.044, 0.51, 0.50],
+	[64.6, '29_65.78', 0.949, 0.50, 0.76],
+	[67.1, '30_68.72', 1.044, 0.50, 0.51],
+	[69.6, 'x_69.8', 1.036, 0.51, 0.50],
+	[71.8, 'x_71.3', 1.040, 0.50, 0.51],
+	[73.3, '27_61.33', 1.038, 0.49, 0.51],
+	[75.1, '31_74.55', 1.039, 0.55, 0.49],
+	[77.7, null, 1.030, 0.50, 0.50],
+	[110.3, 'x_71.3', 1.030, 0.50, 0.50],
+	[112.3, '08_10.67', 1.030, 0.50, 0.50],
 ];
 
 export const Film: React.FC = () => {
-	const mots = usePret();
+	const {mots, parts} = usePret();
 	const frame = useCurrentFrame();
 	const t = frame / FPS;
 	const idx = PLANS.findIndex((p, i) => t >= p.de && (i === PLANS.length - 1 || t < PLANS[i + 1].de));
@@ -1014,7 +1054,9 @@ export const Film: React.FC = () => {
 	const [deb, imgPlan] = IMAGES[ii];
 	const finI = ii < IMAGES.length - 1 ? IMAGES[ii + 1][0] : 114.7;
 	const kI = Math.min(1, (t - deb) / (finI - deb));
-	const zI = ii % 2 ? 1.08 - 0.08 * kI : 1 + 0.08 * kI;
+	const [, , zFin, zcx, zcy] = IMAGES[ii];
+	// zoom avant : 1 → zFin ; dézoom : 1/zFin → 1 (pas de bord noir)
+	const zI = zFin >= 1 ? 1 + (zFin - 1) * kI : 1 / zFin + (1 - 1 / zFin) * kI;
 
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
@@ -1028,7 +1070,32 @@ export const Film: React.FC = () => {
 				</Sequence>
 			))}
 			{imgPlan ? (
-				<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920, objectFit: 'cover', transform: `scale(${zI})`}} />
+				<div style={{position: 'absolute', width: 1080, height: 1920, transform: `scale(${zI})`, transformOrigin: `${zcx * 100}% ${zcy * 100}%`}}>
+					<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920}} />
+					{(parts[imgPlan] ?? []).map((pt, k) => {
+						// personnage vivant : respiration (écrasement depuis les pieds) + léger balancement
+						const ph = t * 2.1 + k * 1.7;
+						const sy = 1 + 0.014 * Math.sin(ph);
+						const sx = 1 - 0.006 * Math.sin(ph);
+						const rot = 0.6 * Math.sin(t * 1.3 + k);
+						const dy = -4 * Math.abs(Math.sin(ph / 2)) * 0;
+						return (
+							<img
+								key={pt.f}
+								src={staticFile(`${DIR}parts/${pt.f}`)}
+								style={{
+									position: 'absolute',
+									left: pt.x * 1080,
+									top: pt.y * 1920 + dy,
+									width: pt.w * 1080,
+									height: pt.h * 1920,
+									transform: `rotate(${rot}deg) scale(${sx},${sy})`,
+									transformOrigin: '50% 100%',
+								}}
+							/>
+						);
+					})}
+				</div>
 			) : (
 			<>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', filter: plan.flou ? `blur(${plan.flou}px)` : undefined}}>
