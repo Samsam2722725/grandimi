@@ -980,6 +980,17 @@ const blocs = (mots: [string, number][]) => {
 	return out;
 };
 
+/* Plans recopiés de l'original (images ChatGPT, même cadrage que l'original). [début, image] ; null = scène dessinée. */
+const IMAGES: [number, string | null][] = [
+	[0, '01_0.58'], [0.6, '03_2.65'], [1.3, '02_1.58'], [1.8, '03_2.65'], [2.7, '04_4.05'], [4.2, 'x_5.0'],
+	[5.5, '05_6.38'], [7.1, '06_8.57'], [8.6, '07_9.6'], [9.5, '08_10.67'], [12.4, '09_12.58'], [13.5, '10_14.45'],
+	[14.6, '11_15.63'], [16.6, '12_17.77'], [18.1, '13_19.97'], [19.3, '14_21.05'], [20.2, 'x_21.5'], [22.6, '15_24.6'],
+	[24.7, '16_29.38'], [29.0, '17_32.82'], [32.6, 'x_34.0'], [35.4, 'x_37.0'], [38.6, '18_38.75'], [40.8, '19_43.48'],
+	[44.9, '20_45.6'], [47.7, '21_48.55'], [50.2, '22_50.85'], [51.0, '23_52.38'], [52.5, '24_54.17'], [54.7, '25_56.2'],
+	[58.4, '26_58.57'], [60.9, '27_61.33'], [62.9, '28_63.9'], [64.6, '29_65.78'], [67.1, '30_68.72'], [69.6, 'x_69.8'],
+	[71.8, 'x_71.3'], [73.3, '27_61.33'], [75.1, '31_74.55'], [77.7, null], [110.3, 'x_71.3'], [112.3, '08_10.67'],
+];
+
 export const Film: React.FC = () => {
 	const mots = usePret();
 	const frame = useCurrentFrame();
@@ -999,6 +1010,12 @@ export const Film: React.FC = () => {
 	const cur = b.filter((x) => x.a <= t).pop();
 	const pc = cur ? Math.min(1, (t - cur.a) * 14) : 1;
 
+	const ii = IMAGES.findIndex((p, i) => t >= p[0] && (i === IMAGES.length - 1 || t < IMAGES[i + 1][0]));
+	const [deb, imgPlan] = IMAGES[ii];
+	const finI = ii < IMAGES.length - 1 ? IMAGES[ii + 1][0] : 114.7;
+	const kI = Math.min(1, (t - deb) / (finI - deb));
+	const zI = ii % 2 ? 1.08 - 0.08 * kI : 1 + 0.08 * kI;
+
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			<Audio src={staticFile(DIR + 'voix.wav')} />
@@ -1010,6 +1027,10 @@ export const Film: React.FC = () => {
 					<Audio src={staticFile(`sfx/${f}.wav`)} volume={v} />
 				</Sequence>
 			))}
+			{imgPlan ? (
+				<img src={staticFile(`${DIR}plans/${imgPlan}.png`)} style={{position: 'absolute', width: 1080, height: 1920, objectFit: 'cover', transform: `scale(${zI})`}} />
+			) : (
+			<>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', filter: plan.flou ? `blur(${plan.flou}px)` : undefined}}>
 				<g transform={tr}>{img && <image href={img} x={0} y={0} width={1080} height={1920} preserveAspectRatio="none" />}</g>
 			</svg>
@@ -1031,6 +1052,8 @@ export const Film: React.FC = () => {
 					</g>
 				)}
 			</svg>
+			</>
+			)}
 			{cur && t - cur.a < 1.5 && (
 				<div
 					style={{
