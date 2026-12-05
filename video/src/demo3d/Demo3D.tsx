@@ -274,6 +274,14 @@ export const Demo3D: React.FC = () => {
 			<Sequence from={PHONE_IN - 4}>
 				<Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
 			</Sequence>
+			{data.musique ? <Audio src={staticFile('sfx/music.wav')} volume={data.musique} loop /> : null}
+			{Object.entries((data.sons ?? {}) as Record<string, number[]>).flatMap(([nom, ts]) =>
+				ts.map((t) => (
+					<Sequence key={nom + t} from={Math.max(0, Math.round(t * FPS) - 2)}>
+						<Audio src={staticFile(`sfx/${nom}.wav`)} volume={nom === 'sparkle' ? 0.25 : 0.3} />
+					</Sequence>
+				)),
+			)}
 			{COUPES.map((c) => (
 				<Sequence key={c} from={c - 4}>
 					<Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
