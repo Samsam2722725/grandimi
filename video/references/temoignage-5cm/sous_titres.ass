@@ -1,0 +1,62 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: S,Inter Display,62,&H00FFFFFF,&H00000000,&H00000000,1,1,6,0,2,60,60,70
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.15,0:00:01.21,S,J'ai pris 5 centimètres
+Dialogue: 0,0:00:01.21,0:00:01.77,S,en 1 mois et
+Dialogue: 0,0:00:01.77,0:00:02.64,S,demi, comme je vous
+Dialogue: 0,0:00:02.64,0:00:03.43,S,l'ai dit dans une
+Dialogue: 0,0:00:03.43,0:00:04.24,S,précédente vidéo.
+Dialogue: 0,0:00:04.29,0:00:05.11,S,Aujourd'hui je vais vous
+Dialogue: 0,0:00:05.11,0:00:06.04,S,montrer direct comment j'ai
+Dialogue: 0,0:00:06.04,0:00:06.78,S,fait, avec quel site.
+Dialogue: 0,0:00:06.83,0:00:07.63,S,Donc je vous montre
+Dialogue: 0,0:00:07.63,0:00:08.16,S,ça les gars.
+Dialogue: 0,0:00:08.21,0:00:08.85,S,Donc le site c'est
+Dialogue: 0,0:00:08.85,0:00:09.21,S,Grandimi.
+Dialogue: 0,0:00:09.26,0:00:10.14,S,T'arrives au début, t'as
+Dialogue: 0,0:00:10.14,0:00:11.14,S,un petit questionnaire, que
+Dialogue: 0,0:00:11.14,0:00:11.80,S,je vais faire plus
+Dialogue: 0,0:00:11.80,0:00:12.10,S,tard.
+Dialogue: 0,0:00:12.15,0:00:12.94,S,Moi je crois que
+Dialogue: 0,0:00:12.94,0:00:14.18,S,j'avais mis aux alentours
+Dialogue: 0,0:00:14.18,0:00:15.07,S,d'1m85, donc on va
+Dialogue: 0,0:00:15.07,0:00:16.10,S,mettre pareil.
+Dialogue: 0,0:00:16.15,0:00:17.18,S,Après hop, un petit
+Dialogue: 0,0:00:17.18,0:00:19.35,S,questionnaire avec quelques informations
+Dialogue: 0,0:00:19.35,0:00:21.10,S,à rentrer sur vous.
+Dialogue: 0,0:00:21.15,0:00:22.13,S,Des informations simples à
+Dialogue: 0,0:00:22.13,0:00:23.16,S,rentrer, franchement il n'y
+Dialogue: 0,0:00:23.16,0:00:24.10,S,a rien de compliqué.
+Dialogue: 0,0:00:24.15,0:00:25.16,S,La taille des parents,
+Dialogue: 0,0:00:25.16,0:00:26.12,S,si vous ne connaissez
+Dialogue: 0,0:00:26.12,0:00:26.85,S,pas, mettez « je
+Dialogue: 0,0:00:26.85,0:00:29.10,S,ne connais pas ».
+Dialogue: 0,0:00:29.15,0:00:30.20,S,Ensuite c'est la posture,
+Dialogue: 0,0:00:30.20,0:00:31.16,S,c'est hyper important.
+Dialogue: 0,0:00:31.21,0:00:32.19,S,Ça va déterminer vos
+Dialogue: 0,0:00:32.19,0:00:33.03,S,jours de repos et
+Dialogue: 0,0:00:33.03,0:00:33.87,S,les jours où vous
+Dialogue: 0,0:00:33.87,0:00:35.23,S,allez faire des étirements.
+Dialogue: 0,0:00:35.28,0:00:36.04,S,Et les étirements, mon
+Dialogue: 0,0:00:36.04,0:00:36.56,S,frère, il n'y a
+Dialogue: 0,0:00:36.56,0:00:37.36,S,rien de plus important,
+Dialogue: 0,0:00:37.36,0:00:38.10,S,sérieusement.
+Dialogue: 0,0:00:38.15,0:00:39.24,S,Je dirais pas le
+Dialogue: 0,0:00:39.24,0:00:40.80,S,plus important, mais ça
+Dialogue: 0,0:00:40.80,0:00:41.62,S,fait 80 % du
+Dialogue: 0,0:00:41.62,0:00:43.10,S,truc.
+Dialogue: 0,0:00:43.15,0:00:44.05,S,Ensuite hop, et là
+Dialogue: 0,0:00:44.05,0:00:44.85,S,les gars ça vous
+Dialogue: 0,0:00:44.85,0:00:45.80,S,crée une routine de
+Dialogue: 0,0:00:45.80,0:00:46.40,S,A à Z, comme
+Dialogue: 0,0:00:46.40,0:00:47.05,S,moi ça me l'a
+Dialogue: 0,0:00:47.05,0:00:47.33,S,fait.
+Dialogue: 0,0:00:47.38,0:00:47.96,S,Et c'est grâce à
+Dialogue: 0,0:00:47.96,0:00:48.53,S,ça que j'ai pris
+Dialogue: 0,0:00:48.53,0:00:49.10,S,5 centimètres.
+Dialogue: 0,0:00:49.15,0:00:50.65,S,Donc voilà.
