@@ -271,9 +271,11 @@ export const Demo3D: React.FC = () => {
 			<Titre />
 			<SousTitres />
 			<Audio src={staticFile(VOIX)} />
-			<Sequence from={PHONE_IN - 4}>
-				<Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
-			</Sequence>
+			{!data.sfxIntegres && (
+				<Sequence from={PHONE_IN - 4}>
+					<Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
+				</Sequence>
+			)}
 			{data.musique ? <Audio src={staticFile('sfx/music.wav')} volume={data.musique} loop /> : null}
 			{Object.entries((data.sons ?? {}) as Record<string, number[]>).flatMap(([nom, ts]) =>
 				ts.map((t) => (
@@ -282,7 +284,7 @@ export const Demo3D: React.FC = () => {
 					</Sequence>
 				)),
 			)}
-			{COUPES.map((c) => (
+			{!data.sfxIntegres && COUPES.map((c) => (
 				<Sequence key={c} from={c - 4}>
 					<Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
 				</Sequence>

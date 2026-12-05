@@ -3,9 +3,9 @@ import json, subprocess, shutil, numpy as np, soundfile as sf, re
 S='/tmp/claude-0/s/926962757214/scratchpad/'
 U='/root/.claude/uploads/11b6c983-5c06-5be4-8fac-2acdbc0a4909/'
 D='/home/user/grandimi/video/public/demo3d/'
-shutil.copy(S+'voix_el.wav',D+'voix_el.wav')
-a,sr=sf.read(S+'voix_el.wav'); END=len(a)/sr+0.6
-mots=json.load(open(S+'mots_el.json'))
+shutil.copy(S+'au/voix_finale.m4a',D+'audio_final.m4a')
+a,sr=sf.read(S+'au/voix_traitee.wav'); END=len(a)/sr+0.3
+mots=json.load(open(S+'au/mots.json'))
 norm=lambda x:re.sub(r"[^a-zàâçéèêëîïôûùüÿœ'0-9]","",x.lower())
 ancres=[["j'ai"],["aujourd'hui"],["donc","je","vous","montre"],["donc","le","site"],["donc","t'arrives"],["donc","moi"],["après","hop"],["des","simples"],["taille","des","parents"],["hop","ensuite"],["ça","va","déterminer"],["et","les","étirements"],["genre","c'est"],["ensuite","hop"],["et","c'est","grâce"],["donc","voilà"]]
 W=[norm(m['m']) for m in mots]; seg=[];k=0
@@ -16,7 +16,7 @@ starts=[mots[i]['t'] for i in seg]
 for i,m in enumerate(mots): m['s']=max(j for j,s in enumerate(seg) if s<=i)
 for m in mots: m['m']=m['m'].replace('1m85','1m85')
 print([round(s,2) for s in starts], round(END,2))
-O=[0,4,6,8,9,12,16,21,24,29,31,35,38,43,47,49,50.8]; N=starts+[END-0.4]
+O=[0,4,6,8,9,12,16,21,24,29,31,35,38,43,47,49,50.8]; N=starts+[END-0.3-0.3]
 warp=lambda t: float(np.interp(t,O,N))
 fps=30;n=int(round(END*fps));vol=[]
 for i in range(n):
@@ -36,6 +36,6 @@ f.append(''.join(f'[v{i}]' for i in range(k))+f'concat=n={k}:v=1:a=0[v]')
 subprocess.run(['ffmpeg','-y','-loglevel','error']+inp+['-filter_complex',';'.join(f),'-map','[v]','-c:v','libx264','-crf','20','-pix_fmt','yuv420p',D+'ecran_el.mp4'],check=True)
 fin_analyse=bounds[-1]-0.5
 json.dump({'vol':vol,'mots':mots,'frames':n,'phoneIn':bounds[0],'coupes':coupes[1:],'zooms':[[starts[3],starts[4]],[starts[15],END]],
-  'voix':'demo3d/voix_el.wav','ecran':'demo3d/ecran_el.mp4','sons':{'pop':[bounds[0]],'tick':[starts[3]+0.25],'sparkle':[starts[14]]},'musique':0.06},
+  'voix':'demo3d/audio_final.m4a','ecran':'demo3d/ecran_el.mp4','sfxIntegres':True},
   open(D+'data.json','w'),ensure_ascii=False)
 print([round(b,2) for b in bounds])
