@@ -16,7 +16,7 @@ for i,(st,t) in enumerate(zip(starts,aff)):
     sp=[k for k in range(f0,min(f1,n)) if vol[k]>0.08] or list(range(f0,f1))
     tot=sum(len(x)+1 for x in w); acc=0
     for x in w:
-        mots.append({'t':round(sp[min(len(sp)-1,int(acc/tot*len(sp)))]/fps,3),'m':x}); acc+=len(x)+1
+        mots.append({'t':round(sp[min(len(sp)-1,int(acc/tot*len(sp)))]/fps,3),'m':x,'s':i}); acc+=len(x)+1
 PHONE_IN=7.6
 C={1:'e1d718a9-1CEC6E0D-1D84-4373-B71E-33689F88ED5B.mov',2:'5f452475-136DDD42-37A6-4290-BC41-FA066D8DC200.mov',
    5:'2473559f-165E4F7D-E238-4C58-BA5D-A4B1C697A899.mov',6:'2fa435c7-4A81A94F-535A-4B74-96E0-65BA3061C4CC.mov',7:'acb01a01-210561FF-4876-49A7-990B-F396315DCDB2.mov'}
