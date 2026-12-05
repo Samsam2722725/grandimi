@@ -17,12 +17,19 @@ for i,(st,t) in enumerate(zip(starts,aff)):
     tot=sum(len(x)+1 for x in w); acc=0
     for x in w:
         mots.append({'t':round(sp[min(len(sp)-1,int(acc/tot*len(sp)))]/fps,3),'m':x}); acc+=len(x)+1
-PHONE_IN=6.75
-C={1:'e1d718a9-1CEC6E0D-1D84-4373-B71E-33689F88ED5B.mov',2:'5f452475-136DDD42-37A6-4290-BC41-FA066D8DC200.mov',3:'d5a5f7ab-F7991AFA-4A9D-4CDB-86CA-241358645943.mov',
+PHONE_IN=7.6
+C={1:'e1d718a9-1CEC6E0D-1D84-4373-B71E-33689F88ED5B.mov',2:'5f452475-136DDD42-37A6-4290-BC41-FA066D8DC200.mov',
    5:'2473559f-165E4F7D-E238-4C58-BA5D-A4B1C697A899.mov',6:'2fa435c7-4A81A94F-535A-4B74-96E0-65BA3061C4CC.mov',7:'acb01a01-210561FF-4876-49A7-990B-F396315DCDB2.mov'}
-groupes=[(None,[(1,0,8.0)]),(5,[(5,10.0,13.9)]),(6,[(1,8.0,20.0)]),(8,[(2,10.0,18.0)]),
- (9,[(2,0.0,8.0),(6,19.0,22.3)]),(11,[(2,8.0,10.5),(3,0.0,8.0),(5,0.0,6.0)]),(13,[(6,0.0,18.6)]),(14,[(7,0.0,4.6)])]
-bounds=[PHONE_IN]+[starts[g[0]] for g in groupes[1:]]+[END]
+# écrans de l'original (temps absolus) -> équivalent Grandimi
+groupes=[(7.6,[(5,9.0,13.9)]),            # taille visée 150->186->185
+ (15.0,[(1,0.0,4.0)]),                     # sexe + âge -> date de naissance
+ (17.5,[(1,8.0,16.0)]),                    # taille et poids
+ (23.8,[(2,8.5,13.8)]),                    # taille des parents
+ (29.3,[(6,19.0,22.3)]),                   # séances par semaine -> jours par semaine
+ (33.8,[(2,0.0,3.0)]),                     # posture -> sports (pas d'écran posture)
+ (37.8,[(2,3.0,8.5)]),                     # sommeil
+ (43.8,[(6,0.0,3.5),(6,14.0,18.6),(7,0.0,4.6)])]  # analyse du potentiel
+bounds=[g[0] for g in groupes]+[END]
 inp=[];f=[];k=0;coupes=[]
 for gi,(_,lst) in enumerate(groupes):
     Dg=bounds[gi+1]-bounds[gi];tot=sum(b-a for _,a,b in lst);t=bounds[gi]
