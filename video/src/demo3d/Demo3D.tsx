@@ -4,8 +4,10 @@ import data from '../../public/demo3d/data.json';
 
 /** Test de style : personne animée qui parle (0-6,8 s) puis téléphone 3D (questionnaire Grandimi). */
 const FPS = 30;
-const PHONE_IN = Math.round(6.75 * FPS);
-const ZOOM_URL = Math.round(8.2 * FPS);
+const PHONE_IN = Math.round((data as any).phoneIn * FPS);
+const ZOOMS = ((data as any).zooms as number[][]).map(([a, b]) => [Math.round(a * FPS), Math.round(b * FPS)]);
+const COUPES = ((data as any).coupes as number[]).map((c) => Math.round(c * FPS));
+export const DUREE = (data as any).frames as number;
 const vol = data.vol as number[];
 const mots = data.mots as {t: number; m: string}[];
 
@@ -122,8 +124,16 @@ const Telephone: React.FC = () => {
 	const ry = interpolate(s, [0, 1], [-85, -14]) + Math.sin(f / 25) * 4;
 	const rx = 10 + Math.cos(f / 30) * 3;
 	const ty = interpolate(s, [0, 1], [900, 0]);
-	const z = spring({frame: f - (ZOOM_URL - PHONE_IN), fps, config: {damping: 16}});
-	const zoom = 1 + z * 0.75;
+	const g = f + PHONE_IN;
+	let z = 0;
+	ZOOMS.forEach(([a, b]) => {
+		z += spring({frame: g - a, fps, config: {damping: 16}}) - spring({frame: g - b, fps, config: {damping: 16}});
+	});
+	let punch = 0;
+	COUPES.forEach((c) => {
+		if (g >= c) punch += Math.exp(-(g - c) / 5) * 0.07;
+	});
+	const zoom = 1 + z * 0.75 + punch;
 	const ryZ = ry * (1 - z * 0.8);
 	return (
 		<AbsoluteFill style={{perspective: 1800, alignItems: 'center', justifyContent: 'center'}}>
@@ -142,7 +152,7 @@ const Telephone: React.FC = () => {
 				))}
 				<div style={{position: 'absolute', inset: 0, borderRadius: 90, background: 'linear-gradient(135deg,#6b6f78,#22242a 40%,#55585f)', padding: 18, boxShadow: '0 60px 120px rgba(0,0,0,.6)'}}>
 					<div style={{width: '100%', height: '100%', borderRadius: 74, overflow: 'hidden', background: '#000', position: 'relative'}}>
-						<OffthreadVideo src={staticFile('demo3d/ecran1.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+						<OffthreadVideo src={staticFile('demo3d/ecran.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 						<div style={{position: 'absolute', inset: 0, background: `linear-gradient(${110 + ry}deg, rgba(255,255,255,.18), transparent 40%)`}} />
 						<div style={{position: 'absolute', top: 18, left: '50%', transform: 'translateX(-50%)', width: 190, height: 52, borderRadius: 30, background: '#000'}} />
 					</div>
@@ -235,9 +245,11 @@ export const Demo3D: React.FC = () => {
 			<Sequence from={PHONE_IN - 4}>
 				<Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
 			</Sequence>
-			<Sequence from={ZOOM_URL - 3}>
-				<Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
-			</Sequence>
+			{COUPES.map((c) => (
+				<Sequence key={c} from={c - 4}>
+					<Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
+				</Sequence>
+			))}
 		</AbsoluteFill>
 	);
 };

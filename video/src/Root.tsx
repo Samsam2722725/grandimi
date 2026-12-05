@@ -2,7 +2,7 @@ import {Composition} from 'remotion';
 import {calculateTexteAnimeMetadata, TexteAnime, TexteAnimeProps} from './texte-anime/TexteAnime';
 import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode';
 import {Video} from './Video';
-import {Demo3D} from './demo3d/Demo3D';
+import {Demo3D, DUREE} from './demo3d/Demo3D';
 import timeline from './timeline.json';
 
 export const Root: React.FC = () => (
@@ -40,6 +40,6 @@ export const Root: React.FC = () => (
 			height={1920}
 		/>
 		{/* Test de style : personne animée + téléphone 3D */}
-		<Composition id="Demo3D" component={Demo3D} durationInFrames={300} fps={30} width={1080} height={1920} />
+		<Composition id="Demo3D" component={Demo3D} durationInFrames={DUREE} fps={30} width={1080} height={1920} />
 	</>
 );
