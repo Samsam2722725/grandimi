@@ -29,7 +29,17 @@ const ZOOMS = (data.zooms as number[][]).map(([a, b]) => [Math.round(a * FPS), M
 const COUPES = (data.coupes as number[]).map((c) => Math.round(c * FPS));
 export const DUREE = data.frames as number;
 const vol = data.vol as number[];
-const mots = data.mots as {t: number; m: string; s?: number}[];
+const mots = (() => {
+	const out: {t: number; m: string; s?: number}[] = [];
+	(data.mots as {t: number; m: string; s?: number}[]).forEach((w) => {
+		const m = w.m.replace(/[«»]/g, '').trim();
+		if (!m) return;
+		const prev = out[out.length - 1];
+		if (prev && (/^[.,!?%]/.test(m) || /^\d+$/.test(prev.m)) && prev.s === w.s) prev.m += (/^[.,!?]/.test(m) ? '' : ' ') + m;
+		else out.push({...w, m});
+	});
+	return out;
+})();
 
 /* Position de la personne : centrée au début, puis à gauche et plus petite quand le téléphone arrive. */
 const HEAD_X = 540;
@@ -184,7 +194,8 @@ const morceaux = (() => {
 		cur = [];
 	};
 	mots.forEach((m, i) => {
-		if (cur.length && (cur.length >= 5 || cur[0].s !== m.s)) push();
+		const len = cur.map((x) => x.m).join(' ').length + m.m.length + 1;
+		if (cur.length && (cur.length >= 3 || len > 16 || cur[0].s !== m.s)) push();
 		cur.push(m);
 		if (i === mots.length - 1) push();
 	});
@@ -200,19 +211,22 @@ const SousTitres: React.FC = () => {
 		if (m.t <= t) cur = i;
 	});
 	if (cur < 0) return null;
-	const largeur = interpolate(p, [0, 1], [900, 500]);
+	const largeur = interpolate(p, [0, 1], [900, 560]);
 	return (
 		<div
 			style={{
 				position: 'absolute',
 				top: chinY + 30,
-				left: headX - largeur / 2,
+				left: Math.max(headX, (morceaux[cur].texte.length * 36) / 2 + 30) - largeur / 2,
 				width: largeur,
+				display: 'flex',
+				justifyContent: 'center',
 				textAlign: 'center',
 				fontFamily: 'Poppins',
 				fontWeight: 700,
-				fontSize: 50,
-				lineHeight: 1.25,
+				fontSize: 64,
+				lineHeight: 1.2,
+				whiteSpace: 'nowrap',
 				color: '#fff',
 				textShadow: '0 3px 8px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.9)',
 			}}
