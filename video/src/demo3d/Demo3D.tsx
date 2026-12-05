@@ -1,6 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import {cancelRender, continueRender, delayRender, AbsoluteFill, Audio, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import data from '../../public/demo3d/data.json';
+import data51 from '../../public/demo3d/data.json';
+import data30 from '../../public/demo3d/data30.json';
+import {getInputProps} from 'remotion';
+const data: any = getInputProps().version === '30' ? data30 : data51;
+const VOIX = data.voix ?? 'demo3d/voix.wav';
+const ECRAN = data.ecran ?? 'demo3d/ecran.mp4';
 
 /** Test de style : personne animée qui parle (0-6,8 s) puis téléphone 3D (questionnaire Grandimi). */
 const FPS = 30;
@@ -152,7 +157,7 @@ const Telephone: React.FC = () => {
 				))}
 				<div style={{position: 'absolute', inset: 0, borderRadius: 90, background: 'linear-gradient(135deg,#6b6f78,#22242a 40%,#55585f)', padding: 18, boxShadow: '0 60px 120px rgba(0,0,0,.6)'}}>
 					<div style={{width: '100%', height: '100%', borderRadius: 74, overflow: 'hidden', background: '#000', position: 'relative'}}>
-						<OffthreadVideo src={staticFile('demo3d/ecran.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+						<OffthreadVideo src={staticFile(ECRAN)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 						<div style={{position: 'absolute', inset: 0, background: `linear-gradient(${110 + ry}deg, rgba(255,255,255,.18), transparent 40%)`}} />
 						<div style={{position: 'absolute', top: 18, left: '50%', transform: 'translateX(-50%)', width: 190, height: 52, borderRadius: 30, background: '#000'}} />
 					</div>
@@ -241,7 +246,7 @@ export const Demo3D: React.FC = () => {
 			</Sequence>
 			<Titre />
 			<SousTitres />
-			<Audio src={staticFile('demo3d/voix.wav')} />
+			<Audio src={staticFile(VOIX)} />
 			<Sequence from={PHONE_IN - 4}>
 				<Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
 			</Sequence>
