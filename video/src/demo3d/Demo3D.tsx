@@ -236,23 +236,50 @@ const SousTitres: React.FC = () => {
 	);
 };
 
-const Titre: React.FC = () => (
-	<AbsoluteFill style={{top: 330, height: 200, alignItems: 'center'}}>
-		<div style={{fontFamily: 'Poppins', fontWeight: 700, fontSize: 60, color: '#fff', textAlign: 'center', lineHeight: 1.2, textShadow: '0 3px 10px rgba(0,0,0,.85)'}}>
-			Pov : j'ai pris +5CM en
-			<br />
-			1MOIS et DEMI <span style={{color: '#ff2a2a'}}>‼️‼️</span>
-		</div>
-	</AbsoluteFill>
+/* Titre d'accroche : DejaVu Sans Bold 70 px, blanc, contour noir 7 px, lignes centrées à y = 370 et 465.
+   Visible de 0 à 6 s seulement. */
+const TITRE_FIN = 6 * FPS;
+const ligneTitre = (texte: string, y: number) => (
+	<div
+		style={{
+			position: 'absolute',
+			left: 0,
+			width: 1080,
+			top: y,
+			transform: 'translateY(-50%)',
+			textAlign: 'center',
+			fontFamily: 'DejaVuBold',
+			fontWeight: 700,
+			fontSize: 70,
+			lineHeight: 1,
+			color: '#fff',
+			WebkitTextStroke: '14px #000',
+			paintOrder: 'stroke fill',
+			whiteSpace: 'nowrap',
+		}}
+	>
+		{texte}
+	</div>
 );
+const Titre: React.FC = () => {
+	const f = useCurrentFrame();
+	if (f >= TITRE_FIN) return null;
+	return (
+		<AbsoluteFill>
+			{ligneTitre("POV : j'ai pris +5CM en", 370)}
+			{ligneTitre('1 MOIS et DEMI !!!', 465)}
+		</AbsoluteFill>
+	);
+};
 
 const usePoppins = () => {
 	const [h] = useState(() => delayRender('Poppins'));
 	useEffect(() => {
 		const f = new FontFace('Poppins', `url(${staticFile('fonts/poppins-latin-700-normal.woff2')})`, {weight: '700'});
-		f.load()
-			.then((l) => {
-				document.fonts.add(l);
+		const d = new FontFace('DejaVuBold', `url(${staticFile('fonts/DejaVuSans-Bold.ttf')})`, {weight: '700'});
+		Promise.all([f.load(), d.load()])
+			.then((ls) => {
+				ls.forEach((l) => document.fonts.add(l));
 				continueRender(h);
 			})
 			.catch(cancelRender);
