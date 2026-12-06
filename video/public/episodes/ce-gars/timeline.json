@@ -1,0 +1,451 @@
+{
+  "fps": 30,
+  "totalFrames": 893,
+  "audio": "voice/voix.wav",
+  "lines": [
+    {
+      "id": "hook",
+      "text": "Alors, ce gars fait 1m70 à 15 ans.",
+      "from": 0,
+      "duration": 69,
+      "words": [
+        {
+          "w": "Alors,",
+          "f": 0
+        },
+        {
+          "w": "ce",
+          "f": 7
+        },
+        {
+          "w": "gars",
+          "f": 14
+        },
+        {
+          "w": "fait",
+          "f": 22
+        },
+        {
+          "w": "1m70",
+          "f": 26
+        },
+        {
+          "w": "à",
+          "f": 53
+        },
+        {
+          "w": "15",
+          "f": 55
+        },
+        {
+          "w": "ans.",
+          "f": 62
+        }
+      ]
+    },
+    {
+      "id": "reve",
+      "text": "Est-ce qu'il peut atteindre 1m80?",
+      "from": 70,
+      "duration": 57,
+      "words": [
+        {
+          "w": "Est-ce",
+          "f": 70
+        },
+        {
+          "w": "qu'il",
+          "f": 74
+        },
+        {
+          "w": "peut",
+          "f": 82
+        },
+        {
+          "w": "atteindre",
+          "f": 89
+        },
+        {
+          "w": "1m80?",
+          "f": 98
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "text": "On utilise le site Grandimi pour prédire sa taille.",
+      "from": 127,
+      "duration": 76,
+      "words": [
+        {
+          "w": "On",
+          "f": 127
+        },
+        {
+          "w": "utilise",
+          "f": 132
+        },
+        {
+          "w": "le",
+          "f": 142
+        },
+        {
+          "w": "site",
+          "f": 146
+        },
+        {
+          "w": "Grandimi",
+          "f": 156
+        },
+        {
+          "w": "pour",
+          "f": 178
+        },
+        {
+          "w": "prédire",
+          "f": 180
+        },
+        {
+          "w": "sa",
+          "f": 190
+        },
+        {
+          "w": "taille.",
+          "f": 194
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "text": "OK, donc ses parents sont plutôt petits aussi. Sa mère fait 1m56, et son père fait 1m72.",
+      "from": 204,
+      "duration": 186,
+      "words": [
+        {
+          "w": "OK,",
+          "f": 204
+        },
+        {
+          "w": "donc",
+          "f": 214
+        },
+        {
+          "w": "ses",
+          "f": 221
+        },
+        {
+          "w": "parents",
+          "f": 226
+        },
+        {
+          "w": "sont",
+          "f": 235
+        },
+        {
+          "w": "plutôt",
+          "f": 240
+        },
+        {
+          "w": "petits",
+          "f": 247
+        },
+        {
+          "w": "aussi.",
+          "f": 259
+        },
+        {
+          "w": "Sa",
+          "f": 274
+        },
+        {
+          "w": "mère",
+          "f": 278
+        },
+        {
+          "w": "fait",
+          "f": 286
+        },
+        {
+          "w": "1m56,",
+          "f": 293
+        },
+        {
+          "w": "et",
+          "f": 331
+        },
+        {
+          "w": "son",
+          "f": 336
+        },
+        {
+          "w": "père",
+          "f": 341
+        },
+        {
+          "w": "fait",
+          "f": 348
+        },
+        {
+          "w": "1m72.",
+          "f": 355
+        }
+      ]
+    },
+    {
+      "id": "resultat",
+      "text": "OK, donc en fait, il va pouvoir atteindre 1m77.",
+      "from": 391,
+      "duration": 100,
+      "words": [
+        {
+          "w": "OK,",
+          "f": 391
+        },
+        {
+          "w": "donc",
+          "f": 401
+        },
+        {
+          "w": "en",
+          "f": 410
+        },
+        {
+          "w": "fait,",
+          "f": 415
+        },
+        {
+          "w": "il",
+          "f": 425
+        },
+        {
+          "w": "va",
+          "f": 430
+        },
+        {
+          "w": "pouvoir",
+          "f": 434
+        },
+        {
+          "w": "atteindre",
+          "f": 442
+        },
+        {
+          "w": "1m77.",
+          "f": 454
+        }
+      ]
+    },
+    {
+      "id": "dessous",
+      "text": "Bon, c'est en dessous de son rêve d'1m85, mais c'est quand même plutôt bien,",
+      "from": 492,
+      "duration": 129,
+      "words": [
+        {
+          "w": "Bon,",
+          "f": 492
+        },
+        {
+          "w": "c'est",
+          "f": 499
+        },
+        {
+          "w": "en",
+          "f": 509
+        },
+        {
+          "w": "dessous",
+          "f": 511
+        },
+        {
+          "w": "de",
+          "f": 521
+        },
+        {
+          "w": "son",
+          "f": 523
+        },
+        {
+          "w": "rêve",
+          "f": 528
+        },
+        {
+          "w": "d'1m85,",
+          "f": 538
+        },
+        {
+          "w": "mais",
+          "f": 578
+        },
+        {
+          "w": "c'est",
+          "f": 583
+        },
+        {
+          "w": "quand",
+          "f": 590
+        },
+        {
+          "w": "même",
+          "f": 598
+        },
+        {
+          "w": "plutôt",
+          "f": 602
+        },
+        {
+          "w": "bien,",
+          "f": 610
+        }
+      ]
+    },
+    {
+      "id": "vu",
+      "text": "vu que son père fait 1m72 et sa mère 1m56.",
+      "from": 622,
+      "duration": 93,
+      "words": [
+        {
+          "w": "vu",
+          "f": 622
+        },
+        {
+          "w": "que",
+          "f": 629
+        },
+        {
+          "w": "son",
+          "f": 631
+        },
+        {
+          "w": "père",
+          "f": 636
+        },
+        {
+          "w": "fait",
+          "f": 643
+        },
+        {
+          "w": "1m72",
+          "f": 650
+        },
+        {
+          "w": "et",
+          "f": 686
+        },
+        {
+          "w": "sa",
+          "f": 689
+        },
+        {
+          "w": "mère",
+          "f": 694
+        },
+        {
+          "w": "1m56.",
+          "f": 701
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Dis-moi ta taille, celle de tes parents et ta taille de rêve en dessous, et je prédis ta taille dans la prochaine vidéo.",
+      "from": 715,
+      "duration": 175,
+      "words": [
+        {
+          "w": "Dis-moi",
+          "f": 715
+        },
+        {
+          "w": "ta",
+          "f": 746
+        },
+        {
+          "w": "taille,",
+          "f": 751
+        },
+        {
+          "w": "celle",
+          "f": 763
+        },
+        {
+          "w": "de",
+          "f": 770
+        },
+        {
+          "w": "tes",
+          "f": 773
+        },
+        {
+          "w": "parents",
+          "f": 778
+        },
+        {
+          "w": "et",
+          "f": 785
+        },
+        {
+          "w": "ta",
+          "f": 790
+        },
+        {
+          "w": "taille",
+          "f": 794
+        },
+        {
+          "w": "de",
+          "f": 799
+        },
+        {
+          "w": "rêve",
+          "f": 802
+        },
+        {
+          "w": "en",
+          "f": 814
+        },
+        {
+          "w": "dessous,",
+          "f": 816
+        },
+        {
+          "w": "et",
+          "f": 828
+        },
+        {
+          "w": "je",
+          "f": 830
+        },
+        {
+          "w": "prédis",
+          "f": 835
+        },
+        {
+          "w": "ta",
+          "f": 847
+        },
+        {
+          "w": "taille",
+          "f": 852
+        },
+        {
+          "w": "dans",
+          "f": 862
+        },
+        {
+          "w": "la",
+          "f": 866
+        },
+        {
+          "w": "prochaine",
+          "f": 869
+        },
+        {
+          "w": "vidéo.",
+          "f": 878
+        }
+      ]
+    }
+  ]
+}

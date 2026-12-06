@@ -1,0 +1,421 @@
+{
+  "partie": 8,
+  "voice": "ff_siwis",
+  "speed": 1.2,
+  "lines": [
+    {
+      "id": "hook",
+      "pause": 0,
+      "text": "Alors, ce gars fait {1m70|un mètre soixante-dix} à 15 ans."
+    },
+    {
+      "id": "reve",
+      "pause": 0,
+      "text": "Est-ce qu'il peut atteindre {1m80|un mètre quatre-vingts} ?"
+    },
+    {
+      "id": "site",
+      "pause": 0,
+      "text": "On utilise le site Grandimi pour prédire sa taille."
+    },
+    {
+      "id": "parents",
+      "pause": 0,
+      "text": "OK, donc ses parents sont plutôt petits aussi. Sa mère fait {1m56|un mètre cinquante-six}, et son père fait {1m72|un mètre soixante-douze}."
+    },
+    {
+      "id": "resultat",
+      "pause": 0,
+      "text": "OK, donc en fait, il va pouvoir atteindre {1m77|un mètre soixante-dix-sept}."
+    },
+    {
+      "id": "dessous",
+      "pause": 0,
+      "text": "Bon, c'est en dessous de son rêve d'{1m85|un mètre quatre-vingt-cinq}, mais c'est quand même plutôt bien,"
+    },
+    {
+      "id": "vu",
+      "pause": 0,
+      "text": "vu que son père fait {1m72|un mètre soixante-douze} et sa mère {1m56|un mètre cinquante-six}."
+    },
+    {
+      "id": "cta",
+      "pause": 0,
+      "text": "Dis-moi ta taille, celle de tes parents et ta taille de rêve en dessous, et je prédis ta taille dans la prochaine vidéo."
+    }
+  ],
+  "musique": {
+    "fichier": "sfx/music.wav",
+    "volume": 0.08
+  },
+  "images": {
+    "accroche": {
+      "fichier": "accroche.jpg",
+      "w": 943,
+      "h": 1668
+    },
+    "ecran": {
+      "fichier": "ui.png",
+      "w": 1170,
+      "h": 2072
+    },
+    "verdict": {
+      "fichier": "verdict.jpg",
+      "w": 938,
+      "h": 1677
+    },
+    "topo": {
+      "fichier": "topo.png",
+      "w": 1170,
+      "h": 1954
+    }
+  },
+  "zones": {
+    "tout": {
+      "x": 585,
+      "y": 1036,
+      "z": 0.86
+    },
+    "taille_actuelle": {
+      "x": 422,
+      "y": 447,
+      "z": 1.372
+    },
+    "taille_predite": {
+      "x": 842,
+      "y": 625,
+      "z": 1.79
+    },
+    "croissance": {
+      "x": 812,
+      "y": 1154,
+      "z": 1.63
+    }
+  },
+  "plans": [
+    {
+      "nom": "accroche",
+      "debut": 0,
+      "image": "accroche",
+      "camera": [
+        {
+          "x": 471,
+          "y": 834,
+          "z": 1,
+          "duree": 1
+        },
+        {
+          "a": 1,
+          "x": 471,
+          "y": 834,
+          "z": 1.1,
+          "duree": "fin",
+          "lineaire": true,
+          "son": null
+        }
+      ]
+    },
+    {
+      "nom": "ecran-site",
+      "debut": "site-3",
+      "transition": "flash",
+      "image": "ecran",
+      "libre": true,
+      "camera": [
+        {
+          "a": 0,
+          "zone": "tout",
+          "duree": 1
+        }
+      ],
+      "elements": [
+        {
+          "type": "texte",
+          "texte": "🔗 grandimi.com",
+          "a": "site:grandimi",
+          "y": 1330,
+          "taille": 92,
+          "couleur": "#fff",
+          "fond": "#ff5a1f",
+          "amorti": 10
+        }
+      ],
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "nom": "parents",
+      "debut": "parents-3",
+      "transition": "rebond",
+      "image": "accroche",
+      "camera": [
+        {
+          "x": 471,
+          "y": 834,
+          "z": 1.15,
+          "duree": 1
+        },
+        {
+          "a": 1,
+          "x": 471,
+          "y": 800,
+          "z": 1.25,
+          "duree": "fin",
+          "lineaire": true,
+          "son": null
+        }
+      ],
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "nom": "resultat",
+      "debut": "resultat-3",
+      "transition": "flash",
+      "image": "ecran",
+      "libre": true,
+      "camera": [
+        {
+          "a": 0,
+          "zone": "tout",
+          "duree": 1
+        },
+        {
+          "a": "resultat:atteindre-4",
+          "zone": "taille_predite",
+          "duree": 12
+        }
+      ],
+      "elements": [
+        {
+          "type": "compteur",
+          "a": "resultat:atteindre",
+          "arrivee": "resultat:1m77",
+          "fin": "resultat:fin",
+          "de": 160,
+          "vers": 177,
+          "y": 760,
+          "taille": 230
+        }
+      ],
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        },
+        {
+          "a": "resultat:1m77-19",
+          "son": "roulement",
+          "volume": 0.45
+        },
+        {
+          "a": "resultat:1m77",
+          "son": "ding",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "nom": "verdict",
+      "debut": "dessous-3",
+      "transition": "rebond",
+      "image": "verdict",
+      "camera": [
+        {
+          "x": 469,
+          "y": 838,
+          "z": 1.0,
+          "duree": 1
+        },
+        {
+          "a": 1,
+          "x": 469,
+          "y": 860,
+          "z": 1.06,
+          "duree": 40,
+          "son": null
+        }
+      ],
+      "elements": [
+        {
+          "type": "texte",
+          "texte": "plutôt bien !",
+          "a": "dessous:bien",
+          "fin": "vu-3",
+          "y": 1150,
+          "taille": 96,
+          "couleur": "#5dff6a",
+          "contour": 4,
+          "poids": 800,
+          "amorti": 12,
+          "lueur": "rgba(60,255,90,0.85)"
+        }
+      ],
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "nom": "famille",
+      "debut": "vu-3",
+      "transition": "rebond",
+      "famille": {
+        "titre": "Lui vs ses parents",
+        "personnes": [
+          {
+            "nom": "Père",
+            "taille": 172
+          },
+          {
+            "nom": "Mère",
+            "taille": 156
+          },
+          {
+            "nom": "Lui",
+            "taille": 170,
+            "couleur": "#ffffff"
+          }
+        ],
+        "futur": {
+          "nom": "Lui adulte",
+          "depart": 170,
+          "estimee": 177,
+          "optimisee": 177,
+          "aOptimisee": "vu:1m72",
+          "gain": "+7 cm",
+          "aGain": "vu:1m56"
+        }
+      },
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "nom": "appel",
+      "debut": "cta-2",
+      "transition": "rebond",
+      "image": "topo",
+      "fondCouleur": "#1a1a1a",
+      "camera": [
+        {
+          "x": 560,
+          "y": 977,
+          "z": 1.0,
+          "duree": 1
+        },
+        {
+          "a": 1,
+          "x": 610,
+          "y": 940,
+          "z": 1.15,
+          "duree": "fin",
+          "son": null
+        }
+      ],
+      "elements": [
+        {
+          "type": "texte",
+          "texte": "🔗 grandimi.com",
+          "a": 4,
+          "y": 330,
+          "taille": 84,
+          "couleur": "#fff",
+          "fond": "#ff5a1f",
+          "amorti": 10
+        },
+        {
+          "type": "commentaire",
+          "a": "cta:dis-4",
+          "texte": "15 ans, 1m70, père 1m72, mère 1m56, rêve 1m85",
+          "y": 1150,
+          "parLettre": 2,
+          "envoi": "cta:fin"
+        }
+      ],
+      "sons": [
+        {
+          "a": 0,
+          "son": "whoosh",
+          "volume": 0.22
+        }
+      ]
+    }
+  ],
+  "sousTitres": {
+    "motsCles": [],
+    "fenetres": [
+      {
+        "de": 0,
+        "a": "site-3",
+        "y": 930,
+        "taille": 92,
+        "motsMax": 2,
+        "carMax": 18,
+        "poids": 600,
+        "contour": 4,
+        "motsCles": false,
+        "pop": false
+      },
+      {
+        "de": "parents-3",
+        "a": "resultat-3",
+        "y": 930,
+        "taille": 92,
+        "motsMax": 2,
+        "carMax": 18,
+        "poids": 600,
+        "contour": 4,
+        "motsCles": false,
+        "pop": false
+      },
+      {
+        "de": "dessous-3",
+        "a": "vu-3",
+        "y": 930,
+        "taille": 92,
+        "motsMax": 2,
+        "carMax": 18,
+        "poids": 600,
+        "contour": 4,
+        "motsCles": false,
+        "pop": false
+      },
+      {
+        "de": "cta-2",
+        "a": "fin",
+        "y": 880,
+        "taille": 92,
+        "motsMax": 2,
+        "carMax": 18,
+        "poids": 600,
+        "contour": 4,
+        "motsCles": false,
+        "pop": false
+      }
+    ]
+  },
+  "voix": "Enregistrement ElevenLabs de l'utilisateur (1m90 / 4 cm), blancs retirés, accéléré ×1,105 (32,9 s comme l'original).",
+  "reference": "references/7442915100442332458",
+  "deriveCamera": false,
+  "sonsMouvements": false,
+  "variante": "V2 de la partie 7 : compteur sur la taille prédite, silhouettes de la famille, zone de commentaire à la fin."
+}
