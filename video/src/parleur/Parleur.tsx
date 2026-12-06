@@ -18,7 +18,7 @@ type Cfg = {
 	gestes: {a: Ancre; fin: Ancre; g: 'pointe' | 'paume' | 'doigt-haut' | 'toi'}[];
 	noirBlanc: {de: Ancre; a: Ancre}[];
 	inserts: Insert[];
-	cameras: {a: Ancre; z: number; y?: number}[];
+	cameras: {a: Ancre; z: number; y?: number; x?: number; cote?: boolean}[];
 	courbe?: {de: number; vers: number; fait: string; plusGrand: string};
 	profil?: {age: string; taille: string; pere: string; mere: string; poids: string};
 	sons: {a: Ancre; son: SfxName; volume?: number}[];
@@ -32,7 +32,7 @@ export const calculateParleurMetadata: CalculateMetadataFunction<ParleurProps> =
 	return {durationInFrames: timeline.totalFrames, fps: 30, props: {...props, cfg, timeline, amp}};
 };
 
-const font = new FontFace('Oswald', `url(${staticFile('fonts/Oswald.ttf')})`);
+const font = new FontFace('Anton', `url(${staticFile('fonts/Anton.ttf')})`);
 const h = delayRender('police');
 font.load().then((f) => { document.fonts.add(f); continueRender(h); });
 
@@ -40,7 +40,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const SKIN = '#f1c7a3', SKIN_D = '#d9a47e', HAIR = '#2a1d17', SHIRT = '#1f2a44';
 
 /* ───────── Personnage ───────── */
-const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; t: number} | null}> = ({f, amp, expr, geste}) => {
+const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; t: number} | null; cote?: boolean}> = ({f, amp, expr, geste, cote}) => {
 	const a = (i: number) => amp[Math.max(0, Math.min(amp.length - 1, i))] ?? 0;
 	const o = (a(f) * 0.6 + a(f - 1) * 0.25 + a(f + 1) * 0.15); // ouverture lissée
 	const open = o < 0.08 ? 0 : Math.min(1, o * 1.25);
@@ -67,13 +67,14 @@ const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; 
 			</g>
 			<g transform={`translate(0 ${bob}) rotate(${tilt} 540 1150)`}>
 				{/* oreilles */}
-				<ellipse cx={262} cy={830} rx={48} ry={78} fill={SKIN_D} />
-				<ellipse cx={818} cy={830} rx={48} ry={78} fill={SKIN_D} />
+				<ellipse cx={cote ? 760 : 262} cy={830} rx={48} ry={78} fill={SKIN_D} />
+				{cote ? null : <ellipse cx={818} cy={830} rx={48} ry={78} fill={SKIN_D} />}
 				{/* tête */}
 				<path d="M270 700 C270 470 400 390 540 390 C680 390 810 470 810 700 C810 960 720 1200 540 1200 C360 1200 270 960 270 700 Z" fill={SKIN} />
 				{/* cheveux */}
 				<path d="M250 760 C220 520 330 330 540 330 C760 330 870 500 830 770 C810 640 780 590 740 560 C650 620 470 610 380 560 C320 600 280 660 250 760 Z" fill={HAIR} />
 				<path d="M380 560 C430 640 520 650 600 600" fill="none" stroke={HAIR} strokeWidth={40} strokeLinecap="round" />
+				<g transform={cote ? 'translate(-95 10) scale(0.86 1)' : undefined} style={{transformOrigin: '540px 800px'}}>
 				{/* sourcils */}
 				<g transform={`translate(0 ${brow})`}>
 					<rect x={350} y={658} width={130} height={24} rx={12} fill={HAIR} transform={`rotate(${-browTilt - 4} 415 670)`} />
@@ -83,7 +84,7 @@ const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; 
 				{[415, 665].map((x) => (
 					<g key={x} transform={`translate(${x} 760) scale(${eyeS} ${eyeS * blink})`}>
 						<ellipse rx={50} ry={40} fill="#fff" />
-						<circle cx={Math.sin(f / 40) * 6} r={25} fill="#3b2a20" />
+						<circle cx={cote ? -14 : Math.sin(f / 40) * 6} cy={cote ? 8 : 0} r={25} fill="#3b2a20" />
 						<circle cx={Math.sin(f / 40) * 6 + 8} cy={-9} r={8} fill="#fff" />
 					</g>
 				))}
@@ -101,6 +102,7 @@ const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; 
 						<path d={`M-75 0 Q0 ${45 * smile} 75 0`} fill="none" stroke="#5a1e1e" strokeWidth={13} strokeLinecap="round" />
 					)}
 				</g>
+			</g>
 			</g>
 			{/* main */}
 			{g && lift > 0 ? (
@@ -141,9 +143,9 @@ const SousTitres: React.FC<{tl: Timeline; accent: string}> = ({tl, accent}) => {
 	if (!g) return null;
 	const act = [...g.w].reverse().find((x) => f >= x.f);
 	return (
-		<div style={{position: 'absolute', top: 1355, left: 20, right: 20, textAlign: 'center', fontFamily: 'Oswald', fontWeight: 700, fontSize: 118, lineHeight: 1.15, textTransform: 'uppercase', letterSpacing: 1}}>
+		<div style={{position: 'absolute', top: 1366, left: 0, right: 0, textAlign: 'center', fontFamily: 'Anton', fontSize: 96, lineHeight: '122px', textTransform: 'uppercase', letterSpacing: 0, whiteSpace: 'nowrap'}}>
 			{g.w.map((x, i) => (
-				<span key={i} style={{display: 'inline-block', margin: '0 10px', padding: '0 14px', borderRadius: 14, color: '#fff', background: x === act ? accent : 'transparent', WebkitTextStroke: x === act ? '0px' : '5px #000', paintOrder: 'stroke fill', textShadow: '0 4px 10px rgba(0,0,0,.45)'}}>
+				<span key={i} style={{display: 'inline-block', margin: '0 -4px', padding: '2px 12px', borderRadius: 24, color: '#fff', background: x === act ? accent : 'transparent', WebkitTextStroke: '4px #111', paintOrder: 'stroke fill', textShadow: '0 3px 6px rgba(0,0,0,.55)'}}>
 					{x.w.replace(/[,.:;?!]$/, '')}
 				</span>
 			))}
@@ -163,16 +165,16 @@ const Carte: React.FC<{ins: Insert; start: number; cfg: Cfg}> = ({ins, start, cf
 	if (ins.type === 'chargement') body = <Chargement lignes={ins.texte ?? []} f={f} />;
 	if (ins.type === 'courbe') body = <Courbe c={cfg.courbe!} f={f} />;
 	if (ins.type === 'profil') body = <Profil p={cfg.profil!} />;
-	return <div style={{position: 'absolute', left: x, top: y + dy, width: w, height: h, overflow: 'hidden'}}>{body}</div>;
+	return <div style={{position: 'absolute', left: x, top: y + dy, width: ins.type === 'commentaire' ? undefined : w, height: ins.type === 'commentaire' ? undefined : h, overflow: ins.type === 'commentaire' ? 'visible' : 'hidden'}}>{body}</div>;
 };
 
 /** Bulle « Réponse au commentaire » (en haut à gauche, comme l'original). */
 const Commentaire: React.FC<{lignes: string[]}> = ({lignes}) => (
-	<div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 18, padding: '24px 20px 0 112px', fontFamily: 'Inter, sans-serif', boxShadow: '0 4px 18px rgba(0,0,0,.15)'}}>
+	<div style={{position: 'relative', background: '#fff', borderRadius: 18, padding: '20px 30px 22px 112px', fontFamily: 'Inter, sans-serif', boxShadow: '0 4px 18px rgba(0,0,0,.15)'}}>
 		<div style={{position: 'absolute', left: 22, top: 54, width: 70, height: 70, borderRadius: 36, background: '#d9d9de'}} />
 		<div style={{position: 'absolute', left: 0, bottom: -26, width: 0, height: 0, borderTop: '30px solid #fff', borderRight: '34px solid transparent'}} />
-		<div style={{fontSize: 25, color: '#8a8a8e', marginBottom: 6, whiteSpace: 'nowrap'}}>{lignes[0]}</div>
-		{lignes.slice(1).map((l, i) => <div key={i} style={{fontSize: 34, fontWeight: 700, color: '#161616', lineHeight: 1.2, whiteSpace: 'nowrap'}}>{l}</div>)}
+		<div style={{fontSize: 24, color: '#8a8a8e', marginBottom: 6, whiteSpace: 'nowrap'}}>{lignes[0]}</div>
+		{lignes.slice(1).map((l, i) => <div key={i} style={{fontSize: 44, fontWeight: 700, color: '#161616', lineHeight: 1.2, whiteSpace: 'nowrap'}}>{l}</div>)}
 	</div>
 );
 
@@ -276,15 +278,15 @@ export const Parleur: React.FC<ParleurProps> = ({episode, cfg, timeline, amp}) =
 	const expr = at(cfg.expressions)?.e ?? 'neutre';
 	const g = cfg.gestes.find((x) => f >= R(x.a) && f < R(x.fin));
 	const geste = g ? {g: g.g, t: Math.min(f - R(g.a), R(g.fin) - f)} : null;
-	const cam = at(cfg.cameras) ?? {a: 0, z: 1};
+	const cam: Cfg['cameras'][number] = at(cfg.cameras) ?? {a: 0, z: 1};
 	const nb = cfg.noirBlanc.some((x) => f >= R(x.de) && f < R(x.a));
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			<Audio src={staticFile(`episodes/${episode}/voice/voix.wav`)} />
 			<AbsoluteFill style={{filter: nb ? 'grayscale(1) contrast(1.1)' : undefined}}>
-				<AbsoluteFill style={{transform: `translateY(${cam.y ?? 0}px) scale(${cam.z})`, transformOrigin: '540px 800px'}}>
+				<AbsoluteFill style={{transform: `translate(${cam.x ?? 0}px, ${cam.y ?? 0}px) scale(${cam.z})`, transformOrigin: '540px 800px'}}>
 					<Mur />
-					<Perso f={f} amp={amp} expr={expr} geste={geste} />
+					<Perso f={f} amp={amp} expr={expr} geste={geste} cote={!!cam.cote} />
 				</AbsoluteFill>
 				{cfg.inserts.map((ins, i) => {
 					const s = R(ins.de), e = R(ins.a);

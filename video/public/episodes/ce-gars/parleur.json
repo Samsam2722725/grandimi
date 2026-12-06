@@ -88,8 +88,8 @@
     "h": 197
    },
    "texte": [
-    "Réponse à Yanis",
-    "1m70 à 15 ans, mère",
+    "Réponse au commentaire de Yanis",
+    "J'ai 1m70 à 15 ans mère",
     "1m56 père 1m72"
    ]
   },
@@ -160,29 +160,38 @@
  "cameras": [
   {
    "a": 0,
-   "z": 1.15
+   "z": 1.1
   },
   {
    "a": "reve",
-   "z": 1.22
+   "z": 1.18
   },
   {
    "a": "site-2",
-   "z": 1.5,
-   "y": 60
+   "z": 1.32,
+   "y": 40
   },
   {
    "a": "parents",
-   "z": 0.82,
-   "y": -60
+   "z": 0.9,
+   "y": -40,
+   "x": 60,
+   "cote": true
+  },
+  {
+   "a": "parents:1m72",
+   "z": 0.9,
+   "y": -40,
+   "x": 60,
+   "cote": true
   },
   {
    "a": "resultat",
-   "z": 1.08
+   "z": 1.05
   },
   {
    "a": "cta:ta",
-   "z": 1.28
+   "z": 1.2
   }
  ],
  "courbe": {
