@@ -6,7 +6,7 @@
     {
       "id": "hook",
       "pause": 0,
-      "text": "Alors, ce gars fait {1m70|un mètre soixante-dix} à 15 ans."
+      "text": "Ce gars fait {1m70|un mètre soixante-dix} à 15 ans."
     },
     {
       "id": "reve",
