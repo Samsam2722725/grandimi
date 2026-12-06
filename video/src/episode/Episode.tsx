@@ -30,7 +30,7 @@ export const calculateEpisodeMetadata: CalculateMetadataFunction<EpisodeProps> =
 };
 
 /** Transforme une ancre (« age:1m73-2 », nombre…) en frame absolue. */
-const makeResolver = (tl: Timeline) => {
+export const makeResolver = (tl: Timeline) => {
 	const T = makeTiming(tl);
 	return (a: Ancre, planStart = 0): number => {
 		if (typeof a === 'number') return planStart + a;

@@ -1,0 +1,129 @@
+{
+ "accent": "#e8205a",
+ "expressions": [
+  {
+   "a": 0,
+   "e": "neutre"
+  },
+  {
+   "a": "reve:atteindre",
+   "e": "surpris"
+  },
+  {
+   "a": "site",
+   "e": "neutre"
+  },
+  {
+   "a": "parents:petits",
+   "e": "pensif"
+  },
+  {
+   "a": "resultat:atteindre",
+   "e": "surpris"
+  },
+  {
+   "a": "dessous",
+   "e": "pensif"
+  },
+  {
+   "a": "dessous:mais",
+   "e": "content"
+  },
+  {
+   "a": "cta",
+   "e": "neutre"
+  },
+  {
+   "a": "cta:prédis",
+   "e": "content"
+  }
+ ],
+ "gestes": [
+  {
+   "a": "hook:ce-4",
+   "fin": "hook:ans+6",
+   "g": "pointe"
+  },
+  {
+   "a": "site:utilise",
+   "fin": "site:grandimi-4",
+   "g": "doigt-haut"
+  },
+  {
+   "a": "resultat:ok",
+   "fin": "resultat:atteindre-4",
+   "g": "paume"
+  },
+  {
+   "a": "dessous:quand",
+   "fin": "dessous:fin",
+   "g": "paume"
+  },
+  {
+   "a": "cta:dis",
+   "fin": "cta:parents+6",
+   "g": "pointe"
+  },
+  {
+   "a": "cta:prédis-3",
+   "fin": "cta:fin",
+   "g": "pointe"
+  }
+ ],
+ "noirBlanc": [
+  {
+   "de": "parents-2",
+   "a": "resultat-2"
+  }
+ ],
+ "inserts": [
+  {
+   "de": "site:grandimi-3",
+   "a": "site:fin+6",
+   "type": "capture",
+   "image": "images/ui.png"
+  },
+  {
+   "de": "resultat:atteindre-6",
+   "a": "dessous-2",
+   "type": "capture",
+   "image": "images/ui.png",
+   "zoom": {
+    "a": "resultat:1m77-6",
+    "x": 167,
+    "y": -244,
+    "z": 2.2
+   }
+  },
+  {
+   "de": "vu-2",
+   "a": "cta-2",
+   "type": "profil"
+  }
+ ],
+ "profil": {
+  "age": "15 ans",
+  "taille": "170 cm",
+  "pere": "172 cm",
+  "mere": "156 cm"
+ },
+ "sons": [
+  {
+   "a": "site:grandimi-3",
+   "son": "whoosh"
+  },
+  {
+   "a": "resultat:atteindre-6",
+   "son": "whoosh"
+  },
+  {
+   "a": "resultat:1m77",
+   "son": "ding",
+   "volume": 0.3
+  },
+  {
+   "a": "vu-2",
+   "son": "whoosh"
+  }
+ ]
+}
