@@ -72,58 +72,123 @@
  ],
  "noirBlanc": [
   {
-   "de": "parents-2",
-   "a": "resultat-2"
+   "de": "parents",
+   "a": "resultat"
   }
  ],
  "inserts": [
   {
-   "de": "site:grandimi-3",
-   "a": "site:fin+6",
-   "type": "capture",
-   "image": "images/ui.png"
+   "de": 0,
+   "a": "site-2",
+   "type": "commentaire",
+   "box": {
+    "x": 89,
+    "y": 356,
+    "w": 478,
+    "h": 197
+   },
+   "texte": [
+    "Réponse à Yanis",
+    "1m70 à 15 ans, mère",
+    "1m56 père 1m72"
+   ]
   },
   {
-   "de": "resultat:atteindre-6",
-   "a": "dessous-2",
-   "type": "capture",
+   "de": "site:site",
+   "a": "site:pour",
+   "type": "panneau",
+   "box": {
+    "x": 175,
+    "y": 270,
+    "w": 730,
+    "h": 918
+   },
    "image": "images/ui.png",
-   "zoom": {
-    "a": "resultat:1m77-6",
-    "x": 167,
-    "y": -244,
-    "z": 2.2
+   "texte": [
+    "Calcule ta taille"
+   ]
+  },
+  {
+   "de": "parents:1m72",
+   "a": "resultat",
+   "type": "chargement",
+   "entree": "descend",
+   "box": {
+    "x": 289,
+    "y": 616,
+    "w": 594,
+    "h": 1274
+   },
+   "texte": [
+    "Tu n'as pas choisi ta génétique.",
+    "Mais tu peux choisir ce que tu fais.",
+    "Analyse des données…",
+    "Calcul de ta taille…"
+   ]
+  },
+  {
+   "de": "resultat:1m77-2",
+   "a": "dessous:c'est",
+   "type": "courbe",
+   "box": {
+    "x": 149,
+    "y": 175,
+    "w": 783,
+    "h": 1000
    }
   },
   {
-   "de": "vu-2",
-   "a": "cta-2",
-   "type": "profil"
+   "de": "vu:son",
+   "a": "cta",
+   "type": "profil",
+   "box": {
+    "x": 95,
+    "y": 0,
+    "w": 890,
+    "h": 1920
+   }
   }
  ],
  "profil": {
-  "age": "15 ans",
+  "age": "15",
   "taille": "170 cm",
   "pere": "172 cm",
-  "mere": "156 cm"
+  "mere": "156 cm",
+  "poids": "60 kg"
  },
- "sons": [
+ "sons": [],
+ "cameras": [
   {
-   "a": "site:grandimi-3",
-   "son": "whoosh"
+   "a": 0,
+   "z": 1.15
   },
   {
-   "a": "resultat:atteindre-6",
-   "son": "whoosh"
+   "a": "reve",
+   "z": 1.22
   },
   {
-   "a": "resultat:1m77",
-   "son": "ding",
-   "volume": 0.3
+   "a": "site-2",
+   "z": 1.5,
+   "y": 60
   },
   {
-   "a": "vu-2",
-   "son": "whoosh"
+   "a": "parents",
+   "z": 0.82,
+   "y": -60
+  },
+  {
+   "a": "resultat",
+   "z": 1.08
+  },
+  {
+   "a": "cta:ta",
+   "z": 1.28
   }
- ]
+ ],
+ "courbe": {
+  "de": 141,
+  "vers": 177,
+  "fait": "96 % fait",
+  "plusGrand": "48 %"
+ }
 }

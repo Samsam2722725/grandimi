@@ -11,13 +11,16 @@ import {Sfx, SfxName} from '../components/Sfx';
 
 type Ancre = string | number;
 type Expr = 'neutre' | 'surpris' | 'content' | 'pensif';
-type Insert = {de: Ancre; a: Ancre; type: 'capture' | 'profil'; image?: string; zoom?: {a: Ancre; x: number; y: number; z: number}};
+type Box = {x: number; y: number; w: number; h: number};
+type Insert = {de: Ancre; a: Ancre; type: 'commentaire' | 'panneau' | 'chargement' | 'courbe' | 'profil'; box: Box; image?: string; texte?: string[]; entree?: 'coupe' | 'descend'};
 type Cfg = {
 	expressions: {a: Ancre; e: Expr}[];
 	gestes: {a: Ancre; fin: Ancre; g: 'pointe' | 'paume' | 'doigt-haut' | 'toi'}[];
 	noirBlanc: {de: Ancre; a: Ancre}[];
 	inserts: Insert[];
-	profil?: {age: string; taille: string; pere: string; mere: string};
+	cameras: {a: Ancre; z: number; y?: number}[];
+	courbe?: {de: number; vers: number; fait: string; plusGrand: string};
+	profil?: {age: string; taille: string; pere: string; mere: string; poids: string};
 	sons: {a: Ancre; son: SfxName; volume?: number}[];
 	accent: string;
 };
@@ -117,10 +120,10 @@ const Perso: React.FC<{f: number; amp: number[]; expr: Expr; geste: {g: string; 
 
 /* ───────── Décor : mur de chambre ───────── */
 const Mur: React.FC = () => (
-	<AbsoluteFill style={{background: 'linear-gradient(180deg,#e9e2cf 0%,#d8cfb8 100%)'}}>
-		<div style={{position: 'absolute', left: 870, top: 0, width: 230, height: 1920, background: '#cdb08a', boxShadow: 'inset 18px 0 0 #b8966d'}} />
-		<div style={{position: 'absolute', left: 90, top: 150, width: 120, height: 80, background: '#f6f3ea', border: '6px solid #c9c2b0', borderRadius: 6}} />
-	</AbsoluteFill>
+	<div style={{position: 'absolute', left: -700, top: -700, width: 2480, height: 3320, background: 'linear-gradient(180deg,#e9e2cf 0%,#d8cfb8 100%)'}}>
+		<div style={{position: 'absolute', left: 1570, top: 0, width: 260, height: 3400, background: '#cdb08a', boxShadow: 'inset 18px 0 0 #b8966d'}} />
+		<div style={{position: 'absolute', left: 790, top: 850, width: 120, height: 80, background: '#f6f3ea', border: '6px solid #c9c2b0', borderRadius: 6}} />
+	</div>
 );
 
 /* ───────── Sous-titres : 2-3 mots, majuscules, mot actif surligné ───────── */
@@ -138,7 +141,7 @@ const SousTitres: React.FC<{tl: Timeline; accent: string}> = ({tl, accent}) => {
 	if (!g) return null;
 	const act = [...g.w].reverse().find((x) => f >= x.f);
 	return (
-		<div style={{position: 'absolute', top: 1360, left: 30, right: 30, textAlign: 'center', fontFamily: 'Oswald', fontWeight: 700, fontSize: 104, lineHeight: 1.15, textTransform: 'uppercase', letterSpacing: 1}}>
+		<div style={{position: 'absolute', top: 1355, left: 20, right: 20, textAlign: 'center', fontFamily: 'Oswald', fontWeight: 700, fontSize: 118, lineHeight: 1.15, textTransform: 'uppercase', letterSpacing: 1}}>
 			{g.w.map((x, i) => (
 				<span key={i} style={{display: 'inline-block', margin: '0 10px', padding: '0 14px', borderRadius: 14, color: '#fff', background: x === act ? accent : 'transparent', WebkitTextStroke: x === act ? '0px' : '5px #000', paintOrder: 'stroke fill', textShadow: '0 4px 10px rgba(0,0,0,.45)'}}>
 					{x.w.replace(/[,.:;?!]$/, '')}
@@ -148,44 +151,118 @@ const SousTitres: React.FC<{tl: Timeline; accent: string}> = ({tl, accent}) => {
 	);
 };
 
-/* ───────── Écrans incrustés ───────── */
-const Carte: React.FC<{ins: Insert; start: number; end: number; resolve: (a: Ancre) => number; profil?: Cfg['profil']}> = ({ins, start, end, resolve, profil}) => {
-	const f = useCurrentFrame() + start;
+/* ───────── Écrans incrustés : place et taille mesurées sur l'original (1080×1920) ───────── */
+const Carte: React.FC<{ins: Insert; start: number; cfg: Cfg}> = ({ins, start, cfg}) => {
+	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
-	const s = spring({frame: f - start, fps, config: {damping: 13, mass: 0.6}});
-	const out = interpolate(f, [end - 5, end], [1, 0], clamp);
-	let zx = 0, zy = 0, zz = 1;
-	if (ins.zoom) {
-		const t = spring({frame: f - resolve(ins.zoom.a), fps, config: {damping: 20}});
-		zz = 1 + (ins.zoom.z - 1) * t; zx = ins.zoom.x * t; zy = ins.zoom.y * t;
-	}
-	return (
-		<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: out}}>
-			<div style={{width: 760, height: 1300, marginTop: -230, borderRadius: 48, overflow: 'hidden', background: '#0d0d0d', boxShadow: '0 30px 80px rgba(0,0,0,.55)', border: '10px solid #111', transform: `scale(${0.5 + 0.5 * s}) rotate(${(1 - s) * -6}deg)`}}>
-				{ins.type === 'capture' ? (
-					<Img src={staticFile(ins.image!)} style={{width: 760, transformOrigin: 'center', transform: `scale(${zz}) translate(${-zx}px, ${-zy}px)`}} />
-				) : (
-					<Profil p={profil!} />
-				)}
+	const {x, y, w, h} = ins.box;
+	const dy = ins.entree === 'descend' ? interpolate(spring({frame: f, fps, config: {damping: 18}}), [0, 1], [-h - y, 0]) : 0;
+	let body: React.ReactNode = null;
+	if (ins.type === 'commentaire') body = <Commentaire lignes={ins.texte ?? []} />;
+	if (ins.type === 'panneau') body = <Panneau titre={ins.texte?.[0] ?? ''} image={ins.image!} />;
+	if (ins.type === 'chargement') body = <Chargement lignes={ins.texte ?? []} f={f} />;
+	if (ins.type === 'courbe') body = <Courbe c={cfg.courbe!} f={f} />;
+	if (ins.type === 'profil') body = <Profil p={cfg.profil!} />;
+	return <div style={{position: 'absolute', left: x, top: y + dy, width: w, height: h, overflow: 'hidden'}}>{body}</div>;
+};
+
+/** Bulle « Réponse au commentaire » (en haut à gauche, comme l'original). */
+const Commentaire: React.FC<{lignes: string[]}> = ({lignes}) => (
+	<div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 18, padding: '24px 20px 0 112px', fontFamily: 'Inter, sans-serif', boxShadow: '0 4px 18px rgba(0,0,0,.15)'}}>
+		<div style={{position: 'absolute', left: 22, top: 54, width: 70, height: 70, borderRadius: 36, background: '#d9d9de'}} />
+		<div style={{position: 'absolute', left: 0, bottom: -26, width: 0, height: 0, borderTop: '30px solid #fff', borderRight: '34px solid transparent'}} />
+		<div style={{fontSize: 25, color: '#8a8a8e', marginBottom: 6, whiteSpace: 'nowrap'}}>{lignes[0]}</div>
+		{lignes.slice(1).map((l, i) => <div key={i} style={{fontSize: 34, fontWeight: 700, color: '#161616', lineHeight: 1.2, whiteSpace: 'nowrap'}}>{l}</div>)}
+	</div>
+);
+
+/** Panneau vert avec téléphone (« Project your height »). */
+const Panneau: React.FC<{titre: string; image: string}> = ({titre, image}) => (
+	<div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#c6f23a,#e5fb8c)', fontFamily: 'Inter, sans-serif'}}>
+		<div style={{textAlign: 'center', marginTop: 46, fontSize: 40, fontWeight: 700, color: '#111'}}>{titre}</div>
+		<div style={{position: 'absolute', left: 190, top: 140, width: 350, height: 740, borderRadius: 56, background: '#111', padding: 12, boxShadow: '0 10px 30px rgba(0,0,0,.3)'}}>
+			<div style={{width: '100%', height: '100%', borderRadius: 46, overflow: 'hidden', background: '#0d0d0d'}}>
+				<Img src={staticFile(image)} style={{width: '100%'}} />
 			</div>
-		</AbsoluteFill>
+		</div>
+	</div>
+);
+
+/** Écran noir de chargement de l'appli. */
+const Chargement: React.FC<{lignes: string[]; f: number}> = ({lignes, f}) => {
+	const txt = lignes.join('\n');
+	const n = Math.min(txt.length, Math.floor(f * 2.2));
+	return (
+		<div style={{position: 'absolute', inset: 0, background: '#000', fontFamily: 'Inter, sans-serif', color: '#fff'}}>
+			<div style={{display: 'flex', justifyContent: 'space-between', padding: '26px 40px', fontSize: 28, fontWeight: 700}}>
+				<span>7:38</span><span style={{width: 230, height: 46, borderRadius: 23, border: '2px solid #3a0d0d', background: '#120404'}} /><span>▂▄▆</span>
+			</div>
+			<div style={{marginLeft: 30, width: 64, height: 64, borderRadius: 32, background: '#1d1d1f', textAlign: 'center', lineHeight: '64px', fontSize: 34}}>←</div>
+			<div style={{position: 'absolute', top: 380, left: 40, right: 40, textAlign: 'center', fontSize: 37, fontWeight: 700, lineHeight: 1.5, whiteSpace: 'pre-wrap'}}>
+				{txt.slice(0, n)}|
+			</div>
+			<div style={{position: 'absolute', bottom: 290, left: 90, right: 90, height: 10, borderRadius: 5, background: '#333'}}>
+				<div style={{width: `${Math.min(100, 30 + f * 1.4)}%`, height: '100%', borderRadius: 5, background: '#c6f23a'}} />
+			</div>
+			<div style={{position: 'absolute', bottom: 18, left: 205, width: 180, height: 8, borderRadius: 4, background: '#fff'}} />
+		</div>
 	);
 };
 
+/** Carte « Taille projetée » : courbe qui monte jusqu'à la taille prédite. */
+const Courbe: React.FC<{c: NonNullable<Cfg['courbe']>; f: number}> = ({c, f}) => {
+	const ages = [10, 10, 11, 12, 12, 13, 14, 14, 15, 16, 16, 17, 18, 18, 19];
+	const ticks = [c.vers, c.vers - 9, c.vers - 18, c.vers - 27, c.vers - 36];
+	const pts = Array.from({length: 40}, (_, i) => {
+		const t = i / 39;
+		const v = 1 / (1 + Math.exp(-(t - 0.45) * 9));
+		return `${120 + t * 600},${600 - v * 450}`;
+	}).join(' ');
+	return (
+		<div style={{position: 'absolute', inset: 0, background: '#000', fontFamily: 'Inter, sans-serif', color: '#fff'}}>
+			<div style={{position: 'absolute', left: 48, top: 60, fontSize: 40, fontWeight: 700}}>Taille projetée</div>
+			<svg width={783} height={1000} style={{position: 'absolute', left: 0, top: 0}}>
+				{ticks.map((v, i) => <text key={i} x={70} y={160 + i * 118} fill="#aaa" fontSize={22}>{v}</text>)}
+				<polyline points={pts} fill="none" stroke="#d8f36a" strokeWidth={5} />
+				{ages.map((a, i) => <text key={i} x={118 + i * 41} y={740} fill="#ccc" fontSize={20}>{a}</text>)}
+				<rect x={90} y={900} width={260} height={10} rx={5} fill="#333" />
+				<rect x={90} y={900} width={190} height={10} rx={5} fill="#c6f23a" />
+			</svg>
+			<div style={{position: 'absolute', left: 140, top: 925, fontSize: 30, fontWeight: 700, color: '#c6f23a'}}>{c.fait}</div>
+			<div style={{position: 'absolute', right: 50, top: 920, fontSize: 30, fontWeight: 600}}>Plus grand que <b style={{color: '#c6f23a'}}>{c.plusGrand}</b></div>
+		</div>
+	);
+};
+
+/** Écran « Profil » plein cadre. */
 const Profil: React.FC<{p: NonNullable<Cfg['profil']>}> = ({p}) => {
-	const row = (l: string, v: string, c = '#fff') => (
-		<div style={{display: 'flex', justifyContent: 'space-between', padding: '34px 44px', margin: '0 36px 22px', background: '#1c1c1e', borderRadius: 26, fontSize: 52}}>
-			<span style={{color: '#9a9a9f'}}>{l}</span><b style={{color: c}}>{v}</b>
+	const L = '#c6f23a';
+	const kv = (k: string, v: string) => (<div><div style={{fontSize: 26, color: '#8e8e93'}}>{k}</div><div style={{fontSize: 38, marginBottom: 18}}>{v}</div></div>);
+	const fam = (k: string, v: string) => (
+		<div style={{flex: 1, background: '#1c1c1e', borderRadius: 22, padding: '28px 0', textAlign: 'center'}}>
+			<div style={{fontSize: 52, color: L}}>🧍</div><div style={{fontSize: 28, color: '#8e8e93'}}>{k}</div><div style={{fontSize: 36}}>{v}</div>
 		</div>
 	);
 	return (
-		<div style={{fontFamily: 'Inter, sans-serif', color: '#fff', paddingTop: 90}}>
-			<div style={{textAlign: 'center', fontSize: 58, fontWeight: 800, marginBottom: 40}}>Profil</div>
-			<div style={{width: 170, height: 170, borderRadius: 85, background: '#ff5a1f', margin: '0 auto 50px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 90}}>👤</div>
-			{row('Âge', p.age)}{row('Taille', p.taille)}
-			<div style={{fontSize: 40, color: '#9a9a9f', margin: '40px 56px 20px'}}>Famille</div>
-			{row('Père', p.pere, '#ff8a4c')}{row('Mère', p.mere, '#ff8a4c')}
-			<div style={{textAlign: 'center', marginTop: 40, fontSize: 40, color: '#ff5a1f', fontWeight: 800}}>grandimi.com</div>
+		<div style={{position: 'absolute', inset: 0, background: '#000', fontFamily: 'Inter, sans-serif', color: '#fff', padding: '0 40px'}}>
+			<div style={{display: 'flex', justifyContent: 'space-between', padding: '44px 30px 0', fontSize: 38, fontWeight: 700}}><span>5:51</span><span>▂▄▆ ◔ ▮</span></div>
+			<div style={{textAlign: 'center', fontSize: 46, fontWeight: 700, margin: '44px 0 34px'}}>Profil</div>
+			<div style={{background: '#1c1c1e', borderRadius: 30, padding: '40px 40px 34px', display: 'flex', flexWrap: 'wrap'}}>
+				<div style={{width: 230, height: 230, borderRadius: 115, background: '#26331a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 120, color: L, marginRight: 60}}>👤</div>
+				<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 40}}>
+					{kv('Taille', p.taille)}{kv('Poids', p.poids)}{kv('Âge', p.age)}{kv('Sexe', 'Homme')}
+				</div>
+				<div style={{width: '100%', textAlign: 'center', marginTop: 20}}><span style={{border: `3px solid ${L}`, borderRadius: 40, padding: '10px 40px', fontSize: 30, color: L}}>Réinitialiser</span></div>
+			</div>
+			<div style={{fontSize: 40, fontWeight: 700, margin: '60px 0 26px'}}>Famille</div>
+			<div style={{display: 'flex', gap: 34}}>{fam('Mère', p.mere)}{fam('Père', p.pere)}</div>
+			<div style={{fontSize: 40, fontWeight: 700, margin: '60px 0 26px'}}>Préférences</div>
+			<div style={{background: '#1c1c1e', borderRadius: 22, padding: '30px', fontSize: 34, color: '#8e8e93', display: 'flex', justifyContent: 'space-between'}}><span>Unité de taille</span><span style={{color: L}}>Centimètres</span></div>
+			<div style={{background: '#1c1c1e', borderRadius: 22, padding: '30px', fontSize: 34, color: '#8e8e93', display: 'flex', justifyContent: 'space-between', marginTop: 18}}><span>Unité de poids</span><span style={{color: L}}>Kilogrammes</span></div>
+			<div style={{fontSize: 40, fontWeight: 700, margin: '50px 0 0'}}>Réglages</div>
+			<div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 190, background: '#1c1c1e', display: 'flex', justifyContent: 'space-around', alignItems: 'center', fontSize: 28, color: '#8e8e93'}}>
+				<span>Accueil</span><span>Stats</span><span>Posture</span><span>Habitudes</span>
+			</div>
 		</div>
 	);
 };
@@ -199,18 +276,21 @@ export const Parleur: React.FC<ParleurProps> = ({episode, cfg, timeline, amp}) =
 	const expr = at(cfg.expressions)?.e ?? 'neutre';
 	const g = cfg.gestes.find((x) => f >= R(x.a) && f < R(x.fin));
 	const geste = g ? {g: g.g, t: Math.min(f - R(g.a), R(g.fin) - f)} : null;
+	const cam = at(cfg.cameras) ?? {a: 0, z: 1};
 	const nb = cfg.noirBlanc.some((x) => f >= R(x.de) && f < R(x.a));
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			<Audio src={staticFile(`episodes/${episode}/voice/voix.wav`)} />
 			<AbsoluteFill style={{filter: nb ? 'grayscale(1) contrast(1.1)' : undefined}}>
-				<Mur />
-				<Perso f={f} amp={amp} expr={expr} geste={geste} />
+				<AbsoluteFill style={{transform: `translateY(${cam.y ?? 0}px) scale(${cam.z})`, transformOrigin: '540px 800px'}}>
+					<Mur />
+					<Perso f={f} amp={amp} expr={expr} geste={geste} />
+				</AbsoluteFill>
 				{cfg.inserts.map((ins, i) => {
 					const s = R(ins.de), e = R(ins.a);
 					return (
 						<Sequence key={i} from={s} durationInFrames={e - s}>
-							<Carte ins={{...ins, image: ins.image && `episodes/${episode}/${ins.image}`}} start={s} end={e} resolve={R} profil={cfg.profil} />
+							<Carte ins={{...ins, image: ins.image && `episodes/${episode}/${ins.image}`}} start={s} cfg={cfg} />
 						</Sequence>
 					);
 				})}
