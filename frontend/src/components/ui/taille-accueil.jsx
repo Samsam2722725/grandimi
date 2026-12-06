@@ -114,6 +114,8 @@ function Courbe({ age, actuelle, predite, sexe, verrouille, futurCache, onDebloq
           </g>
         );
       })()}
+      {/* Un point à chaque âge repère, comme Taller. */}
+      {graduations.map((g) => (Math.abs(g - age) < 0.7 || (futurCache && g > age) ? null : <circle key={g} cx={x(g)} cy={y(taille(g))} r="4" className="taille-courbe-point" />))}
       <circle cx={xToi} cy={yToi} r="9" fill="#ff6a2b" opacity="0.3" />
       <circle cx={xToi} cy={yToi} r="6" fill="#0b0b0c" stroke="#f4efe9" strokeWidth="3" />
       {graduations.map((a, i) => (
@@ -185,8 +187,8 @@ export function TailleAccueil({ predictionData: d, verrouille, nbPoints, onDeblo
       <div className="taille-duo">
         {chances !== null && (
           <div className="taille-case">
-            <span className="taille-libelle">Chances d’atteindre {fr(Math.round(reve))} cm</span>
-            {verrouille ? <Cadenas libelle="Chances d’atteindre ta taille souhaitée" /> : <strong className="taille-valeur taille-valeur--petite">{chances} %</strong>}
+            <span className="taille-libelle">Taille de rêve</span>
+            {verrouille ? <Cadenas libelle="Chances d’atteindre ta taille souhaitée" /> : <strong className="taille-valeur taille-valeur--petite">{chances} %<small className="taille-valeur-cm"> ({fr(Math.round(reve))} cm)</small></strong>}
             {!sansBarres && <span className={`taille-barre ${verrouille ? 'floue' : ''}`} aria-hidden="true"><span style={{ width: `${verrouille ? 60 : chances}%` }} /></span>}
           </div>
         )}

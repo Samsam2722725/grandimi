@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import { ArrowUp, CalendarCheck, ChevronRight, Ruler, Settings, TrendingUp, User } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Ruler, Settings, TrendingUp, User } from 'lucide-react';
 import Spinner from '../components/Spinner';
 /* funnel.css porte les jetons `--funnel-*` sur la classe `.night` : sans lui,
    le skin sombre plus bas dans growth-plan.css n'a aucune valeur à résoudre. */
 import '../styles/funnel.css';
 import '../styles/growth-plan.css';
 import '../styles/parcours.css';
+import '../styles/taller-ui.css';
+import '../styles/animations-app.css';
 import apiClient from '../lib/api';
 import { APERCU_PLAN, PLAN_APERCU } from '../lib/plan-apercu';
 /* Le graphique à deux trajectoires existait déjà dans le projet — construit
@@ -17,14 +19,16 @@ import { APERCU_PLAN, PLAN_APERCU } from '../lib/plan-apercu';
 import { GrowthProjectionChart } from '../components/ui/growth-projection-chart';
 import { MaTaille } from '../components/ui/ma-taille';
 import { TailleAccueil } from '../components/ui/taille-accueil';
-import { RepasDuJour } from '../components/ui/repas';
+import { CarteOptimise } from '../components/ui/carte-optimise';
+import { RepasDuJour, cleRepas, repasDuPlan } from '../components/ui/repas';
 import { Reglages } from '../components/ui/reglages';
 import { genererCarteResultat, partagerCarte } from '../lib/share-card';
-import { pointsFaibles } from '../lib/offres';
+import { pointsFaibles, scoreHabitudes } from '../lib/offres';
 import { capture } from '../lib/analytics';
 import {
   CLE_SEANCE,
   SeanceGuidee,
+  SerieJours,
 } from '../components/ui/app-grandir';
 import {
   CARNET_PARCOURS,
@@ -49,7 +53,6 @@ import {
   seanceLibre,
 } from '../components/ui/parcours';
 import { MonteeEnGamme } from '../components/ui/montee-en-gamme';
-import { VisiteGuidee, visiteDejaVue } from '../components/ui/visite-guidee';
 
 // Date au format YYYY-MM-DD dans le fuseau local (pas toISOString, qui
 // bascule sur UTC et peut donner la veille ou le lendemain selon l'heure).
@@ -150,7 +153,6 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
   }, []);
   const tailleVerrouillee = false;
   const [monteeOuverte, setMonteeOuverte] = useState(false);
-  const [visite, setVisite] = useState(() => !visiteDejaVue() || new URLSearchParams(window.location.search).get('visite') === '1');
 
   // Todo-liste quotidienne : quelles tâches sont cochées aujourd'hui, et
   // quel "pourquoi" est actuellement déplié.
@@ -235,7 +237,7 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
 
   const basculerTache = (cle) => {
     if (!completedKeys.has(cle)) {
-      const famille = cle.startsWith('nutri-') ? 'nutrition' : cle.startsWith('sommeil-h-') ? 'sommeil' : cle === 'posture-test-mur' ? 'posture' : cle === 'seance-du-jour' ? 'seance' : cle.startsWith('parcours-') ? 'parcours' : cle.startsWith('libre-') ? 'libre' : 'tache';
+      const famille = cle.startsWith('nutri-') || cle.startsWith('repas-') ? 'nutrition' : cle.startsWith('sommeil-h-') ? 'sommeil' : cle === 'posture-test-mur' ? 'posture' : cle === 'seance-du-jour' ? 'seance' : cle.startsWith('parcours-') ? 'parcours' : cle.startsWith('libre-') ? 'libre' : 'tache';
       capture('app_coche', { etape: famille });
     }
     setCompletedKeys((prev) => {
@@ -436,6 +438,7 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
   const premierDuNiveau = (niveauDuJour(jourAccueil) - 1) * JOURS_PAR_NIVEAU + 1;
 
   const faibles = pointsFaibles(predictionData);
+  const faiblesTous = pointsFaibles(predictionData, 7);
   const correction = {
     'ton sommeil': ['Dormir 8 h ou plus : ton coucher avance de 15 min par semaine.', 'sommeil'],
     'ton heure de coucher': ['Te coucher plus tôt, petit à petit.', 'sommeil'],
@@ -543,43 +546,27 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
      compléments (public mineur). Les gestes qui corrigent un de SES points
      faibles portent « À corriger » : ce sont les « points à corriger » de
      l'onglet Taille. */
-  const heuresSommeil = Number(plan.sleep?.hours) || 9;
-  /* Comme la routine de Taller : des gestes concrets avec des quantités.
-     Leurs compléments (moringa, zinc, oméga 3, glucosamine…) sont remplacés
-     par les aliments qui apportent la même chose : pas de compléments pour
-     des mineurs sans avis médical. Chaque ligne a son détail (ⓘ). */
-  const regime = prefs.regime || 'tout';
-  const sansLactose = regime === 'sans-lactose';
-  const vegetarien = regime === 'vegetarien';
-  const objectifP = Number(plan.nutrition?.protein_g) || 80;
+  /* La routine, sur le modèle de Taller (mêmes cases, même série), mais sans
+     ses compléments (public mineur) ET sans répéter les repas : le menu du
+     jour règle déjà les protéines et le calcium sur son profil, donc la
+     Routine n'a qu'UNE ligne « Mes repas », qui se coche quand les repas de
+     l'onglet Nutrition sont cochés. Chaque ligne a son détail (ⓘ). */
   const coucher = plan.sleep?.bedtime;
+  const repasDuJourListe = repasDuPlan({ plan, prediction: predictionData, regime: prefs.regime || 'tout' });
+  const nbRepas = repasDuJourListe.length;
+  const nbRepasManges = repasDuJourListe.filter((r) => completedKeys.has(cleRepas(r))).length;
+  const repasTousFaits = nbRepas > 0 && nbRepasManges === nbRepas;
+  // Toucher la ligne coche tous les repas restants ; si tout est déjà coché, elle les décoche.
+  const basculerTousLesRepas = () => {
+    repasDuJourListe
+      .filter((r) => completedKeys.has(cleRepas(r)) === repasTousFaits)
+      .forEach((r) => basculerTache(cleRepas(r)));
+  };
   const ROUTINE = [
     {
-      key: 'routine-lait', etiquette: 'Nutrition', emoji: '🍯🥛', corrige: 'ton calcium',
-      label: sansLactose ? '1 verre de boisson soja enrichie + miel' : '1 verre de lait + miel',
-      detail: `Au petit-déjeuner, un grand verre (250 ml)${sansLactose ? ' de boisson soja enrichie en calcium' : ' de lait'}, avec une cuillère de miel si tu veux. C’est environ 300 mg de calcium et 8 g de protéines : le calcium construit tes os, et c’est maintenant que tu en stockes le plus.`,
-    },
-    {
-      key: 'routine-avoine', etiquette: 'Nutrition', emoji: '🌾',
-      label: '50 g de flocons d’avoine',
-      detail: 'Au petit-déjeuner ou au goûter, dans du lait ou un yaourt, avec une banane. Des glucides lents pour l’énergie de la journée, des fibres, du magnésium et du zinc, qui servent à la croissance.',
-    },
-    {
-      key: 'routine-proteines', etiquette: 'Nutrition', emoji: vegetarien ? '🥚' : '🍗', corrige: 'tes protéines',
-      label: `${objectifP} g de protéines sur la journée`,
-      detail: vegetarien
-        ? `Ton objectif : ${objectifP} g. Repères : 2 œufs = 12 g, 150 g de lentilles cuites = 13 g, 150 g de tofu = 18 g, 1 yaourt grec = 15 g. Mets-en à chaque repas : tes os et tes muscles en ont besoin pour grandir.`
-        : `Ton objectif : ${objectifP} g. Repères : 2 œufs = 12 g, 1 blanc de poulet = 30 g, 1 boîte de thon = 25 g, 1 yaourt grec = 15 g. Mets-en à chaque repas : tes os et tes muscles en ont besoin pour grandir.`,
-    },
-    {
-      key: 'routine-laitages', etiquette: 'Nutrition', emoji: '🧀', corrige: 'ton calcium',
-      label: sansLactose ? '2 laitages au soja enrichis en plus' : '1 yaourt + 1 part de fromage',
-      detail: `Avec le verre du matin, ça fait 3 produits laitiers : environ 1 000 mg de calcium, presque tout ce qu’il te faut par jour (1 300 mg entre 9 et 18 ans).${sansLactose ? ' Prends-les enrichis en calcium, sinon ils n’en apportent presque pas.' : ''}`,
-    },
-    {
-      key: 'routine-omega', etiquette: 'Nutrition', emoji: '🌰',
-      label: vegetarien ? 'Une poignée de noix (30 g)' : 'Une poignée de noix, ou du poisson gras',
-      detail: 'C’est la version « aliment » de l’huile de poisson de Taller : des oméga 3. Une poignée de noix par jour, et si tu manges du poisson, du saumon, des sardines ou du maquereau 2 fois par semaine (ils apportent aussi de la vitamine D).',
+      key: 'routine-repas', repas: true, etiquette: 'Nutrition', emoji: '🍽️', corrige: ['ton calcium', 'tes protéines'],
+      label: `Mes repas du jour (${nbRepasManges}/${nbRepas})`,
+      detail: 'Coche tes repas dans l’onglet Nutrition, ou touche cette ligne pour tout cocher. Pas le temps de cuisiner ? Un sandwich, des œufs durs ou un yaourt avec un fruit, ça compte aussi.',
     },
     {
       key: 'routine-soleil', etiquette: 'Vitamine D', emoji: '☀️',
@@ -598,62 +585,51 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
     },
     {
       key: 'routine-dormir', etiquette: 'Sommeil', emoji: '😴', corrige: ['ton sommeil', 'ton heure de coucher'],
-      label: `Dormir ${heuresSommeil} heures et plus`,
-      detail: `${coucher ? `Au lit à ${coucher}, à la même heure chaque soir (week-end compris, à 30 min près). ` : 'Au lit à la même heure chaque soir, week-end compris. '}Entre 13 et 18 ans, il faut 8 à 10 h. C’est la nuit que tu grandis : c’est le geste le plus important de la liste.`,
+      label: 'Dormir 8 h ou plus',
+      detail: `${coucher ? `Au lit à ${coucher}, à la même heure chaque soir (week-end compris, à 30 min près). ` : 'Au lit à la même heure chaque soir, week-end compris. '}8 h, c’est le minimum qui compte. À ton âge, le mieux est 9 h : avance ton coucher de 30 minutes à la fois. C’est la nuit que tu grandis : c’est le geste le plus important de la liste.`,
     },
   ];
+  const ligneFaite = (t) => (t.repas ? repasTousFaits : completedKeys.has(t.key));
   const nbRoutine = ROUTINE.length + 1;
-  const faitesRoutine = ROUTINE.filter((t) => completedKeys.has(t.key)).length + (aujourdhuiFait ? 1 : 0);
+  const faitesRoutine = ROUTINE.filter(ligneFaite).length + (aujourdhuiFait ? 1 : 0);
 
   return (
     <div className="night growth-plan-page app-plan">
-      <header className="app-haut">
-        <span className="app-marque">Grandimi</span>
-        <span className="app-haut-boutons">
-          {!tailleVerrouillee && (
-            <button type="button" className="app-compte" onClick={partager} aria-label="Partager mes résultats" disabled={partageEnCours}>
-              <ArrowUp size={20} aria-hidden="true" />
-            </button>
-          )}
-          <button type="button" className="app-compte" onClick={() => setReglagesOuverts(true)} aria-label="Réglages">
-            <Settings size={20} aria-hidden="true" />
-          </button>
-        </span>
-      </header>
-
       <main className="app-contenu">
         {activeTab === 'taille' && (
           <section className="tab-content">
+            <div className="app-ligne-titre">
+              <h1 className="app-titre">Ma taille</h1>
+              <span className="app-haut-boutons">
+                {!tailleVerrouillee && (
+                  <button type="button" className="app-compte" onClick={partager} aria-label="Partager mes résultats" disabled={partageEnCours}>
+                    <ArrowUp size={20} aria-hidden="true" />
+                  </button>
+                )}
+                <button type="button" className="app-compte" onClick={() => setReglagesOuverts(true)} aria-label="Réglages">
+                  <Settings size={20} aria-hidden="true" />
+                </button>
+              </span>
+            </div>
             <TailleAccueil
               predictionData={predictionData}
               verrouille={tailleVerrouillee}
-              nbPoints={faibles.length}
+              nbPoints={faiblesTous.length}
               onDebloquer={() => { capture('montee_ouverte', { etape: planKey || '' }); setMonteeOuverte(true); }}
               onVoirCourbe={() => setTailleDetail(true)}
               onVoirPoints={() => setPointsOuverts((o) => !o)}
+              apresTailles={!tailleVerrouillee && (
+                <CarteOptimise
+                  faibles={faiblesTous}
+                  score={scoreHabitudes(predictionData)}
+                  ouvert={pointsOuverts}
+                  onBasculer={() => setPointsOuverts((o) => !o)}
+                  heuresSommeil={Number(predictionData.sleep_hours_per_night)}
+                  detailParPoint={Object.fromEntries(Object.entries(correction).map(([k, v]) => [k, v[0]]))}
+                  onAller={(vers) => (vers === 'nutrition' ? allerA('grandir', 'nutrition') : vers === 'exercices' ? allerA('grandir', 'parcours') : allerA('routine'))}
+                />
+              )}
             />
-
-            {pointsOuverts && faibles.length > 0 && (
-              <div className="app-carte app-points">
-                <h2 className="app-carte-titre">Tes {faibles.length} {faibles.length > 1 ? 'points' : 'point'} à corriger</h2>
-                <ul className="app-freine-liste">
-                  {faibles.map((f) => {
-                    const [texte, sous] = correction[f] || ['', 'exercices'];
-                    return (
-                      <li key={f}>
-                        <button type="button" onClick={() => (sous === 'nutrition' ? allerA('grandir', 'nutrition') : sous === 'exercices' ? allerA('grandir', 'parcours') : allerA('routine'))}>
-                          <span className="app-freine-textes">
-                            <span className="app-freine-nom">{f.charAt(0).toUpperCase() + f.slice(1)}</span>
-                            <span className="app-freine-fix">{texte}</span>
-                          </span>
-                          <ChevronRight size={18} aria-hidden="true" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
 
             {tailleDetail ? (
               <div className="app-taille-detail">
@@ -684,7 +660,14 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
         {activeTab === 'grandir' && (
           <section className="tab-content">
             {/* Comme Taller : le titre suit l'onglet, dans une seule barre. */}
-            <h1 className="app-titre">{PILULES.find((x) => x.cle === sousOnglet)?.titre}</h1>
+            <div className="app-ligne-titre">
+              <h1 className="app-titre">{PILULES.find((x) => x.cle === sousOnglet)?.titre}</h1>
+              <span className="app-haut-boutons">
+                <button type="button" className="app-compte" onClick={() => setReglagesOuverts(true)} aria-label="Réglages">
+                  <Settings size={20} aria-hidden="true" />
+                </button>
+              </span>
+            </div>
             <div className="app-pilules app-segments" role="tablist" aria-label="Grandir">
               {PILULES.map(({ cle, nom }) => (
                 <button
@@ -719,20 +702,28 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
                 libresFaites={completedKeys}
                 onOuvrirLibre={ouvrirLibre}
                 progression={Math.round((parcours.faits / NB_JOURS_PARCOURS) * 100)}
+                joursRestants={Math.max(0, NB_JOURS_PARCOURS - parcours.faits)}
                 aujourdhuiFait={aujourdhuiFait}
                 onCommencerProgramme={() => (parcours.ouvert ? ouvrirJour(jourAccueil) : setSousOnglet('parcours'))}
               />
             )}
 
             {sousOnglet === 'nutrition' && (
-              <RepasDuJour plan={plan} prediction={predictionData} regime={prefs.regime || 'tout'} />
+              <RepasDuJour plan={plan} prediction={predictionData} regime={prefs.regime || 'tout'} completedKeys={completedKeys} basculerMange={basculerTache} />
             )}
           </section>
         )}
 
         {activeTab === 'routine' && (
           <section className="tab-content">
-            <h1 className="app-titre">Routine quotidienne</h1>
+            <div className="app-ligne-titre">
+              <h1 className="app-titre">Routine quotidienne</h1>
+              <span className="app-haut-boutons">
+                <button type="button" className="app-compte" onClick={() => setReglagesOuverts(true)} aria-label="Réglages">
+                  <Settings size={20} aria-hidden="true" />
+                </button>
+              </span>
+            </div>
 
             <div className="routine-dates">
               {semaineRoutine.map((jour, idx) => {
@@ -748,10 +739,7 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
               })}
             </div>
 
-            <div className="routine-serie">
-              <span className="routine-serie-libelle">Série <span aria-hidden="true">🔥</span></span>
-              <span className="routine-serie-chiffre">{serieEnCours}</span>
-            </div>
+            <SerieJours valeur={serieEnCours} retarde={Boolean(seanceOuverte || seanceParcours || fiche)} />
 
             <div className="routine-tete">
               <span>En cours</span>
@@ -777,12 +765,12 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
                 </button>
               </li>
               {ROUTINE.map((tache) => {
-                const fait = completedKeys.has(tache.key);
+                const fait = ligneFaite(tache);
                 const aCorriger = [].concat(tache.corrige || []).some((f) => faibles.includes(f));
                 const ouvert = openWhy.has(tache.key);
                 return (
                   <li key={tache.key} className="routine-ligne">
-                    <button type="button" className={`routine-item ${fait ? 'fait' : ''}`} onClick={() => basculerTache(tache.key)} aria-pressed={fait}>
+                    <button type="button" className={`routine-item ${fait ? 'fait' : ''}`} onClick={() => (tache.repas ? basculerTousLesRepas() : basculerTache(tache.key))} aria-pressed={fait}>
                       <span className="routine-rond" aria-hidden="true">{fait ? '✓' : ''}</span>
                       <span className="routine-textes">
                         <span className="routine-etiquette">
@@ -832,18 +820,19 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
           etapes={seanceParcours.etapes}
           titre={seanceParcours.titre}
           fin={finDuJour(seanceParcours)}
+          serie={serieEnCours}
           onFermer={() => setSeanceParcours(null)}
           onTerminee={() => (seanceParcours.libre ? terminerLibre(seanceParcours.libre) : terminerJour(seanceParcours.n))}
         />
       )}
 
-      {visite && activeTab === 'taille' && !seanceOuverte && !seanceParcours && !fiche && <VisiteGuidee onFin={() => setVisite(false)} />}
 
       {reglagesOuverts && (
         <Reglages
           onFermer={() => setReglagesOuverts(false)}
           onMesure={() => { setReglagesOuverts(false); allerA('taille'); setTailleDetail(true); }}
           onAbonnement={() => { setReglagesOuverts(false); onGoToAccount?.(); }}
+          onEnvoyerRetour={(retour) => apiClient.envoyerRetour({ ...retour, plan_key: planKey || '' })}
           onDeconnexion={onLogout}
           preferences={<PreferencesParcours prefs={prefs} onPref={changerPref} />}
         />

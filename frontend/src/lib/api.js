@@ -139,6 +139,18 @@ class APIClient {
   }
 
   /**
+   * Ce que disent les clients, sauvegardé en base (table retours_clients) :
+   * pourquoi ils résilient ({ type: 'resiliation', motif, texte, plan_key })
+   * ou leur avis ({ type: 'avis', note, texte }).
+   */
+  async envoyerRetour(retour) {
+    return this.request('/api/v1/retours', {
+      method: 'POST',
+      body: JSON.stringify(retour),
+    });
+  }
+
+  /**
    * Source de vérité de l'accès premium : la base, via le backend.
    * Ne jamais se fier au localStorage pour ça — il est modifiable par
    * l'utilisateur en deux clics dans la console.

@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { heuresRepas, numeroDuJour, repasDuJour } from '@/lib/menus';
 
+import { ImageExo } from './image-exo';
+
 /* « Tes repas ! », copié de l'onglet Nutrition de Taller : les repas du
    jour avec protéines, glucides et lipides, une note sur 10, et la recette
    qui apparaît quand on touche la carte. Pas de photo : un emoji dans une
@@ -19,8 +21,32 @@ const MACROS = [
   { cle: 'l', nom: 'Lipides', couleur: '#ff8a52' },
 ];
 
+/* Les repas d'aujourd'hui pour CE profil. L'onglet Nutrition et la ligne
+   « Mes repas » de la Routine lisent la même liste : ils ne peuvent donc pas
+   se contredire. */
+export function repasDuPlan({ plan, prediction, regime = 'tout' }) {
+  const h = prediction?.habitudes || {};
+  const collation = h.proteines === 'rarement' || h.proteines === 'un-repas' || h.laitages === 'aucun' || h.laitages === '1-2';
+  const objectifP = Number(plan?.nutrition?.protein_g) || 80;
+  const objectifCa = Number(plan?.nutrition?.calcium_mg) || 1300;
+  return repasDuJour({
+    jour: numeroDuJour(),
+    regime,
+    objectifP,
+    objectifCa,
+    collation,
+    heures: heuresRepas(plan?.sleep?.waketime, plan?.sleep?.bedtime),
+  }).repas;
+}
+
+/* La clé « mangé » d'un repas. Elle suit le MOMENT (petit-déj, déjeuner…) et
+   non le plat : si le régime change en cours de journée, le plat change mais
+   la case cochée reste cochée. Le jour est déjà porté par la date de la case. */
+const MOMENTS = { 'Petit-déjeuner': 'petit-dej', 'Déjeuner': 'dejeuner', 'Collation': 'collation', 'Dîner': 'diner' };
+export const cleRepas = (repas) => `repas-${MOMENTS[repas.moment] || repas.id}`;
+
 // Le régime se choisit au premier lancement et dans ⚙︎ (Mes préférences).
-export function RepasDuJour({ plan, prediction, regime = 'tout' }) {
+export function RepasDuJour({ plan, prediction, regime = 'tout', completedKeys, basculerMange }) {
   const [ouverts, setOuverts] = useState(() => new Set());
   const basculer = (id) => setOuverts((o) => {
     const suivant = new Set(o);
@@ -29,37 +55,33 @@ export function RepasDuJour({ plan, prediction, regime = 'tout' }) {
     return suivant;
   });
 
-  const h = prediction?.habitudes || {};
-  const collation = h.proteines === 'rarement' || h.proteines === 'un-repas' || h.laitages === 'aucun' || h.laitages === '1-2';
-  const objectifP = Number(plan?.nutrition?.protein_g) || 80;
-  const objectifCa = Number(plan?.nutrition?.calcium_mg) || 1300;
-  const { repas, totalP, totalCa } = repasDuJour({
-    jour: numeroDuJour(),
-    regime,
-    objectifP,
-    objectifCa,
-    collation,
-    heures: heuresRepas(plan?.sleep?.waketime, plan?.sleep?.bedtime),
-  });
+  const repas = repasDuPlan({ plan, prediction, regime });
 
   return (
     <div className="repas">
       <p className="repas-intro">
-        Suis les repas d’aujourd’hui pour atteindre ton potentiel de taille. Ils changent chaque jour <span aria-hidden="true">⏰</span>
-        <span className="repas-objectif">
-          Ton objectif : {objectifP} g de protéines · {objectifCa.toLocaleString('fr-FR')} mg de calcium.
-          Aujourd’hui : {totalP} g · {totalCa.toLocaleString('fr-FR')} mg.
-        </span>
+        Suis les repas d’aujourd’hui pour atteindre ton potentiel de taille. Nous mettons à jour quotidiennement <span aria-hidden="true">⏰</span>
       </p>
-
 
       {repas.map((r) => {
         const ouvert = ouverts.has(r.id);
+        const mange = Boolean(completedKeys?.has(cleRepas(r)));
         return (
-          <button key={r.id} type="button" className={`repas-carte ${ouvert ? 'ouvert' : ''}`} onClick={() => basculer(r.id)} aria-expanded={ouvert}>
+          <div key={r.id} className={`repas-bloc ${mange ? 'mange' : ''}`}>
+          <button type="button" className={`repas-carte ${ouvert ? 'ouvert' : ''}`} onClick={() => basculer(r.id)} aria-expanded={ouvert}>
+            {/* La photo du plat (public/repas/<id>.jpg), comme Taller ; tant qu'elle manque, l'emoji dans l'assiette. */}
             <span className="repas-assiette" aria-hidden="true">
-              <span className="repas-emoji">{r.emoji}</span>
-              <span className="repas-garniture">{r.garniture}</span>
+              <ImageExo
+                dossier="repas"
+                id={r.id}
+                className="repas-photo"
+                emoji={(
+                  <>
+                    <span className="repas-emoji">{r.emoji}</span>
+                    <span className="repas-garniture">{r.garniture}</span>
+                  </>
+                )}
+              />
             </span>
             {ouvert ? (
               <span className="repas-recette">
@@ -70,7 +92,6 @@ export function RepasDuJour({ plan, prediction, regime = 'tout' }) {
               </span>
             ) : (
               <span className="repas-infos">
-                <span className="repas-moment">{r.moment}</span>
                 <span className="repas-nom">{r.nom}</span>
                 <span className="repas-macros">
                   {MACROS.map((m) => (
@@ -90,6 +111,18 @@ export function RepasDuJour({ plan, prediction, regime = 'tout' }) {
               </span>
             )}
           </button>
+          {basculerMange && (
+            <button
+              type="button"
+              className="repas-mange"
+              onClick={() => basculerMange(cleRepas(r))}
+              aria-pressed={mange}
+              aria-label={`${r.moment} : ${mange ? 'mangé, annuler' : 'marquer comme mangé'}`}
+            >
+              {mange ? '✓ Mangé' : 'Je l’ai mangé'}
+            </button>
+          )}
+          </div>
         );
       })}
 

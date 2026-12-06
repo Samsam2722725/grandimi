@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ImageExo } from './image-exo';
+import { Confetti } from './confetti';
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 
 import apiClient from '@/lib/api';
@@ -32,6 +34,45 @@ const MOUVEMENTS = [
 
 export const CLE_SEANCE = 'seance-du-jour';
 
+/* La bannière « Série 🔥 » de la routine. Quand le chiffre MONTE (il vient de
+   finir sa séance), le chiffre saute et la flamme remue une fois. À
+   l'ouverture de l'app, rien ne bouge : on n'anime que ce qu'il vient de faire. */
+export function SerieJours({ valeur, retarde = false }) {
+  const avant = useRef(null);
+  const [aMonter, setAMonter] = useState(false);
+  const [monte, setMonte] = useState(false);
+
+  // La série monte au moment où la séance se termine, mais l'écran de fin
+  // cache la bannière : `retarde` garde le saut en attente jusqu'au retour.
+  useEffect(() => {
+    const precedent = avant.current;
+    avant.current = valeur;
+    if (precedent !== null && valeur > precedent) setAMonter(true);
+  }, [valeur]);
+
+  useEffect(() => {
+    if (!aMonter || retarde) return;
+    setAMonter(false);
+    setMonte(true);
+  }, [aMonter, retarde]);
+
+  // Le saut dure moins d'une seconde : on retire la classe ensuite.
+  useEffect(() => {
+    if (!monte) return undefined;
+    const t = setTimeout(() => setMonte(false), 1100);
+    return () => clearTimeout(t);
+  }, [monte]);
+
+  return (
+    <div className="routine-serie">
+      <span className="routine-serie-libelle">
+        Série <span className={`routine-serie-flamme ${monte ? 'monte' : ''}`} aria-hidden="true">🔥</span>
+      </span>
+      <span className={`routine-serie-chiffre ${monte ? 'monte' : ''}`}>{valeur}</span>
+    </div>
+  );
+}
+
 export function seanceDuMois(mois = 1) {
   const facteur = 1 + Math.min(0.5, 0.1 * (Math.max(1, mois) - 1));
   return MOUVEMENTS.map((m) => ({ ...m, s: m.repos ? m.s : Math.round((m.s * facteur) / 5) * 5 }));
@@ -46,9 +87,8 @@ export function dureeSeanceMin(mois = 1) {
 
    L'écran copie celui de Taller : « 1 / 7 », l'exercice dans un grand rond
    entouré de sa progression, le nom, le temps, et précédent / pause /
-   suivant. Comme on n'a pas de dessin, « Comment faire » est écrit
-   dessous, étape par étape. */
-export function SeanceGuidee({ mois = 1, etapes: etapesDonnees, titre = 'Séance du jour', fin, onFermer, onTerminee }) {
+   suivant. Rien d'autre dessous : le dessin montre le mouvement. */
+export function SeanceGuidee({ mois = 1, etapes: etapesDonnees, titre = 'Séance du jour', fin, serie = 0, onFermer, onTerminee }) {
   const [etapes] = useState(() => etapesDonnees || seanceDuMois(mois));
   const [index, setIndex] = useState(0);
   const [reste, setReste] = useState(etapes[0].s);
@@ -73,6 +113,13 @@ export function SeanceGuidee({ mois = 1, etapes: etapesDonnees, titre = 'Séance
     }
   }, [reste, index, finie, etapes]);
 
+  /* Les trois dernières secondes d'un exercice : un petit tac au téléphone à
+     chaque seconde, pour qu'on sente la fin arriver sans regarder l'écran. */
+  useEffect(() => {
+    if (finie || enPause || reste < 1 || reste > 3) return;
+    try { navigator.vibrate?.(35); } catch { /* pas de vibreur */ }
+  }, [reste, finie, enPause]);
+
   useEffect(() => {
     if (finie && !termineeRef.current) {
       termineeRef.current = true;
@@ -90,8 +137,6 @@ export function SeanceGuidee({ mois = 1, etapes: etapesDonnees, titre = 'Séance
   const rayon = 92;
   const circonference = 2 * Math.PI * rayon;
   const temps = (x) => `${Math.floor(Math.max(0, x) / 60)}:${String(Math.max(0, x) % 60).padStart(2, '0')}`;
-  // Une phrase = une étape.
-  const etapesComment = etape.comment || (etape.consigne || '').split(/(?<=[.!?])\s+/).filter(Boolean);
 
   return (
     <div className="seance seance--taller" role="dialog" aria-label={titre}>
@@ -105,33 +150,46 @@ export function SeanceGuidee({ mois = 1, etapes: etapesDonnees, titre = 'Séance
 
       {finie ? (
         <div className="seance-fin">
+          <Confetti />
           <p className="seance-emoji" aria-hidden="true">{fin?.emoji || '🔥'}</p>
           <h2>{fin?.titre || 'Séance terminée'}</h2>
           <p>{fin?.texte || 'Bien joué. Ta posture et ta colonne te disent merci. Reviens demain pour garder ta série.'}</p>
+          {serie > 0 && (
+            /* `key` : quand la série monte, le badge rejoue son petit saut. */
+            <p key={serie} className="seance-serie">
+              <span className="seance-serie-flamme" aria-hidden="true">🔥</span>
+              Série : {serie} {serie > 1 ? 'jours' : 'jour'}
+            </p>
+          )}
           <button type="button" className="funnel-cta" onClick={onFermer}>Retour à mon plan</button>
         </div>
       ) : (
         <>
-          <div className="seance-corps">
-            <div className="seance-anneau">
+          {/* `key={index}` : chaque nouvel exercice entre en douceur au lieu de
+              remplacer l'ancien d'un coup sec. */}
+          <div className="seance-corps seance-corps--entree" key={index}>
+            <div className={`seance-anneau ${enPause ? 'en-pause' : ''}`}>
               <svg viewBox="0 0 200 200" aria-hidden="true">
                 <circle cx="100" cy="100" r={rayon} className="seance-anneau-fond" />
                 <circle
                   cx="100" cy="100" r={rayon} className={`seance-anneau-trait ${etape.repos ? 'repos' : ''}`}
                   strokeDasharray={circonference}
-                  strokeDashoffset={circonference * (reste / etape.s)}
+                  /* Taller montre déjà un petit trait au départ : jamais moins de 3,5 %. */
+                  strokeDashoffset={circonference * Math.min(reste / etape.s, 0.965)}
                 />
               </svg>
-              <span className="seance-image" style={{ background: etape.fond || '#1d1b1a' }} aria-hidden="true">{etape.emoji}</span>
+              <ImageExo id={etape.id} emoji={etape.emoji} className="seance-image" style={{ background: etape.fond || '#1d1b1a' }} />
             </div>
             <h2 className="seance-nom">{etape.nom}</h2>
-            <p className="seance-temps" aria-live="off">{temps(reste)}</p>
-            {etapesComment.length > 0 && !etape.repos && (
-              <div className="seance-comment">
-                <p className="seance-comment-titre">Comment faire</p>
-                <ol>{etapesComment.map((e) => <li key={e}>{e}</li>)}</ol>
-              </div>
-            )}
+            {/* Les 3 dernières secondes : le chiffre passe en orange et « bat »
+                à chaque seconde (la clé change, l'animation repart). */}
+            <p
+              key={reste >= 1 && reste <= 3 && !enPause ? reste : 'temps'}
+              className={`seance-temps ${reste >= 1 && reste <= 3 && !enPause ? 'seance-temps--urgent' : ''}`}
+              aria-live="off"
+            >
+              {temps(reste)}
+            </p>
             {etape.repos && <p className="seance-repos">{etape.consigne}</p>}
           </div>
           <div className="seance-boutons">

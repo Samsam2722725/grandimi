@@ -1,0 +1,298 @@
+/* L'app après paiement, au plus près de Taller (29/11/2026, Samuel : « même
+   taille, même police, tout pareil »).
+
+   Les mesures viennent des captures de Taller (iPhone 1170 × 2532, soit
+   390 × 844 en points) : chaque taille ci-dessous est celle de la capture,
+   ramenée à 390 px de large. Les largeurs, elles, suivent l'écran, et ce qui
+   doit remplir l'écran s'étire (jamais de vide, jamais de coupure) :
+   téléphone petit (375 × 667), standard (390 × 844), grand (430 × 932).
+
+   Chargé en dernier : il remplace les réglages plus anciens de parcours.css
+   et growth-plan.css sans les réécrire. */
+
+/* ---------- La police de Taller (Rethink Sans), partout après paiement ---------- */
+.app-plan, .app-plan *,
+.fiche, .fiche *,
+.seances-plein, .seances-plein *,
+.seance--taller, .seance--taller *,
+.reglages, .reglages *,
+.parcours-questions, .parcours-questions * {
+  font-family: 'Rethink Sans', 'DM Sans', system-ui, -apple-system, sans-serif !important;
+}
+
+/* ---------- Le cadre de chaque onglet : un titre, les boutons à droite ---------- */
+.app-plan { background: #0a0a0a; padding-bottom: calc(99px + env(safe-area-inset-bottom)); }
+.app-contenu { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 20px 24px; }
+.app-ligne-titre { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; margin: 0 0 16px; }
+.app-titre { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #fff; }
+.app-haut-boutons { display: inline-flex; gap: 11px; }
+.app-compte { width: 42px; height: 42px; background: #1a1a1a; color: #fff; }
+
+/* ---------- Train / Physique / Nutrition : la barre à trois ---------- */
+.app-segments { height: 42px; padding: 3px; margin: 0 0 16px; background: #1a1a1a; }
+.app-segments .app-pilule { min-height: 36px; padding: 0; font-size: 15px; font-weight: 600; color: #8d8d8d; background: transparent; }
+.app-segments .app-pilule.active { background: #ff6a2b; color: #1a0a00; }
+
+/* ---------- Grandir : progression, programme, zones ---------- */
+.seances-progression { min-height: 49px; padding: 0 20px; gap: 14px; border: 2px solid #14873a; background: #06210f; font-size: 15px; font-weight: 600; color: #fff; }
+.seances-progression-barre { height: 8px; background: #04150a; }
+.seances-progression-barre span { background: #4ade80; }
+.seances-programme { min-height: 48px; margin-top: 16px; border: 2px solid #ff6a2b; background: #24120a; font-size: 17px; font-weight: 600; color: #fff; }
+.seances .seances-titre { margin: 32px 0 16px; font-size: 13.5px; font-weight: 600; letter-spacing: 0.1em; color: #7a7a7a; }
+.seances .seances-zones { grid-template-columns: repeat(3, 1fr); gap: 16px clamp(10px, 4.6vw, 18px); }
+.seances .seances-zone { min-height: 97px; height: 97px; padding: 17px 4px 0; gap: 9px; justify-content: flex-start; border: 2px solid #232323; border-radius: 23px; background: #0a0a0a; }
+.seances-zone-rond { width: 40px; height: 40px; font-size: 20px; overflow: hidden; }
+.seances .seances-zone-nom { font-size: 13.5px; font-weight: 600; line-height: 1.15; color: #fff; }
+.seances-zone-reco { display: none; }
+
+/* Le dessin d'un exercice ou d'une zone (un emoji tant que le dessin n'existe pas) */
+.image-exo { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.image-exo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.image-exo-emoji { line-height: 1; }
+
+/* ---------- La liste des séances d'une zone, et la fiche d'une séance ---------- */
+.fiche-haut { min-height: 66px; padding: 12px 20px; grid-template-columns: 44px 1fr 44px; border-bottom: 1px solid #1e1e1e; }
+.fiche-titre { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.seances-plein-liste { padding: 21px 20px; gap: 20px; }
+.seances-plein-ligne { gap: 15px; }
+.seances-plein-carre { width: 65px; height: 65px; border-radius: 19px; font-size: 30px; }
+.seances-plein-nom { font-size: 17px; font-weight: 700; }
+.seances-plein-duree { font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em; color: #7a7a7a; }
+.seances-plein-duree.faite { color: #4ade80; }
+
+.fiche-defile { padding: 20px 20px 120px; }
+.fiche-meta { font-size: 14.5px; font-weight: 600; letter-spacing: 0; }
+.fiche-texte { font-size: 15px; line-height: 1.33; }
+.fiche-ligne { padding: 15px 0; column-gap: 12px; }
+.fiche-exo { gap: 15px; }
+.fiche-rond { width: 50px; height: 50px; font-size: 24px; }
+.fiche-nom { font-size: 16px; font-weight: 700; }
+.fiche-reglage { gap: 8px; }
+.fiche-reglage button { width: 30px; height: 30px; background: #1e1e1e; }
+.fiche-temps { min-width: 38px; font-size: 15px; font-weight: 700; }
+.fiche-consigne { margin-left: 65px; }
+.fiche-bas { padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #0a0a0a 72%, rgba(10, 10, 10, 0)); }
+.fiche-go.funnel-cta { min-height: 56px; width: 100%; max-width: none; border-radius: 999px; background: #ff6a2b; color: #1a0a00; font-size: 17px; font-weight: 700; box-shadow: none; animation: none; }
+.fiche-ferme { max-width: none; min-height: 56px; }
+
+/* ---------- L'écran de séance, après « Commencer » ---------- */
+.seance-tete { min-height: 66px; padding: 12px 20px; grid-template-columns: 44px 1fr 44px; border-bottom: 1px solid #1e1e1e; }
+.seance-compteur { font-size: 17px; font-weight: 700; }
+.seance-corps { padding: clamp(24px, 6vh, 56px) 20px 0; }
+.seance-anneau { width: min(74.4vw, 290px); }
+.seance-anneau-fond { stroke: #2a1a12; stroke-width: 6.6; }
+.seance-anneau-trait { stroke-width: 6.6; }
+.seance-image { inset: 7.2%; font-size: min(26vw, 104px); }
+.seance--taller .seance-nom { margin: 36px 0 0; font-size: 24px; font-weight: 500; }
+.seance-temps { margin: 12px 0 0; font-size: 52px; font-weight: 800; letter-spacing: -0.02em; color: #b3b3b3; }
+.seance-boutons { gap: 40px; margin-top: auto; padding: 28px 0 calc(56px + env(safe-area-inset-bottom)); }
+.seance-rond { width: 60px; height: 60px; background: #1f1f1f; }
+.seance-rond--grand { width: 80px; height: 80px; }
+.seance-aide { padding: 0 20px 28px; display: flex; justify-content: center; }
+
+/* ---------- La barre du bas : 4 onglets, minuscules, sans pastille ---------- */
+.app-nav { padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); background: #0a0a0a; backdrop-filter: none; border-top: 1px solid #1c1c1c; }
+.app-nav-item { min-height: 0; gap: 5px; padding: 0; background: none !important; font-size: 13px; font-weight: 600; color: #8d8d8d; text-transform: lowercase; }
+.app-nav-item.active { color: #ff6a2b; }
+@media (min-width: 700px) { .app-nav { border-radius: 22px; } }
+
+/* ---------- Ma taille : cartes de Taller ---------- */
+.taille-accueil { gap: 14px; margin: 0 0 16px; }
+.taille-duo { gap: 14px; }
+.taille-case { padding: 19px 20px; border: 0; border-radius: 24px; background: #1a1a1a; }
+.taille-case--accent { background: #ff6a2b; }
+.taille-libelle { font-size: 15px; font-weight: 500; color: #cfcfcf; }
+.taille-valeur { font-size: 31px; font-weight: 800; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
+.taille-valeur--petite { font-size: 25px; }
+.taille-valeur-cm { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #a8a8a8; }
+.taille-case--accent .taille-libelle, .taille-case--accent .taille-valeur { color: #1a0a00; }
+/* En haut : à gauche. En bas : centré, avec la barre collée au bas de la carte. */
+.taille-accueil > .taille-duo:first-child .taille-case { min-height: 100px; align-items: flex-start; text-align: left; }
+.taille-accueil > .taille-duo:last-child .taille-case:not(.taille-case--accent) { min-height: 106px; padding: 16px 14px 14px; align-items: center; text-align: center; }
+.taille-accueil > .taille-duo:last-child .taille-libelle { font-size: 15.5px; font-weight: 600; color: #e9e9e9; }
+.taille-barre { height: 10px; background: #3a2a22; }
+.taille-case--courbe { padding: 17px 18px 12px; }
+.taille-courbe-titre { font-size: 17px; font-weight: 700; }
+.taille-points { min-height: 30px; padding: 0 14px; font-size: 13px; font-weight: 700; color: #ff4d4d; background: #331616; }
+.taille-courbe-point { fill: #ff6a2b; }
+.taille-courbe-age { fill: #8d8d8d; font-size: 11.5px; font-weight: 700; }
+.taille-percentile { display: block; min-height: 57px; margin: 0; padding: 0 8px; font-size: clamp(14px, 4.1vw, 16px); font-weight: 700; line-height: 57px; text-align: center; white-space: nowrap; }
+.taille-percentile strong { color: #ff6a2b; }
+
+/* ---------- La carte « Atteins ta taille max » ---------- */
+.optimise { padding: 14px 14px 14px 16px; border: 1px solid #ff6a2b; border-radius: 24px; background: #1a1a1a; }
+.optimise-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.optimise-titre { margin: 0; font-size: 16.5px; font-weight: 800; line-height: 1.15; color: #fff; }
+.optimise-sous { margin: 3px 0 0; font-size: 13.5px; font-weight: 500; color: #b9b9b9; }
+.optimise-sous strong { color: #ff6a2b; font-weight: 800; }
+.optimise-bouton { flex-shrink: 0; padding: 9px 14px; border: 0; border-radius: 999px; background: #ff6a2b; color: #1a0a00; font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.optimise-barre { display: block; height: 8px; margin-top: 12px; border-radius: 4px; background: #3a2a22; overflow: hidden; }
+.optimise-barre span { display: block; height: 100%; border-radius: inherit; background: #ff6a2b; transition: width 0.4s ease; }
+.optimise-liste { list-style: none; margin: 0; padding: 0; }
+.optimise-point { margin-top: 13px; padding-top: 12px; border-top: 1px solid #2c2c2c; }
+.optimise-point-titre { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.2; color: #fff; }
+.optimise-point-detail { margin: 4px 0 9px; font-size: 13px; font-weight: 500; line-height: 1.4; color: #b9b9b9; }
+.optimise-point-bouton { padding: 7px 13px; border: 0; border-radius: 999px; background: #ff6a2b; color: #1a0a00; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.optimise-note { margin-top: 11px; font-size: 12px; font-weight: 500; color: #8d8d8d; }
+@media (prefers-reduced-motion: reduce) { .optimise-barre span { transition: none; } }
+
+/* ---------- Remplir l'écran : jamais de vide au-dessus de la barre du bas ----------
+   Sur un téléphone plus grand que 390 × 844, le surplus de hauteur est
+   réparti entre les blocs (les marges grandissent, les blocs ne bougent pas).
+   Sur un petit téléphone, l'écran défile, comme chez Taller. */
+.app-plan { display: flex; flex-direction: column; min-height: 100svh; }
+.app-plan .app-contenu { flex: 1; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
+.app-plan .app-contenu > .tab-content { flex: 1; display: flex; flex-direction: column; }
+.app-plan .taille-accueil { flex: 1; justify-content: space-between; }
+
+/* La place de la barre du bas (72 px + la zone de l'iPhone) et rien de plus. */
+.app-plan { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+.app-plan .app-contenu { padding-bottom: 14px; }
+.app-plan .taille-accueil { margin-bottom: 0; }
+
+/* Le surplus de hauteur va au graphique (qui s'étire), pas entre les blocs : les marges restent celles de Taller (14 px). */
+.app-plan .taille-accueil { justify-content: flex-start; }
+.app-plan .taille-case--courbe { flex: 1; display: flex; flex-direction: column; min-height: 215px; }
+.app-plan .taille-case--courbe .taille-courbe { flex: 1; height: 100%; min-height: 0; }
+
+/* La grande carte du haut de Grandir (la photo de Taller). */
+.seances-hero { position: relative; height: 180px; margin: 0 0 18px; border-radius: 23px; overflow: hidden; background: url('/app/hero-train.webp') center / cover no-repeat, radial-gradient(120% 140% at 85% 0%, rgba(255, 138, 82, 0.85), rgba(255, 106, 43, 0.35) 55%, rgba(26, 17, 14, 0.9) 100%), #1a110d; }
+.seances-hero-pastille { position: absolute; left: 14px; bottom: 14px; padding: 12px 18px; border-radius: 17px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); font-size: 17px; font-weight: 700; color: #fff; }
+
+.seances-plein-nom, .fiche-nom, .fiche-temps { color: #fff; }
+.image-exo-img--attente { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
+
+/* ---------- Parcours : comme l'onglet « Physique » de Taller ---------- */
+/* La grande carte du haut : une photo (coureur) teintée orange, comme la teinte violette de Taller. */
+.parcours-hero { position: relative; height: 180px; margin: 0 0 6px; border-radius: 23px; overflow: hidden; background: url('/app/hero-parcours.webp') 62% center / cover no-repeat, #1a110d; }
+.parcours-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 138, 82, 0.6), rgba(255, 106, 43, 0.95)); mix-blend-mode: color; pointer-events: none; }
+.parcours-hero .seances-hero-pastille { z-index: 1; }
+/* Les niveaux à venir gardent un titre blanc : seuls leurs ronds sont éteints. */
+.parcours-niveau.a-venir { opacity: 1; }
+.parcours-niveau.a-venir .parcours-chemin { opacity: 0.55; }
+.parcours-suite { margin: 28px 0 8px; text-align: center; font-size: 17px; font-weight: 500; color: #fff; }
+.parcours-questions .parcours-reglages-ok { background: #ff6a2b; color: #0b0b0c; }
+
+/* ---------- Paramètres : comme ceux de Taller (texte fin, lignes de 56 px, « Supprimer mon compte » en rouge) ---------- */
+.reglages-titre { font-size: 30px; font-weight: 800; }
+.reglages-ligne { min-height: 56px; font-size: 17px; font-weight: 400; }
+.reglages-ligne--danger { color: #ff3b30; }
+
+/* ---------- L'écran d'un jour : comme « Day 1 » de Taller ---------- */
+.fiche-intro { margin-top: 11px; padding-bottom: 18px; border-bottom: 1px solid #1f1d1c; }
+.fiche-intro .fiche-texte { margin: 0; padding-bottom: 0; border-bottom: 0; }
+.fiche-intro .fiche-texte--perso { margin-top: 10px; }
+
+/* ---------- Nutrition : les mesures de « Tes repas ! » de Taller (capture 77, ramenée à 390 px) ---------- */
+.repas-intro { padding: 16px; border-radius: 18px; background: #1c1c1e; color: #8e8e93; }
+.repas-carte { grid-template-columns: 78px 1fr; gap: 21px; margin-bottom: 16px; padding: 18px 20px 18px 22px; border-radius: 18px; background: #1c1c1e; }
+.repas-assiette { width: 78px; height: 78px; box-shadow: none; overflow: hidden; }
+.repas-emoji { font-size: 34px; transform: translate(-4px, -3px); }
+.repas-garniture { right: 12px; bottom: 12px; font-size: 20px; }
+.repas-infos { gap: 8px; }
+.repas-nom { font-weight: 500; font-size: 15.5px; line-height: 1.3; }
+.repas-macros { gap: 4px; }
+.repas-jauge { height: 36px; }
+.repas-macro-valeur { font-weight: 500; font-size: 15px; }
+.repas-bas { gap: 9px; }
+.repas-score { display: inline-flex; align-items: center; height: 35px; padding: 0 14px; border-radius: 12px; background: #2c2c2e; font-size: 13px; font-weight: 500; }
+.repas-heure { display: inline-flex; align-items: center; height: 33px; padding: 0 13px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+.repas-astuce { background: #1c1c1e; color: #8e8e93; border-radius: 18px; }
+
+/* ---------- Routine : les mesures de « Routine quotidienne » de Taller (capture 82, ramenée à 390 px) ---------- */
+.routine-dates { grid-template-columns: repeat(7, 40px); justify-content: space-between; gap: 0; margin: 16px 0 21px; }
+.routine-date { border-radius: 10px; }
+.routine-date-num { font-weight: 600; }
+.routine-serie { padding: 7px 7px 7px 35px; border-radius: 19px; }
+.routine-serie-libelle { font-size: 21px; font-weight: 700; }
+.routine-serie-chiffre { width: 95px; height: 46px; padding: 0; border-radius: 13px; font-size: 24px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.routine-tete { margin-top: 30px; font-weight: 500; font-size: 19px; }
+.routine-barre { height: 10px; margin: 19px 0 35px; }
+.routine-liste { gap: 12px; }
+.routine-item { padding-top: 12px; padding-bottom: 12px; border-radius: 17px; }
+.routine-libelle { font-size: 16.5px; font-weight: 500; }
+.routine-etiquette { font-weight: 600; }
+.routine-serie-chiffre { min-width: 0; max-width: 95px; flex: 0 0 95px; }
+
+/* ---------- Paramètres : mesures de la capture 88 (lignes 56 px, texte 16 px, pied sans icônes en bas de l'écran) ---------- */
+.reglages { display: flex; flex-direction: column; }
+.reglages-haut { padding: 16px 20px; gap: 16px; }
+.reglages-haut .reglages-bouton-rond { position: relative; width: 33px; height: 33px; background: #1a1a1a; }
+.reglages-haut .reglages-bouton-rond::after { content: ""; position: absolute; inset: -6px; }
+.reglages-liste { padding: 0 20px; }
+.reglages-ligne { font-size: 16px; }
+.reglages-pied { margin: auto 20px calc(28px + env(safe-area-inset-bottom)); }
+.reglages-pied svg { display: none; }
+.reglages-pied a { font-size: 15px; }
+
+/* ---------- Parcours : mesures de la capture 75 (ronds de 55 px, bords collés, traits de 4 px) ---------- */
+.parcours-chemin { --rond: 55px; --ecart: 20px; grid-template-columns: repeat(4, var(--rond)); justify-content: space-between; }
+.parcours-rond { font-size: 13px; }
+.parcours-niveau-tete h3 { font-size: 21px; font-weight: 700; }
+.parcours-compte { font-weight: 700; }
+.parcours-hero { margin-bottom: 0; }
+.parcours-niveau { margin-top: 42px; }
+.parcours-hero + .parcours-niveau { margin-top: 22px; }
+
+/* La photo du plat remplit tout le rond ; sans photo, l'emoji reste dans l'assiette. */
+.repas-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 999px; }
+.repas-photo .image-exo-emoji { position: relative; width: 100%; height: 100%; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Recette ouverte : comme la capture 79 de Taller (pas de nom de plat, seulement les 👉 ingrédients, lignes de 22 px). */
+.repas-recette { gap: 0; justify-content: center; }
+.repas-recette .repas-nom { display: none; }
+.repas-ingredient { font-size: 16px; line-height: 22px; color: #e6e6e6; }
+
+/* ---------- Routine : couleurs de la capture 82 (fond 10, cartes de tâches 22, carte Série et dates 26) ---------- */
+.routine-serie, .routine-date { background: #1a1a1a; }
+.routine-date.aujourdhui { background: #ff6a2b; }
+.routine-item { background: #161616; }
+.routine-etiquette { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; }
+.reglages-titre, .reglages-ligne:not(.reglages-ligne--danger):not(.reglages-ligne--sortie) { color: #fff; }
+.reglages-ligne--danger { color: #ff3b30; }
+.reglages-ligne--sortie { color: #ff8a52; }
+
+/* Fenêtre « Supprimer mon compte » : avertissement, bouton de résiliation, lien en rouge. */
+.reglages-methode strong { color: #fff; font-weight: 600; }
+.reglages-bouton-plein { width: 100%; min-height: 52px; margin: 8px 0 12px; border: 0; border-radius: 16px; background: #ff6a2b; color: #0b0b0c; font-size: 16px; font-weight: 600; cursor: pointer; }
+.reglages-lien-danger { display: block; padding: 14px 0; text-align: center; color: #ff3b30; font-size: 16px; text-decoration: none; }
+
+/* « Évalue-nous » : 5 étoiles et une idée, facultative. */
+.avis-etoiles { display: flex; gap: 6px; margin: 8px 0 16px; }
+.avis-etoiles button { padding: 4px; border: 0; background: none; color: #4a4a4c; cursor: pointer; }
+.avis-etoiles button.actif { color: #ff6a2b; }
+.avis-texte { width: 100%; padding: 14px; border-radius: 16px; border: 0; background: #1c1c1e; color: #fff; font: inherit; font-size: 16px; resize: vertical; box-sizing: border-box; }
+.avis-texte::placeholder { color: #8e8e93; }
+.reglages-bouton-plein:disabled { opacity: 0.4; cursor: default; }
+.avis-erreur { margin: 0; color: #ff3b30; }
+.avis-etoiles button svg { fill: none; stroke: currentColor; }
+.avis-etoiles button.actif svg { fill: currentColor; }
+
+/* Écran d'un jour : la règle générale « .night.growth-plan-page :is(p, li) » grisait tout le texte ; Taller écrit « 5:30 MINUTES » en gris clair et la phrase d'accueil en blanc (mesuré sur les captures 73 et 74, divisées par 3). */
+.night.growth-plan-page .fiche-meta { color: #b3b3b3; }
+.night.growth-plan-page .fiche-texte { color: #fff; }
+
+/* ---------- « Notre méthode » : mesures de la capture 85 de Taller (pixels divisés par 3) ----------
+   rond de retour 33 px (#1a1a1a), texte blanc 16 px sur 19,2 px d'interligne, puces #2e2e2e de 29 px de haut
+   (rayon 8, 11 px de marge, 8 px entre puces, 10 px entre lignes). */
+.reglages-methode--texte { padding-top: 16px; }
+.night.growth-plan-page .reglages-methode--texte p { margin: 0 0 19px; color: #fff; line-height: 19.2px; }
+.reglages-methode--texte .reglages-puces { gap: 10px 8px; margin: 0 0 21px; }
+.night.growth-plan-page .reglages-methode--texte .reglages-puces li { padding: 5px 11px; border-radius: 8px; background: #2e2e2e; color: #fff; font-size: 16px; line-height: 19.3px; }
+
+/* ---------- Nutrition : « Je l'ai mangé » sous chaque repas (05/12/2026) ----------
+   Le bouton coche le repas ; quand ils le sont tous, la ligne « Mes repas
+   du jour » de la Routine se coche toute seule. */
+.repas-bloc { margin-bottom: 16px; }
+.repas-bloc .repas-carte { margin-bottom: 8px; transition: opacity 0.2s ease; }
+.repas-bloc.mange .repas-carte { opacity: 0.6; }
+.repas-mange {
+  width: 100%; height: 44px; border: 0; border-radius: 14px;
+  background: #1c1c1e; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.repas-mange:active { transform: scale(0.98); }
+.repas-bloc.mange .repas-mange { background: #ff6a2b; color: #0b0b0c; }
+@media (prefers-reduced-motion: reduce) {
+  .repas-bloc .repas-carte, .repas-mange { transition: none; }
+}

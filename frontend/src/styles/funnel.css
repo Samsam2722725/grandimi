@@ -5249,3 +5249,39 @@ div.interstitial.citation { cursor: default; }
 .funnel-verite .verite-signe { width: 22px; height: 22px; font-size: 14px; }
 .funnel-verite .verite-ligne { min-height: 56px; }
 @media (max-height: 740px) { .funnel-verite .verite-liste { gap: 9px; } .funnel-verite .verite-ligne { min-height: 48px; padding: 10px 16px; } .funnel-content:has(.funnel-verite) { padding-top: 18px; } }
+
+/* ---------- 25/11/2026 : sexe façon Talltry + création du compte façon Talltry (Samuel) ---------- */
+.funnel-content:has(.sx) { justify-content: flex-end; padding-bottom: 36px; }
+.sx { display: flex; flex-direction: column; gap: 58px; width: 100%; margin-top: auto; padding-top: 52px; }
+.sx-carte { position: relative; display: flex; align-items: center; width: 100%; height: 132px; padding: 0 24px; border-radius: 24px; border: 1.5px solid rgba(255, 255, 255, 0.1); background: linear-gradient(100deg, #131315 0%, #1c1612 100%); color: #fff; font: inherit; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; text-align: left; cursor: pointer; overflow: visible; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.sx-carte:focus-visible { outline: 2px solid #ff6a2b; outline-offset: 3px; }
+.sx-carte.is-selected { border-color: #ff6a2b; box-shadow: 0 0 0 1px #ff6a2b, 0 0 30px -8px rgba(255, 90, 31, 0.7); }
+.sx-figure { position: absolute; right: 10px; bottom: 0; width: 52%; height: 140%; pointer-events: none; }
+.sx-figure svg { display: block; width: 100%; height: 100%; }
+@media (max-height: 700px) { .sx { gap: 46px; padding-top: 38px; } .sx-carte { height: 112px; font-size: 25px; } }
+
+.cc { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding: max(64px, calc(env(safe-area-inset-top) + 48px)) 20px max(26px, env(safe-area-inset-bottom)); background: radial-gradient(80% 42% at 100% 0%, rgba(255, 90, 31, 0.34) 0%, rgba(255, 90, 31, 0.08) 55%, transparent 80%), #09090b; color: #fafafa; font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif; }
+.cc-retour { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: #fff; cursor: pointer; }
+.cc-titre { margin: 0; font-size: clamp(38px, 11.2vw, 46px); font-weight: 700; line-height: 1.06; letter-spacing: -0.035em; color: #fff; }
+.cc-titre em { font-family: 'Instrument Serif', 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: #ff8a4a; font-size: 1.12em; }
+.cc-sous { margin: 18px 0 34px; font-size: 18px; line-height: 1.5; color: #a1a1aa; max-width: 32ch; }
+.cc-form { display: flex; flex-direction: column; gap: 16px; }
+.cc-champ { width: 100%; height: 64px; padding: 0 56px 0 28px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: #1a1a22; color: #fff; font: inherit; font-size: 18px; outline: none; }
+.cc-champ::placeholder { color: #71717a; }
+.cc-champ:focus { border-color: #ff6a2b; box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.22); }
+.cc-champ-mdp { position: relative; }
+.cc-oeil { position: absolute; top: 0; right: 6px; width: 52px; height: 64px; display: grid; place-items: center; border: 0; background: transparent; color: #a1a1aa; cursor: pointer; }
+.cc-erreur { margin: 0; padding: 0 8px; font-size: 15px; line-height: 1.4; color: #ff8b7a; }
+.cc-bouton { width: 100%; min-height: 72px; margin-top: 30px; font-size: 20px; }
+.cc-bouton:disabled { opacity: 0.4; cursor: not-allowed; }
+.cc-consent { margin: 26px 8px 0; font-size: 13.5px; line-height: 1.5; text-align: center; color: #8e8e98; }
+.cc-consent a { color: #ff9a62; text-decoration: underline; }
+.cc-connexion { margin: 22px 0 0; font-size: 17px; color: #a1a1aa; }
+.cc-lien { padding: 0; border: 0; background: none; color: #ff9a62; font: inherit; text-decoration: underline; cursor: pointer; }
+.cc-lien--fort { font-weight: 700; text-decoration: none; }
+@media (max-height: 700px) { .cc { padding-top: 56px; } .cc-sous { margin-bottom: 20px; } .cc-champ { height: 56px; } .cc-oeil { height: 56px; } .cc-bouton { min-height: 60px; margin-top: 18px; } .cc-consent { margin-top: 16px; } }
+.cc-aide { margin: -6px 0 0; padding: 0 10px; font-size: 14px; color: #71717a; }
+@media (max-height: 700px) { .cc-titre { font-size: 34px; } .cc-form { gap: 10px; } .cc-champ, .cc-oeil { height: 52px; } .cc-aide { margin-top: -2px; font-size: 13px; } .cc-consent { margin-top: 12px; font-size: 12.5px; } .cc-connexion { margin-top: 12px; font-size: 16px; } .cc-sous { margin: 12px 0 16px; font-size: 16px; } }
+/* Les vraies images (25/11/2026) : rognées en bas, le haut dépasse de la carte. */
+.sx-figure { right: 4px; width: 60%; height: 138%; }
+.sx-figure img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }

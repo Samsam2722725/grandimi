@@ -33,6 +33,18 @@ function rythme(planKey) {
 }
 const estAVie = (planKey) => planKey === 'vie' || planKey === 'vie_normal';
 
+/* Pourquoi tu pars ? Une liste fermée (une réponse libre ne se compte
+   pas), facultative : « Annuler » ou ne rien choisir ne bloque jamais la
+   résiliation. Le conseil ne promet aucun rabais et ne retient personne :
+   il aide seulement. Les motifs sont ceux que le serveur accepte. */
+const MOTIFS_DEPART = [
+  { cle: 'trop_cher', libelle: 'C’est trop cher', conseil: 'On comprend. Avant de partir, écris-nous à bonjour@grandimi.com : on regarde ensemble.' },
+  { cle: 'pas_le_temps', libelle: 'Je n’ai pas le temps', conseil: 'Tu peux raccourcir tes séances à 5 minutes dans Paramètres, puis Mes préférences.' },
+  { cle: 'pas_de_resultat', libelle: 'Je ne vois pas de résultat', conseil: 'Un plan se juge sur plusieurs semaines, pas sur quelques jours.' },
+  { cle: 'pas_aime', libelle: 'Ça ne me plaît pas', conseil: 'Dis-nous ce qui ne va pas ci-dessous : on lit tout.' },
+  { cle: 'autre', libelle: 'Autre', conseil: '' },
+];
+
 /* "Mon compte -> Abonnement" : offre en cours, prochaine date/montant de
    paiement, bouton de résiliation. Le succès n'est affiché qu'après la
    réponse positive du backend (lui-même dépendant de la confirmation de
@@ -56,6 +68,9 @@ function AccountPage({ onBackHome, retourVersPlan = false, onLogout }) {
   const [resiliationEnCours, setResiliationEnCours] = useState(false);
   const [resiliationErreur, setResiliationErreur] = useState(null);
   const [resiliationReussie, setResiliationReussie] = useState(null);
+  // Le questionnaire « Pourquoi tu pars ? » (facultatif).
+  const [motif, setMotif] = useState('');
+  const [texteDepart, setTexteDepart] = useState('');
 
   useEffect(() => {
     let annule = false;
@@ -84,6 +99,13 @@ function AccountPage({ onBackHome, retourVersPlan = false, onLogout }) {
     resiliationDemandee();
     setResiliationEnCours(true);
     setResiliationErreur(null);
+    /* La réponse est sauvegardée à part, sans attendre et sans jamais
+       bloquer : si l'envoi échoue, le client part quand même. */
+    if (motif || texteDepart.trim()) {
+      apiClient
+        .envoyerRetour({ type: 'resiliation', motif, texte: texteDepart.trim(), plan_key: abonnement?.plan_key || '' })
+        .catch(() => {});
+    }
     try {
       const res = await apiClient.cancelSubscription();
       setResiliationReussie({
@@ -276,6 +298,37 @@ function AccountPage({ onBackHome, retourVersPlan = false, onLogout }) {
               Le renouvellement s'arrêtera, mais ton accès reste actif jusqu'au{' '}
               <strong>{formatDate(abonnement.next_payment_date)}</strong>.
             </p>
+
+            <fieldset className="retour-depart">
+              <legend>Pourquoi tu pars ? <span>(facultatif)</span></legend>
+              <div className="retour-depart-choix">
+                {MOTIFS_DEPART.map((m) => (
+                  <button
+                    key={m.cle}
+                    type="button"
+                    className={`retour-depart-bouton ${motif === m.cle ? 'actif' : ''}`}
+                    aria-pressed={motif === m.cle}
+                    onClick={() => setMotif(motif === m.cle ? '' : m.cle)}
+                  >
+                    {m.libelle}
+                  </button>
+                ))}
+              </div>
+              {MOTIFS_DEPART.find((m) => m.cle === motif)?.conseil && (
+                <p className="retour-depart-conseil">{MOTIFS_DEPART.find((m) => m.cle === motif).conseil}</p>
+              )}
+              {motif && (
+                <textarea
+                  className="retour-depart-texte"
+                  rows={3}
+                  maxLength={1000}
+                  value={texteDepart}
+                  onChange={(e) => setTexteDepart(e.target.value)}
+                  placeholder={motif === 'autre' ? 'Explique-nous' : 'Un mot pour nous ? (facultatif)'}
+                  aria-label="Un mot pour nous"
+                />
+              )}
+            </fieldset>
 
             <div className="account-modal-actions">
               <button

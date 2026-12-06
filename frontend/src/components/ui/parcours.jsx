@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Lock, Minus, Plus, Trophy, X } from 'lucide-react';
 
 import { COMMENT_FAIRE } from '@/lib/comment-faire';
+import { ImageExo, identifiantZone } from './image-exo';
 import { REGIMES } from '@/lib/menus';
 
 /* Le parcours, copié de Taller (onglets « Physique » et « Train ») :
@@ -451,17 +452,20 @@ export function FicheSeance({ seance, faite, ouverte, onFermer, onCommencer }) {
           <X size={22} aria-hidden="true" />
         </button>
         <h2 className="fiche-titre">{seance.titre}</h2>
-        <span className="fiche-niveau">{seance.sousTitre}</span>
+        <span />
       </div>
       <div className="fiche-defile">
-        <p className="fiche-meta">{formatDuree(total).toUpperCase()} · {seance.etapes.filter((e) => !e.repos).length} EXERCICES</p>
-        <p className="fiche-texte">{seance.texte}</p>
-        {seance.pourToi.length > 0 && <p className="fiche-pour-toi-ligne">{seance.pourToi.join(' · ')}</p>}
+        {/* Comme Taller : « 5:30 MINUTES », puis la phrase d'accueil, sans niveau ni nombre d'exercices. */}
+        <p className="fiche-meta">{formatDuree(total).toUpperCase().replace('MIN', 'MINUTES')}</p>
+        <div className="fiche-intro">
+          <p className="fiche-texte">{seance.texte}</p>
+          {seance.pourToi.map((x) => <p key={x} className="fiche-texte fiche-texte--perso">{x}</p>)}
+        </div>
         <ul className="fiche-liste">
           {seance.etapes.map((e, i) => (
             <li key={e.id} className="fiche-ligne">
               <button type="button" className="fiche-exo" onClick={() => setDetail(detail === i ? null : i)} aria-expanded={detail === i}>
-                <span className="fiche-rond" style={{ background: e.fond }} aria-hidden="true">{e.emoji}</span>
+                <ImageExo id={e.id} emoji={e.emoji} className="fiche-rond" style={{ background: e.fond }} />
                 <span className="fiche-nom">{e.nom}</span>
               </button>
               <span className="fiche-reglage">
@@ -541,11 +545,13 @@ const PLACES = [
 
 // Les traits entre deux ronds (de → a, 7 = le trophée) : orange quand les
 // deux bouts sont faits. Les centres des colonnes sont à 12,5 %, 37,5 %…
-const centre = (col) => `${(2 * col - 1) * 12.5}%`;
+// Comme Taller : 4 ronds de 55 px, les deux de bout collés aux bords, le reste réparti entre les deux.
+const centre = (col) => `calc(var(--rond) / 2 + ${col - 1} * (100% - var(--rond)) / 3)`;
+const LARGEUR_TRAIT = 'calc((100% - var(--rond)) / 3)';
 const TRAITS = [
-  ...[1, 2, 3].map((col) => ({ de: col - 1, a: col, style: { left: centre(col), width: '25%', top: 'calc(var(--rond) / 2 - 5px)', height: 10 } })),
-  { de: 3, a: 4, style: { left: 'calc(87.5% - 5px)', width: 10, top: 'calc(var(--rond) / 2)', height: 'calc(var(--rond) + var(--ecart))' } },
-  ...[3, 2, 1].map((col, k) => ({ de: 4 + k, a: 5 + k, style: { left: centre(col), width: '25%', top: 'calc(var(--rond) * 1.5 + var(--ecart) - 5px)', height: 10 } })),
+  ...[1, 2, 3].map((col) => ({ de: col - 1, a: col, style: { left: centre(col), width: LARGEUR_TRAIT, top: 'calc(var(--rond) / 2 - 2px)', height: 4 } })),
+  { de: 3, a: 4, style: { left: 'calc(100% - var(--rond) / 2 - 2px)', width: 4, top: 'calc(var(--rond) / 2)', height: 'calc(var(--rond) + var(--ecart))' } },
+  ...[3, 2, 1].map((col, k) => ({ de: 4 + k, a: 5 + k, style: { left: centre(col), width: LARGEUR_TRAIT, top: 'calc(var(--rond) * 1.5 + var(--ecart) - 2px)', height: 4 } })),
 ];
 
 export function Parcours({ joursFaits, aujourdhuiFait, onOuvrirJour, profil, prefs, prefsConnues, onPref }) {
@@ -574,6 +580,13 @@ export function Parcours({ joursFaits, aujourdhuiFait, onOuvrirJour, profil, pre
           </div>
         </div>
       )}
+
+      {/* Comme Taller : la grande carte « 112 days left » en haut du parcours (photo dans public/app/hero-parcours.webp, teintée orange). */}
+      <div className="parcours-hero" role="img" aria-label="Ton parcours">
+        <span className="seances-hero-pastille">
+          {Math.max(0, NB_JOURS_PARCOURS - joursFaits.size)} {NB_JOURS_PARCOURS - joursFaits.size > 1 ? 'jours restants' : 'jour restant'}
+        </span>
+      </div>
 
       {Array.from({ length: NB_NIVEAUX }, (_, k) => k + 1).map((niveau) => {
         const premier = (niveau - 1) * JOURS_PAR_NIVEAU + 1;
@@ -624,6 +637,7 @@ export function Parcours({ joursFaits, aujourdhuiFait, onOuvrirJour, profil, pre
         );
       })}
 
+      <p className="parcours-suite">De nouveaux niveaux arrivent bientôt <span aria-hidden="true">💪</span></p>
     </div>
   );
 }
@@ -637,11 +651,26 @@ const FOND_ZONE = {
   Poitrine: '#5c2330', 'Bas du corps': '#2c4a2a', Cou: '#4a4220', Épaules: '#25324f', Ischios: '#5a3418',
 };
 
-export function Seances({ profil, libresFaites, onOuvrirLibre, progression = 0, aujourdhuiFait, onCommencerProgramme }) {
+/* Le dessin de chaque séance d'une zone : le premier exercice que les séances
+   d'avant n'ont pas déjà pris, pour que « Bas du corps 1, 2 et 3 » ne montrent
+   pas trois fois le même dessin (comme Taller). S'ils sont tous pris, le premier. */
+const sansRang = (id) => String(id || '').replace(/-\d+$/, '');
+function imagesDesSeances(zone, profil) {
+  const prises = new Set();
+  return zone.seances.map((x) => {
+    const reels = seanceLibre(x.id, profil).etapes.filter((e) => !e.repos);
+    const choisi = reels.find((e) => !prises.has(sansRang(e.id))) || reels[0];
+    if (choisi) prises.add(sansRang(choisi.id));
+    return choisi;
+  });
+}
+
+export function Seances({ profil, libresFaites, onOuvrirLibre, progression = 0, joursRestants = NB_JOURS_PARCOURS, aujourdhuiFait, onCommencerProgramme }) {
   const [zoneOuverte, setZoneOuverte] = useState(null);
   const recommandees = zonesRecommandees(profil);
   const zones = [...BIBLIOTHEQUE].sort((a, b) => recommandees.includes(b.zone) - recommandees.includes(a.zone));
   const zone = zones.find((z) => z.zone === zoneOuverte);
+  const imagesSeances = zone ? imagesDesSeances(zone, profil) : [];
 
   useEffect(() => {
     if (!zone) return undefined;
@@ -652,6 +681,10 @@ export function Seances({ profil, libresFaites, onOuvrirLibre, progression = 0, 
 
   return (
     <div className="seances">
+      {/* Comme la grande carte de Taller (« 112 days left ») : la photo arrive dans public/app/hero-train.webp, sinon le dégradé suffit. */}
+      <div className="seances-hero" role="img" aria-label="Ton parcours">
+        <span className="seances-hero-pastille">{joursRestants} {joursRestants > 1 ? 'jours restants' : 'jour restant'}</span>
+      </div>
       <div className="seances-progression">
         <span>Progression</span>
         <span className="seances-progression-barre" aria-hidden="true"><span style={{ width: `${progression}%` }} /></span>
@@ -665,7 +698,7 @@ export function Seances({ profil, libresFaites, onOuvrirLibre, progression = 0, 
       <div className="seances-zones">
         {zones.map((z) => (
           <button key={z.zone} type="button" className="seances-zone" onClick={() => setZoneOuverte(z.zone)}>
-            <span className="seances-zone-rond" style={{ background: FOND_ZONE[z.zone] }} aria-hidden="true">{z.emoji}</span>
+            <ImageExo dossier="zones" id={identifiantZone(z.zone)} emoji={z.emoji} className="seances-zone-rond" style={{ background: FOND_ZONE[z.zone] }} />
             <span className="seances-zone-nom">{z.zone}</span>
             {recommandees.includes(z.zone) && <span className="seances-zone-reco">Pour toi</span>}
           </button>
@@ -682,14 +715,15 @@ export function Seances({ profil, libresFaites, onOuvrirLibre, progression = 0, 
             <span />
           </div>
           <ul className="seances-plein-liste">
-            {zone.seances.map((x) => {
+            {zone.seances.map((x, i) => {
               const seance = seanceLibre(x.id, profil);
               const faite = libresFaites.has(cleLibre(x.id));
+              const image = imagesSeances[i];
               return (
                 <li key={x.id}>
                   <button type="button" className="seances-plein-ligne" onClick={() => onOuvrirLibre(x.id)}>
-                    {/* Comme Taller : une image par séance, ici son premier vrai exercice. */}
-                    <span className="seances-plein-carre" style={{ background: seance.etapes[1]?.fond || FOND_ZONE[zone.zone] }} aria-hidden="true">{seance.etapes[1]?.emoji || zone.emoji}</span>
+                    {/* Comme Taller : une image par séance, différente de celle des autres séances de la zone. */}
+                    <ImageExo id={image?.id} emoji={image?.emoji || zone.emoji} className="seances-plein-carre" style={{ background: image?.fond || FOND_ZONE[zone.zone] }} />
                     <span className="seances-plein-textes">
                       <span className="seances-plein-nom">{x.nom}</span>
                       <span className={`seances-plein-duree ${faite ? 'faite' : ''}`}>{faite ? 'FAITE AUJOURD’HUI ✓' : formatDuree(dureeSecondes(seance.etapes)).toUpperCase().replace('MIN', 'MINUTES')}</span>

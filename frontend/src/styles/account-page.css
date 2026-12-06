@@ -178,3 +178,13 @@
 .night .account-empty p { margin: 0 0 10px; line-height: 1.5; }
 .night .account-empty .btn-secondary { margin-top: 4px; }
 .night .account-deconnexion { width: 100%; min-height: 48px; color: #f4efe9; }
+
+/* Questionnaire « Pourquoi tu pars ? » dans la fenêtre de résiliation : facultatif, jamais bloquant. */
+.retour-depart { margin: 16px 0 4px; padding: 0; border: 0; }
+.retour-depart legend { padding: 0; margin-bottom: 10px; font-weight: 700; }
+.retour-depart legend span { font-weight: 400; opacity: 0.6; }
+.retour-depart-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.retour-depart-bouton { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(244, 239, 233, 0.18); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.retour-depart-bouton.actif { border-color: #ff6a2b; background: rgba(255, 106, 43, 0.14); color: #ff8a52; }
+.night .account-modal .retour-depart-conseil { margin: 12px 0 0; font-size: 14px; color: #ff8a52; }
+.retour-depart-texte { width: 100%; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1.5px solid rgba(244, 239, 233, 0.18); background: rgba(244, 239, 233, 0.04); color: inherit; font: inherit; font-size: 15px; resize: vertical; box-sizing: border-box; }

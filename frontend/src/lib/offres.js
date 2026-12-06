@@ -65,7 +65,9 @@ export const euros = (v) => v.toFixed(2).replace('.', ',') + ' €'
 
 /* Les points faibles relevés dans le questionnaire, du plus fort au plus
    faible. Ne dit jamais quoi faire : seulement ce qui freine. */
-export function pointsFaibles(prediction) {
+export const NB_HABITUDES_SUIVIES = 7
+
+export function pointsFaibles(prediction, max = 3) {
   const h = prediction.habitudes || {}
   const liste = []
   const sommeil = Number(prediction.sleep_hours_per_night)
@@ -76,7 +78,16 @@ export function pointsFaibles(prediction) {
   if (h.exercice_freq === '0-2') liste.push('ton sport')
   if (h.telephone === 'tous-les-soirs') liste.push('ton téléphone au lit')
   if (h.laitages === 'aucun' || h.laitages === '1-2') liste.push('ton calcium')
-  return liste.slice(0, 3)
+  return liste.slice(0, max)
+}
+
+/* « Tu fais X % de ce qu'il faut » : la part des 7 habitudes suivies
+   (sommeil, coucher, posture, protéines, sport, téléphone au lit, calcium)
+   qui ne sont PAS des points faibles. Pas une mesure de taille : un simple
+   décompte de ses réponses, donc aucun cm promis. */
+export function scoreHabitudes(prediction) {
+  const nb = pointsFaibles(prediction, NB_HABITUDES_SUIVIES).length
+  return Math.round(((NB_HABITUDES_SUIVIES - nb) / NB_HABITUDES_SUIVIES) * 100)
 }
 
 /* « Ton plan contient — fait pour toi » (repris de heightfuel) : ce que

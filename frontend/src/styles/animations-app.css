@@ -1,0 +1,101 @@
+/* Les animations de l'app après paiement (05/12/2026).
+
+   Règle : une animation récompense (fin de séance, série qui monte) ou guide
+   (le chrono). Elle dure moins d'une demi-seconde, ne bloque aucun bouton et
+   ne se déclenche que sur une vraie action. Chargé en dernier. */
+
+/* ---------- Le chrono de séance ---------- */
+
+/* Chaque nouvel exercice entre en douceur. */
+@keyframes seance-entree {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.seance-corps--entree { animation: seance-entree 0.35s ease-out both; }
+
+/* Les 3 dernières secondes : le chiffre passe en orange et « bat ». */
+@keyframes seance-battement {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+/* Sélecteur renforcé : sinon la règle des `p` du plan (taller-ui, `.night
+   .growth-plan-page :is(p, li)`) garde le gris. */
+.seance-temps--urgent,
+.night.growth-plan-page .seance-temps.seance-temps--urgent,
+.seance--taller .seance-temps.seance-temps--urgent {
+  color: #ff6a2b;
+  animation: seance-battement 0.45s ease-out;
+}
+
+/* En pause, l'anneau s'éteint un peu : on voit que le temps est arrêté. */
+.seance-anneau { transition: opacity 0.2s ease; }
+.seance-anneau.en-pause { opacity: 0.55; }
+
+/* ---------- La fin de séance ---------- */
+
+@keyframes seance-fin-saut {
+  0% { opacity: 0; transform: scale(0.2) rotate(-18deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(6deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes seance-fin-monte {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.seance-fin .seance-emoji { animation: seance-fin-saut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.seance-fin h2 { animation: seance-fin-monte 0.4s ease-out 0.15s both; }
+.seance-fin h2 + p { animation: seance-fin-monte 0.4s ease-out 0.25s both; }
+.seance-fin .funnel-cta { animation: seance-fin-monte 0.4s ease-out 0.85s both; }
+
+/* Les confettis tombent sur tout l'écran, sans jamais gêner un doigt. */
+.seance-fin .confetti {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 70;
+}
+
+/* Le badge de série arrive après le titre, avec un petit saut. */
+@keyframes serie-badge {
+  0% { opacity: 0; transform: scale(0.6); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes serie-flamme {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.3); }
+  60% { transform: rotate(10deg) scale(1.2); }
+}
+.seance-fin p.seance-serie,
+.night.growth-plan-page .seance-fin p.seance-serie {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 6px 0 0; padding: 9px 18px; border-radius: 999px;
+  background: #1a1a1a; color: #fff; font-weight: 700; font-size: 17px;
+  animation: serie-badge 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both;
+}
+.seance-serie-flamme { display: inline-block; animation: serie-flamme 0.7s ease-in-out 0.9s both; }
+
+/* ---------- La série, sur l'écran « Routine » ---------- */
+
+@keyframes serie-chiffre-saut {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 106, 43, 0.6); }
+  35% { transform: scale(1.18); box-shadow: 0 0 0 10px rgba(255, 106, 43, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 106, 43, 0); }
+}
+.routine-serie-flamme { display: inline-block; }
+.routine-serie-flamme.monte { animation: serie-flamme 0.8s ease-in-out; }
+.routine-serie-chiffre.monte { animation: serie-chiffre-saut 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* ---------- Mouvement réduit : rien ne bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .seance-corps--entree,
+  .seance-temps--urgent,
+  .seance-fin .seance-emoji,
+  .seance-fin h2,
+  .seance-fin h2 + p,
+  .seance-fin .funnel-cta,
+  .seance-fin p.seance-serie,
+  .seance-serie-flamme,
+  .routine-serie-flamme.monte,
+  .routine-serie-chiffre.monte { animation: none; }
+  .seance-anneau { transition: none; }
+}
