@@ -174,7 +174,7 @@ function marquerPromoVue() {
   }
 }
 
-function PaywallPage({ onBackHome, retourEchec = null }) {
+function PaywallPage({ onBackHome }) {
   // Repli sur l'adresse du compte connecté : un ancien abonné qui se
   // reconnecte sur un nouveau téléphone n'a pas d'adresse de questionnaire
   // en mémoire, et voyait un bouton grisé sans explication.
@@ -209,19 +209,10 @@ function PaywallPage({ onBackHome, retourEchec = null }) {
   const [planChoisi, setPlanChoisi] = useState(() =>
     OFFRES.some((o) => o.duree === paiementRepris?.plan) ? paiementRepris.plan : OFFRE_PAR_DEFAUT,
   )
-  // Au retour d'un paiement échoué (Whop `status=failed|canceled`), on sait qu'il n'est
-  // pas passé : le message de reprise « regarde ton reçu » ne s'applique pas.
-  const [repriseVisible, setRepriseVisible] = useState(Boolean(paiementRepris) && !retourEchec)
-  const [echecVisible, setEchecVisible] = useState(Boolean(retourEchec))
+  const [repriseVisible, setRepriseVisible] = useState(Boolean(paiementRepris))
   useEffect(() => {
-    if (paiementRepris && !retourEchec) capture('paiement_repris_apres_rechargement', { etape: paiementRepris.plan })
-  }, [paiementRepris, retourEchec])
-  useEffect(() => {
-    if (!retourEchec) return
-    oublierPaiementEnCours()
-    capture('retour_paiement_echoue', { etape: planChoisi, statut: retourEchec })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (paiementRepris) capture('paiement_repris_apres_rechargement', { etape: paiementRepris.plan })
+  }, [paiementRepris])
   const [, setPlans] = useState(PLANS_PAR_DEFAUT)
 
   /* Plus de réduction ni de minuteur à l'arrivée (23/11/2026, Samuel :
@@ -847,31 +838,6 @@ function PaywallPage({ onBackHome, retourEchec = null }) {
       </header>
 
       <main className="paywall-scroll pw2 pw3">
-        {echecVisible && (
-          <div className="pw3-reprise pw3-echec" role="alert">
-            <p className="pw3-reprise-titre">{retourEchec === 'canceled' ? 'Paiement annulé' : 'Ton paiement n’a pas abouti'}</p>
-            <p>
-              {retourEchec === 'canceled'
-                ? 'Tu as annulé le paiement. Rien n’a été prélevé.'
-                : 'Rien n’a été prélevé. Souvent, la banque n’a pas reçu ta validation à temps, ou elle a refusé le paiement. Réessaie : si ta banque te le demande, valide dans son appli sans quitter cette page. Sinon, essaie une autre carte ou Apple Pay.'}
-            </p>
-            <button
-              type="button"
-              className="funnel-cta pw3-reprise-cta"
-              onClick={() => {
-                capture('paiement_reessaye_apres_echec', { etape: planChoisi, statut: retourEchec })
-                setEchecVisible(false)
-                lancerPaiement()
-              }}
-            >
-              Réessayer le paiement
-            </button>
-            <button type="button" className="pw3-reprise-fermer" onClick={() => setEchecVisible(false)}>
-              Fermer
-            </button>
-          </div>
-        )}
-
         {repriseVisible && (
           <div className="pw3-reprise" role="status">
             <p className="pw3-reprise-titre">Tu étais en train de payer</p>

@@ -4,7 +4,6 @@ import { BarChart3, Check, Dna, Hourglass, ListChecks, Lock, Mail, ShieldCheck, 
 import { FunnelShell, FunnelButton } from '@/components/ui/funnel-shell'
 import { AnalyseEnCours } from '@/components/ui/analyse-en-cours'
 import { EcranEngagement } from '../onboarding/engagement'
-import { EcranCreerCompte } from '../onboarding/creer-compte'
 import { AVIS } from '../lib/avis-clients'
 import '../styles/funnel.css'
 
@@ -35,9 +34,10 @@ import {
   EcranDouleursBenefices,
   EcranSymptomes,
   EcranCitationAnalyser,
-  CartesSexe,
   CartesDuo,
+  SYMBOLE_SEXES,
   SYMBOLE_PROFIL,
+  OPTIONS_SEXE_CARTES,
   QuestionCalcul,
   QUESTIONS_CALCUL,
   EcranObjectifs,
@@ -405,7 +405,7 @@ const ETAPES_CHOIX_UNIQUE = new Set([
   'laitages', 'pourquoi',
 ])
 
-function OnboardingFlow({ onPredictionComplete, onCancel, onSeConnecter, sexeDepart = null }) {
+function OnboardingFlow({ onPredictionComplete, onCancel, sexeDepart = null }) {
   // Sexe choisi sur l'accueil : on repart d'un questionnaire neuf, profil
   // « ado » et sexe remplis, directement à la question suivante.
   const etatSauvegarde = useMemo(() => (sexeDepart ? null : chargerEtat()), [sexeDepart])
@@ -574,8 +574,6 @@ function OnboardingFlow({ onPredictionComplete, onCancel, onSeConnecter, sexeDep
       return
     }
     if (phaseFin) return
-    // Le compte est créé et le calcul lancé : on ne revient plus au formulaire.
-    if (emailEnvoye) return
     if (index === 0) {
       tunnelAbandonne(etape, index + 1)
       onCancel()
@@ -679,16 +677,11 @@ function OnboardingFlow({ onPredictionComplete, onCancel, onSeConnecter, sexeDep
   // avant qu'on quitte l'écran : `animationTerminee` porte ce délai, pas
   // `resultatApi` directement, pour ne jamais couper l'animation en plein
   // mouvement. Ensuite, les deux écrans façon Quittr avant le prix.
-  /* Le compte est créé AVANT le calcul (25/11/2026) : la réponse du serveur peut
-     arriver pendant que l'anneau tourne encore ou que les deux questions
-     attendent. On n'enchaîne donc qu'une fois l'anneau fini et les deux
-     questions répondues. */
-  const questionsCalculFaites = QUESTIONS_CALCUL.every((q) => reponses[q.champ] != null)
   useEffect(() => {
     // Après l'e-mail : « C'est réaliste » → « Ton plan sur mesure est prêt » → promesse (21/11/2026).
-    if (emailEnvoye && resultatApi && animationTerminee && questionsCalculFaites && !phaseFin) setPhaseFin('engagement')
+    if (emailEnvoye && resultatApi && !phaseFin) setPhaseFin('engagement')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emailEnvoye, resultatApi, animationTerminee, questionsCalculFaites])
+  }, [emailEnvoye, resultatApi])
 
   useEffect(() => {
     if (phaseFin === 'plan') tunnelEtapeVue('plan-sur-mesure', etapes.length + 1, etapes.length + 2)
@@ -787,14 +780,15 @@ function OnboardingFlow({ onPredictionComplete, onCancel, onSeConnecter, sexeDep
             options={OPTIONS_MOTIVATION.map(({ valeur, label }) => ({ valeur, label }))}
           />
         )
-      // Talltry 02 (25/11/2026) : deux grandes cartes, un buste qui dépasse.
-      // L'ancienne version GoTall (symbole + deux petites cartes) reste dans content.jsx (CartesDuo).
+      // GoTall 03 : le symbole des deux sexes, deux cartes Garçon / Fille.
       case 'sexe':
         return (
-          <CartesSexe
+          <CartesDuo
             label={texte.titre}
+            symbole={SYMBOLE_SEXES}
             valeur={reponses.sexe}
             onChoisir={(v) => choisirEtAvancer('sexe', v)}
+            options={OPTIONS_SEXE_CARTES}
           />
         )
       case 'age':
@@ -1148,28 +1142,6 @@ function OnboardingFlow({ onPredictionComplete, onCancel, onSeConnecter, sexeDep
 
   if (etape === 'citation-genetique') {
     return <EcranCitationAnalyser key={etape} onContinue={avancer} />
-  }
-
-  /* Création du compte, comme Talltry : e-mail + mot de passe, puis le calcul
-     démarre tout de suite sur ce compte. */
-  if (etape === 'creer-compte') {
-    return (
-      <EcranCreerCompte
-        key={etape}
-        onRetour={reculer}
-        onSeConnecter={onSeConnecter}
-        onCree={(adresse, prenomSaisi) => {
-          setEmail(adresse)
-          const prenomPropre = nettoyerPrenom(prenomSaisi)
-          if (prenomPropre) {
-            setPrenom(prenomPropre)
-            localStorage.setItem('userPrenom', prenomPropre)
-          }
-          lancerAnalyse()
-          avancer()
-        }}
-      />
-    )
   }
 
   if (etape === 'douleurs') {

@@ -57,19 +57,6 @@ function retourDePaiementReussi(params) {
   );
 }
 
-/* Whop renvoie AUSSI vers l'adresse de retour quand un paiement hors du
-   formulaire (3D Secure, page de la banque) a échoué ou a été annulé :
-   `status=failed` ou `status=canceled`, avec `payment=pay_…`. Avant le
-   26/11/2026, ce retour tombait sur l'accueil sans un mot (Samuel : « est-ce
-   qu'elle arrive à revenir sur le paywall ? »). On le reconnaît ici pour
-   ramener la personne sur le paywall, avec une explication en français. */
-function retourDePaiementEchoue(params) {
-  const statut = params.get('status');
-  if (statut === 'failed') return 'failed';
-  if (statut === 'canceled' || statut === 'cancelled') return 'canceled';
-  return null;
-}
-
 /* Un retour de paiement ne doit pas être confondu avec une visite
    ordinaire par les effets qui suivent. */
 function estUnRetourDePaiement(params) {
@@ -168,24 +155,11 @@ function App() {
     // de l'onboarding : encore faut-il que l'app affiche l'onboarding.
     if (import.meta.env.DEV && params.has('step')) return 'questionnaire';
     if (retourDePaiementReussi(params)) return 'paiement';
-    // Paiement échoué ou annulé : retour sur le paywall (s'il y a une analyse en mémoire).
-    if (retourDePaiementEchoue(params) && localStorage.getItem('predictionData')) return 'paywall';
     return abonneMemorise() ? 'plan' : 'home';
   });
   const [predictionData, setPredictionData] = useState(() => {
-    const paramsDemarrage = new URLSearchParams(window.location.search);
-    const preview = pagePreviewDemandee(paramsDemarrage);
-    if (!preview) {
-      // Retour d'un paiement échoué : le paywall a besoin de l'analyse déjà faite.
-      if (retourDePaiementEchoue(paramsDemarrage)) {
-        try {
-          return JSON.parse(localStorage.getItem('predictionData') || 'null');
-        } catch {
-          return null;
-        }
-      }
-      return null;
-    }
+    const preview = pagePreviewDemandee(new URLSearchParams(window.location.search));
+    if (!preview) return null;
     // PaywallPage relit `predictionData` et `userEmail` depuis localStorage
     // directement (elle ne les reçoit pas en props) : le raccourci doit donc
     // écrire au même endroit que handlePredictionComplete, pas seulement
@@ -195,13 +169,6 @@ function App() {
     return PREVIEW_DATA;
   });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  // 'failed' ou 'canceled' quand on revient d'un paiement qui n'a pas abouti.
-  const [retourEchec] = useState(() => retourDePaiementEchoue(new URLSearchParams(window.location.search)));
-  // L'adresse « ?status=failed&payment=pay_… » ne doit pas rester : un
-  // rechargement rouvrirait le message.
-  useEffect(() => {
-    if (retourEchec) window.history.replaceState(window.history.state, '', window.location.pathname);
-  }, [retourEchec]);
   // L'aperçu du plan (dev) doit passer la garde `isPaid` du rendu.
   const [isPaid, setIsPaid] = useState(
     () => pagePreviewDemandee(new URLSearchParams(window.location.search)) === 'plan' || abonneMemorise(),
@@ -902,7 +869,6 @@ function App() {
           sexeDepart={sexeDepart}
           onPredictionComplete={handlePredictionComplete}
           onCancel={handleBackHome}
-          onSeConnecter={handleLogin}
         />
       )}
 
@@ -957,7 +923,7 @@ function App() {
       {/* La paywall redirige vers Whop : l'accès n'est plus accordé
           côté client, mais par le webhook après paiement réel. */}
       {currentPage === 'paywall' && predictionData && (
-        <PaywallPage onBackHome={() => setCurrentPage('home')} retourEchec={retourEchec} />
+        <PaywallPage onBackHome={() => setCurrentPage('home')} />
       )}
 
       {/* Growth Plan (after payment) */}
