@@ -5,7 +5,8 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, CalculateMetadataFunction, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 type Mot = {m: string; t: number};
-type Ligne = {texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
+type Ecran = {titre: string; gros: string; liste: string[]};
+type Ligne = {ecran?: Ecran; texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
 type Timeline = {fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
 export type PersoProps = {video: string; timeline?: Timeline};
 
@@ -180,7 +181,24 @@ const carte = (c: React.ReactNode, w = 300) => (
 	<div style={{width: w, padding: 24, borderRadius: 36, background: 'rgba(255,255,255,0.96)', boxShadow: '0 20px 50px rgba(0,0,0,0.45)', fontFamily: FONT, fontWeight: 800, textAlign: 'center', color: '#1b1530'}}>{c}</div>
 );
 
-const Visuel: React.FC<{v: string; f: number}> = ({v, f}) => {
+const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) => {
+	if (v === 'ecran' && ecran) {
+		const {fps} = useVideoConfig();
+		return (
+			<div style={{position: 'absolute', left: 875, top: 880 + Math.sin(f / 14) * 6, transform: `translate(-50%,-50%) rotate(${-5 + Math.sin(f / 20) * 1.5}deg) scale(${spring({frame: f, fps, config: {damping: 14}})})`}}>
+				<div style={{width: 340, height: 640, borderRadius: 52, background: '#0d0b18', border: '12px solid #2b2840', boxShadow: '0 0 70px rgba(139,92,246,0.65)', fontFamily: FONT, color: '#fff', padding: '60px 28px', boxSizing: 'border-box', textAlign: 'center'}}>
+					<div style={{height: 8, borderRadius: 4, background: '#2b2840', marginBottom: 40}}><div style={{width: '60%', height: '100%', borderRadius: 4, background: '#8b5cf6'}} /></div>
+					<div style={{fontWeight: 800, fontSize: 38, lineHeight: 1.15}}>{ecran.titre}</div>
+					{ecran.gros && <div style={{fontWeight: 800, fontSize: 110, color: '#a78bfa', marginTop: 50}}>{ecran.gros}</div>}
+					{ecran.liste.map((x, i) => {
+						const s = spring({frame: f - 10 - i * 8, fps, config: {damping: 14}});
+						return <div key={i} style={{marginTop: 22, padding: '18px 10px', borderRadius: 20, background: i === 0 ? '#7c3aed' : '#221f33', fontWeight: 700, fontSize: 30, opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>{x}</div>;
+					})}
+					<div style={{position: 'absolute', bottom: 50, left: 0, width: '100%', fontWeight: 700, fontSize: 24, opacity: 0.75}}>grandimi.com</div>
+				</div>
+			</div>
+		);
+	}
 	if (v === 'toise') {
 		const h = interpolate(f, [8, 50], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
 		return (
@@ -270,7 +288,7 @@ const Visuel: React.FC<{v: string; f: number}> = ({v, f}) => {
 					<div style={{width: 70, height: 70, borderRadius: 35, background: 'linear-gradient(135deg,#8b5cf6,#ec4899)'}} />
 					<div>
 						<div style={{fontWeight: 700, fontSize: 26, color: '#888'}}>toi</div>
-						<div style={{fontWeight: 800, fontSize: 36, color: '#111'}}>15 ans · parents 1m80 / 1m65</div>
+						<div style={{fontWeight: 800, fontSize: 36, color: '#111'}}>comment tu prends des cm ??</div>
 					</div>
 				</div>
 			</Pop>
@@ -330,7 +348,7 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 				<Fond f={f} />
 				<Personnage f={f} ouv={parle ? ouv : 0} emo={l.emotion} parle={parle} />
 			</AbsoluteFill>
-			{!outro && <Visuel key={l.visuel + idx} v={l.visuel} f={fl} />}
+			{!outro && <Visuel key={l.visuel + idx} v={l.visuel} f={fl} ecran={l.ecran} />}
 			{l.numero && !outro && (
 				<div style={{position: 'absolute', top: 200, left: 0, width: '100%', textAlign: 'center'}}>
 					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 60, color: '#fff', background: '#e11d48', borderRadius: 24, padding: '6px 30px', display: 'inline-block',
