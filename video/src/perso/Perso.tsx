@@ -36,31 +36,75 @@ const useFonts = () => {
 // bruit doux déterministe
 const n = (x: number, s = 1) => Math.sin(x * 1.3 + s) * 0.5 + Math.sin(x * 0.71 + s * 2.1) * 0.3 + Math.sin(x * 2.3 + s * 0.4) * 0.2;
 
+// Fond animé « croissance » : toises qui défilent vers le haut, courbe de croissance qui se trace,
+// pousses qui grandissent, flèches et « +1 cm » qui montent.
 const Fond: React.FC<{f: number}> = ({f}) => {
-	const etoiles = Array.from({length: 40}, (_, i) => ({x: (i * 397) % 1080, y: (i * 211) % 900, r: 1 + (i % 3)}));
+	const defil = (f * 1.6) % 200;
+	const graduations = (x: number, cote: 1 | -1) => Array.from({length: 14}, (_, i) => {
+		const y = 1920 - i * 200 + defil;
+		const cm = 145 + ((i + Math.floor((f * 1.6) / 200)) % 12) * 5;
+		return (
+			<g key={`${x}-${i}`} opacity={0.5}>
+				<line x1={x} y1={y} x2={x + cote * 60} y2={y} stroke="#c4b5fd" strokeWidth={5} />
+				{[1, 2, 3, 4].map((k) => <line key={k} x1={x} y1={y - k * 40} x2={x + cote * 28} y2={y - k * 40} stroke="#c4b5fd" strokeWidth={3} />)}
+				<text x={x + cote * 75} y={y + 12} textAnchor={cote === 1 ? 'start' : 'end'} fontFamily={FONT} fontWeight={800} fontSize={34} fill="#c4b5fd">{cm}</text>
+			</g>
+		);
+	});
+	const cycle = 240, c = (f % cycle) / cycle;
+	const trace = interpolate(c, [0, 0.7, 1], [0, 1, 1]);
+	const fondu = interpolate(c, [0, 0.1, 0.85, 1], [0, 0.35, 0.35, 0]);
+	const pousse = (x: number, d: number, h: number) => {
+		const g = interpolate((f + d) % 300, [0, 220, 300], [0.15, 1, 1]);
+		const sw = Math.sin((f + d) / 25) * 12;
+		const top = 1920 - h * g;
+		return (
+			<g key={x} opacity={0.55}>
+				<path d={`M${x} 1920 Q ${x + sw} ${(1920 + top) / 2} ${x + sw * 1.5} ${top}`} stroke="#4ade80" strokeWidth={10} fill="none" strokeLinecap="round" />
+				{[0.35, 0.6, 0.85].filter((k) => k < g).map((k, i) => {
+					const y = 1920 - h * k, cx = x + sw * k * 1.4, dir = i % 2 ? 1 : -1;
+					return <ellipse key={k} cx={cx + dir * 30} cy={y} rx={34} ry={14} fill="#4ade80" transform={`rotate(${dir * -25} ${cx + dir * 30} ${y})`} />;
+				})}
+			</g>
+		);
+	};
+	const montees = Array.from({length: 9}, (_, i) => {
+		const per = 200 + (i % 3) * 50, p = ((f + i * 67) % per) / per;
+		return {x: 120 + ((i * 263) % 840), y: 1900 - p * 1900, o: Math.sin(p * Math.PI), txt: i % 3 === 0};
+	});
 	return (
 		<AbsoluteFill>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<defs>
 					<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stopColor="#0b1030" />
-						<stop offset="0.45" stopColor="#2b2a5e" />
-						<stop offset="0.68" stopColor="#7a4a78" />
-						<stop offset="0.82" stopColor="#e07a4f" />
-						<stop offset="1" stopColor="#f6b25e" />
+						<stop offset="0" stopColor="#120a2e" />
+						<stop offset="0.6" stopColor="#2e1a5e" />
+						<stop offset="1" stopColor="#4c2a8a" />
 					</linearGradient>
-					<radialGradient id="soleil" cx="0.5" cy="0.5" r="0.5">
-						<stop offset="0" stopColor="#ffd98a" stopOpacity="0.9" />
-						<stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
+					<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+						<stop offset="0" stopColor="#a78bfa" stopOpacity="0.45" />
+						<stop offset="1" stopColor="#a78bfa" stopOpacity="0" />
 					</radialGradient>
 				</defs>
 				<rect width={1080} height={1920} fill="url(#ciel)" />
-				{etoiles.map((e, i) => (
-					<circle key={i} cx={e.x} cy={e.y} r={e.r} fill="#fff" opacity={0.25 + 0.35 * (0.5 + 0.5 * Math.sin(f / 9 + i))} />
-				))}
-				<circle cx={780 + f * 0.05} cy={1420} r={420} fill="url(#soleil)" />
-				<path d={`M0 ${1500 + n(f / 200) * 6} Q 270 1400 540 1470 T 1080 1430 L1080 1920 L0 1920Z`} fill="#3a2440" opacity={0.85} />
-				<path d="M0 1600 Q 300 1520 620 1590 T 1080 1560 L1080 1920 L0 1920Z" fill="#1d1328" />
+				<circle cx={540} cy={900} r={560 + Math.sin(f / 30) * 30} fill="url(#halo)" />
+				{/* courbe de croissance */}
+				<g opacity={fondu}>
+					{[0, 1, 2, 3, 4].map((i) => <line key={i} x1={140} y1={500 + i * 220} x2={940} y2={500 + i * 220} stroke="#8b5cf6" strokeWidth={2} strokeDasharray="10 14" />)}
+					<path d="M140 1380 C 330 1360 420 1200 540 1000 S 780 560 940 520" stroke="#c084fc" strokeWidth={12} fill="none" strokeLinecap="round"
+						pathLength={1} strokeDasharray={1} strokeDashoffset={1 - trace} />
+				</g>
+				<rect x={0} y={0} width={14} height={1920} fill="#c4b5fd" opacity={0.35} />
+				<rect x={1066} y={0} width={14} height={1920} fill="#c4b5fd" opacity={0.35} />
+				{graduations(14, 1)}
+				{graduations(1066, -1)}
+				{montees.map((m, i) => m.txt
+					? <text key={i} x={m.x} y={m.y} fontFamily={FONT} fontWeight={800} fontSize={40} fill="#a3e635" opacity={m.o * 0.6} textAnchor="middle">+1 cm</text>
+					: <path key={i} d={`M${m.x} ${m.y} l-22 30 h14 v30 h16 v-30 h14z`} fill="#c4b5fd" opacity={m.o * 0.45} />)}
+				{pousse(170, 0, 520)}
+				{pousse(300, 90, 380)}
+				{pousse(800, 160, 460)}
+				{pousse(930, 40, 600)}
 			</svg>
 		</AbsoluteFill>
 	);
@@ -94,7 +138,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 		return {x: Math.cos(a) * (175 + (i % 3) * 12), y: -40 + Math.sin(a) * (165 + (i % 2) * 18), r: 46 + (i % 4) * 7};
 	});
 	return (
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', transform: 'scale(0.8)', transformOrigin: '50% 100%'}}>
 			<defs>
 				<radialGradient id="peau" cx="0.45" cy="0.4" r="0.7">
 					<stop offset="0" stopColor="#f3c6a3" />
@@ -110,9 +154,9 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 				</linearGradient>
 			</defs>
 			{/* torse */}
-			<g transform={`translate(540 ${1560 - respire * 0.3}) scale(1 ${1 + respire / 900})`}>
-				<path d="M-430 420 C-420 120 -300 40 -150 10 L150 10 C300 40 420 120 430 420Z" fill="url(#sweat)" />
-				<path d="M-430 420 C-420 120 -300 40 -150 10 L150 10 C300 40 420 120 430 420Z" fill="url(#rim)" />
+			<g transform={`translate(540 ${880 - respire * 0.3}) scale(1 ${1 + respire / 900})`}>
+				<path d="M-600 1100 L-600 520 C-560 150 -330 40 -150 10 L150 10 C330 40 560 150 600 520 L600 1100Z" fill="url(#sweat)" />
+				
 				{/* capuche */}
 				<path d="M-230 40 C-250 -60 -150 -120 0 -110 C150 -120 250 -60 230 40 C150 90 -150 90 -230 40Z" fill="#cfd0d6" />
 				<path d="M-160 30 C-120 70 120 70 160 30" stroke="#9fa0a8" strokeWidth={10} fill="none" />
@@ -120,7 +164,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 				<line x1={60} y1={70} x2={70} y2={230} stroke="#e6e6ea" strokeWidth={8} strokeLinecap="round" />
 			</g>
 			{/* tête */}
-			<g transform={`translate(${540 + n(f / 40, 9) * 6} ${1150 + bob - respire * 0.4}) rotate(${tilt})`}>
+			<g transform={`translate(${540 + n(f / 40, 9) * 6} ${470 + bob - respire * 0.4}) rotate(${tilt})`}>
 				<rect x={-60} y={150} width={120} height={160} rx={40} fill={skinD} />
 				{/* cheveux arrière */}
 				{boucles.map((b, i) => <circle key={i} cx={b.x} cy={b.y + 20} r={b.r} fill={hair} />)}
@@ -185,7 +229,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	if (v === 'ecran' && ecran) {
 		const {fps} = useVideoConfig();
 		return (
-			<div style={{position: 'absolute', left: 875, top: 880 + Math.sin(f / 14) * 6, transform: `translate(-50%,-50%) rotate(${-5 + Math.sin(f / 20) * 1.5}deg) scale(${spring({frame: f, fps, config: {damping: 14}})})`}}>
+			<div style={{position: 'absolute', left: 875, top: 560 + Math.sin(f / 14) * 6, transform: `translate(-50%,-50%) rotate(${-5 + Math.sin(f / 20) * 1.5}deg) scale(${spring({frame: f, fps, config: {damping: 14}})})`}}>
 				<div style={{width: 340, height: 640, borderRadius: 52, background: '#0d0b18', border: '12px solid #2b2840', boxShadow: '0 0 70px rgba(139,92,246,0.65)', fontFamily: FONT, color: '#fff', padding: '60px 28px', boxSizing: 'border-box', textAlign: 'center'}}>
 					<div style={{height: 8, borderRadius: 4, background: '#2b2840', marginBottom: 40}}><div style={{width: '60%', height: '100%', borderRadius: 4, background: '#8b5cf6'}} /></div>
 					<div style={{fontWeight: 800, fontSize: 38, lineHeight: 1.15}}>{ecran.titre}</div>
@@ -202,7 +246,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	if (v === 'toise') {
 		const h = interpolate(f, [8, 50], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
 		return (
-			<Pop x={880} y={820} f={f} rot={4}>
+			<Pop x={880} y={520} f={f} rot={4}>
 				<svg width={200} height={520} viewBox="0 0 200 520">
 					<rect x={70} y={0} width={60} height={520} rx={12} fill="#f4e6c8" stroke="#8a6a3a" strokeWidth={4} />
 					{Array.from({length: 26}, (_, i) => <line key={i} x1={70} y1={10 + i * 20} x2={i % 5 ? 95 : 115} y2={10 + i * 20} stroke="#8a6a3a" strokeWidth={4} />)}
@@ -214,7 +258,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	}
 	if (v === 'alerte')
 		return (
-			<Pop x={540} y={860} f={f}>
+			<Pop x={540} y={430} f={f}>
 				<svg width={260} height={230} viewBox="0 0 260 230">
 					<path d="M130 10 L250 220 L10 220Z" fill="#ffcc00" stroke="#1a1a1a" strokeWidth={10} strokeLinejoin="round" />
 					<text x={130} y={195} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={150} fill="#1a1a1a">!</text>
@@ -223,7 +267,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 		);
 	if (v === 'lit')
 		return (
-			<Pop x={850} y={830} f={f} rot={-5}>
+			<Pop x={850} y={530} f={f} rot={-5}>
 				{carte(<>
 					<svg width={220} height={110} viewBox="0 0 220 110">
 						<rect x={10} y={50} width={200} height={40} rx={10} fill="#6d5bd0" />
@@ -238,7 +282,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	if (v === 'dos') {
 		const c = interpolate(Math.sin(f / 10), [-1, 1], [0, 1]);
 		return (
-			<Pop x={860} y={820} f={f}>
+			<Pop x={860} y={520} f={f}>
 				{carte(<>
 					<svg width={220} height={240} viewBox="0 0 220 240">
 						<circle cx={70 + c * 40} cy={40} r={26} fill="#1b1530" />
@@ -252,7 +296,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	}
 	if (v === 'assiette')
 		return (
-			<Pop x={850} y={830} f={f} rot={6}>
+			<Pop x={850} y={530} f={f} rot={6}>
 				{carte(<>
 					<svg width={230} height={150} viewBox="0 0 230 150">
 						<ellipse cx={115} cy={80} rx={105} ry={62} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={6} />
@@ -268,7 +312,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	if (v === 'telephone') {
 		const p = interpolate(f, [10, 90], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 		return (
-			<Pop x={840} y={860} f={f} rot={-6}>
+			<Pop x={840} y={560} f={f} rot={-6}>
 				<div style={{width: 300, height: 560, borderRadius: 48, background: '#0d0b18', border: '10px solid #2b2840', boxShadow: '0 0 60px rgba(139,92,246,0.7)', fontFamily: FONT, color: '#fff', textAlign: 'center', padding: '50px 20px', boxSizing: 'border-box'}}>
 					<div style={{fontWeight: 800, fontSize: 30}}>Ta taille finale</div>
 					<div style={{fontWeight: 800, fontSize: 84, color: '#a78bfa', marginTop: 40}}>{p < 1 ? '…' : '?'}</div>
@@ -283,7 +327,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	}
 	if (v === 'commentaire')
 		return (
-			<Pop x={540} y={860} f={f}>
+			<Pop x={540} y={430} f={f}>
 				<div style={{display: 'flex', gap: 18, alignItems: 'center', background: '#fff', borderRadius: 30, padding: '20px 30px', fontFamily: FONT, boxShadow: '0 20px 50px rgba(0,0,0,0.45)'}}>
 					<div style={{width: 70, height: 70, borderRadius: 35, background: 'linear-gradient(135deg,#8b5cf6,#ec4899)'}} />
 					<div>
@@ -304,12 +348,12 @@ const SousTitres: React.FC<{l: Ligne; t: number}> = ({l, t}) => {
 	const debut = g[0].t;
 	const s = Math.min(1, (t - debut) / 0.12);
 	return (
-		<div style={{position: 'absolute', top: 380, width: '100%', textAlign: 'center', padding: '0 60px', boxSizing: 'border-box', transform: `scale(${0.85 + 0.15 * s})`}}>
+		<div style={{position: 'absolute', top: 1180, width: '100%', textAlign: 'center', padding: '0 60px', boxSizing: 'border-box', transform: `scale(${0.85 + 0.15 * s})`}}>
 			{g.map((m, i) => {
 				const actif = m.t <= t;
 				const cle = /\d|cm|erreurs|croissance|protéines|grandimi|commentaire|voûté|personne/i.test(m.m);
 				return (
-					<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 92, lineHeight: 1.15, color: actif && cle ? '#facc15' : '#fff', opacity: actif ? 1 : 0.35,
+					<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 92, lineHeight: 1.15, color: actif && cle ? '#facc15' : '#fff', opacity: actif ? 1 : 0.6,
 						WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,0.6)', marginRight: 22, textTransform: 'uppercase', display: 'inline-block'}}>
 						{m.m}
 					</span>
@@ -350,7 +394,7 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			</AbsoluteFill>
 			{!outro && <Visuel key={l.visuel + idx} v={l.visuel} f={fl} ecran={l.ecran} />}
 			{l.numero && !outro && (
-				<div style={{position: 'absolute', top: 200, left: 0, width: '100%', textAlign: 'center'}}>
+				<div style={{position: 'absolute', top: 1060, left: 0, width: '100%', textAlign: 'center'}}>
 					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 60, color: '#fff', background: '#e11d48', borderRadius: 24, padding: '6px 30px', display: 'inline-block',
 						transform: `scale(${spring({frame: fl, fps, config: {damping: 10}})}) rotate(-3deg)`}}>ERREUR {l.numero}/3</span>
 				</div>
