@@ -8,11 +8,12 @@ ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "public/perso" / sys.argv[1]
 cfg = json.loads((D / "script.json").read_text())
 A = Path(os.environ["ASR_DIR"]); FPS, SR = 30, 24000
-raw = subprocess.run(["ffmpeg", "-v", "error", "-i", sys.argv[2], "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+DEJA = os.environ.get("DEJA_TRAITE") == "1"  # voix déjà traitée par perso_audio.py
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", sys.argv[2]] + ([] if DEJA else ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
 a = np.frombuffer(raw, np.float32).copy()
 # resserrer les blancs à 0,14 s
 win = int(0.01 * SR); env = np.array([np.abs(a[i:i+win]).max() for i in range(0, len(a)-win, win)])
-q = env < 0.02; out, i = [], 0; keep = int(0.14 / 0.01)
+q = env < (0 if DEJA else 0.02); out, i = [], 0; keep = int(0.14 / 0.01)
 while i < len(q):
     j = i
     while j < len(q) and q[j] == q[i]: j += 1

@@ -3,9 +3,8 @@
   {
    "texte": "Vous m'avez tous demandé comment atteindre sa taille maximale, comme je vous l'avais dit sur une précédente vidéo.",
    "dit": "Vous m'avez tous demandé comment atteindre sa taille maximale, comme je vous l'avais dit sur une précédente vidéo.",
-   "visuel": "commentaire",
-   "emotion": "serieux",
-   "emoji": "🤔"
+   "visuel": "aucun",
+   "emotion": "serieux"
   },
   {
    "texte": "Aujourd'hui je vous montre direct comment faire, avec quel site.",
@@ -15,8 +14,7 @@
    "clip": {
     "src": "c4.mp4",
     "de": 2
-   },
-   "emoji": "👀"
+   }
   },
   {
    "texte": "Donc le site c'est grandimi.com.",
@@ -33,8 +31,7 @@
    "clip": {
     "src": "c1.mp4",
     "de": 0
-   },
-   "emoji": "👉"
+   }
   },
   {
    "texte": "Donc tu arrives au début, t'as un petit questionnaire : quelle taille tu veux faire plus tard.",
@@ -67,8 +64,7 @@
     "src": "c4.mp4",
     "de": 0,
     "vitesse": 0.3
-   },
-   "emoji": "📏"
+   }
   },
   {
    "texte": "Après hop, un petit questionnaire avec quelques informations à rentrer sur vous.",
@@ -106,8 +102,7 @@
    "clip": {
     "src": "c2.mp4",
     "de": 8.5
-   },
-   "emoji": "👨‍👩‍👦"
+   }
   },
   {
    "texte": "Hop, ensuite séances posture, c'est hyper important : ça va déterminer vos jours de repos et les jours où vous allez faire des étirements.",
@@ -122,8 +117,7 @@
    "clip": {
     "src": "c3.mp4",
     "de": 0
-   },
-   "emoji": "⚠️"
+   }
   },
   {
    "texte": "Et les étirements frère, ça fait 80 % du truc.",
@@ -138,8 +132,7 @@
    "clip": {
     "src": "c3.mp4",
     "de": 10
-   },
-   "emoji": "🔥"
+   }
   },
   {
    "texte": "Ensuite hop, et là les gars, vous créez une routine de A à Z, et c'est exactement ce que j'aurais voulu avoir.",
@@ -160,8 +153,7 @@
     "src": "c5.mp4",
     "de": 4,
     "vitesse": 2
-   },
-   "emoji": "💪"
+   }
   }
  ]
 }

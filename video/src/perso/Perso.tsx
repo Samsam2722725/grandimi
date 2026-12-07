@@ -12,7 +12,7 @@ type Timeline = {accroche?: string; partage?: string; fps: number; frames: numbe
 export type PersoProps = {video: string; timeline?: Timeline};
 
 const FONT = 'Poppins';
-const OUTRO = 2.6; // secondes de carte finale
+const OUTRO = 4; // secondes de carte finale
 
 export const calculatePersoMetadata: CalculateMetadataFunction<PersoProps> = async ({props}) => {
 	const timeline: Timeline = await fetch(staticFile(`perso/${props.video}/timeline.json`)).then((r) => r.json());
@@ -37,75 +37,49 @@ const useFonts = () => {
 // bruit doux déterministe
 const n = (x: number, s = 1) => Math.sin(x * 1.3 + s) * 0.5 + Math.sin(x * 0.71 + s * 2.1) * 0.3 + Math.sin(x * 2.3 + s * 0.4) * 0.2;
 
-// Fond animé « croissance » : toises qui défilent vers le haut, courbe de croissance qui se trace,
-// pousses qui grandissent, flèches et « +1 cm » qui montent.
-const Fond: React.FC<{f: number}> = ({f}) => {
-	const defil = (f * 1.6) % 200;
-	const graduations = (x: number, cote: 1 | -1) => Array.from({length: 14}, (_, i) => {
-		const y = 1920 - i * 200 + defil;
-		const cm = 145 + ((i + Math.floor((f * 1.6) / 200)) % 12) * 5;
-		return (
-			<g key={`${x}-${i}`} opacity={0.5}>
-				<line x1={x} y1={y} x2={x + cote * 60} y2={y} stroke="#fdba74" strokeWidth={5} />
-				{[1, 2, 3, 4].map((k) => <line key={k} x1={x} y1={y - k * 40} x2={x + cote * 28} y2={y - k * 40} stroke="#fdba74" strokeWidth={3} />)}
-				<text x={x + cote * 75} y={y + 12} textAnchor={cote === 1 ? 'start' : 'end'} fontFamily={FONT} fontWeight={800} fontSize={34} fill="#fdba74">{cm}</text>
-			</g>
-		);
-	});
-	const cycle = 240, c = (f % cycle) / cycle;
-	const trace = interpolate(c, [0, 0.7, 1], [0, 1, 1]);
-	const fondu = interpolate(c, [0, 0.1, 0.85, 1], [0, 0.35, 0.35, 0]);
-	const pousse = (x: number, d: number, h: number) => {
-		const g = interpolate((f + d) % 300, [0, 220, 300], [0.15, 1, 1]);
-		const sw = Math.sin((f + d) / 25) * 12;
-		const top = 1920 - h * g;
-		return (
-			<g key={x} opacity={0.55}>
-				<path d={`M${x} 1920 Q ${x + sw} ${(1920 + top) / 2} ${x + sw * 1.5} ${top}`} stroke="#4ade80" strokeWidth={10} fill="none" strokeLinecap="round" />
-				{[0.35, 0.6, 0.85].filter((k) => k < g).map((k, i) => {
-					const y = 1920 - h * k, cx = x + sw * k * 1.4, dir = i % 2 ? 1 : -1;
-					return <ellipse key={k} cx={cx + dir * 30} cy={y} rx={34} ry={14} fill="#4ade80" transform={`rotate(${dir * -25} ${cx + dir * 30} ${y})`} />;
-				})}
-			</g>
-		);
+// Fond « grandir » (recette de la vidéo à 15k) : bleu nuit → vert, règles graduées qui défilent vers le bas
+// comme si la caméra montait (150 → 178 cm sur la durée), flèches et points qui montent, lueur douce.
+const Fond: React.FC<{f: number; total: number; lx: number; ly: number}> = ({f, total, lx, ly}) => {
+	const h = 150 + (28 * f) / Math.max(1, total);
+	const PX = 42; // pixels par cm
+	const regle = (x: number, cote: 1 | -1) => {
+		const items = [];
+		for (let cm = Math.floor(h - 26); cm <= Math.ceil(h + 26); cm++) {
+			const y = 960 - (cm - h) * PX;
+			const long = cm % 5 === 0;
+			items.push(<line key={`l${x}${cm}`} x1={x} y1={y} x2={x + cote * (long ? 56 : 26)} y2={y} stroke="#cfe9ff" strokeWidth={long ? 5 : 3} opacity={0.55} />);
+			if (long) items.push(<text key={`t${x}${cm}`} x={x + cote * 70} y={y + 12} textAnchor={cote === 1 ? 'start' : 'end'} fontFamily={FONT} fontWeight={800} fontSize={34} fill="#cfe9ff" opacity={0.6}>{cm}</text>);
+		}
+		return items;
 	};
-	const montees = Array.from({length: 9}, (_, i) => {
-		const per = 200 + (i % 3) * 50, p = ((f + i * 67) % per) / per;
-		return {x: 120 + ((i * 263) % 840), y: 1900 - p * 1900, o: Math.sin(p * Math.PI), txt: i % 3 === 0};
+	const montees = Array.from({length: 14}, (_, i) => {
+		const per = 260 + (i % 4) * 60, p = ((f + i * 53) % per) / per;
+		return {x: 110 + ((i * 197) % 860), y: 1850 - p * 1700, o: Math.sin(p * Math.PI), fleche: i % 3 === 0};
 	});
 	return (
 		<AbsoluteFill>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<defs>
 					<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stopColor="#140a06" />
-						<stop offset="0.6" stopColor="#2e140a" />
-						<stop offset="1" stopColor="#5a2410" />
+						<stop offset="0" stopColor="#0a1430" />
+						<stop offset="0.5" stopColor="#0d2f45" />
+						<stop offset="1" stopColor="#14583a" />
 					</linearGradient>
 					<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-						<stop offset="0" stopColor="#fb923c" stopOpacity="0.35" />
-						<stop offset="1" stopColor="#a78bfa" stopOpacity="0" />
+						<stop offset="0" stopColor="#7dd3fc" stopOpacity="0.32" />
+						<stop offset="0.6" stopColor="#7dd3fc" stopOpacity="0.08" />
+						<stop offset="1" stopColor="#7dd3fc" stopOpacity="0" />
 					</radialGradient>
 				</defs>
 				<rect width={1080} height={1920} fill="url(#ciel)" />
-				<circle cx={540} cy={900} r={560 + Math.sin(f / 30) * 30} fill="url(#halo)" />
-				{/* courbe de croissance */}
-				<g opacity={fondu}>
-					{[0, 1, 2, 3, 4].map((i) => <line key={i} x1={140} y1={500 + i * 220} x2={940} y2={500 + i * 220} stroke="#f97316" strokeWidth={2} strokeDasharray="10 14" />)}
-					<path d="M140 1380 C 330 1360 420 1200 540 1000 S 780 560 940 520" stroke="#fb923c" strokeWidth={12} fill="none" strokeLinecap="round"
-						pathLength={1} strokeDasharray={1} strokeDashoffset={1 - trace} />
-				</g>
-				<rect x={0} y={0} width={14} height={1920} fill="#fdba74" opacity={0.35} />
-				<rect x={1066} y={0} width={14} height={1920} fill="#fdba74" opacity={0.35} />
-				{graduations(14, 1)}
-				{graduations(1066, -1)}
-				{montees.map((m, i) => m.txt
-					? <text key={i} x={m.x} y={m.y} fontFamily={FONT} fontWeight={800} fontSize={40} fill="#a3e635" opacity={m.o * 0.6} textAnchor="middle">+1 cm</text>
-					: <path key={i} d={`M${m.x} ${m.y} l-22 30 h14 v30 h16 v-30 h14z`} fill="#fdba74" opacity={m.o * 0.45} />)}
-				{pousse(170, 0, 520)}
-				{pousse(300, 90, 380)}
-				{pousse(800, 160, 460)}
-				{pousse(930, 40, 600)}
+				<circle cx={lx} cy={ly} r={520 + Math.sin(f / 35) * 20} fill="url(#halo)" />
+				<rect x={0} y={0} width={10} height={1920} fill="#cfe9ff" opacity={0.3} />
+				<rect x={1070} y={0} width={10} height={1920} fill="#cfe9ff" opacity={0.3} />
+				{regle(10, 1)}
+				{regle(1070, -1)}
+				{montees.map((m, i) => m.fleche
+					? <path key={i} d={`M${m.x} ${m.y} l-20 28 h13 v28 h14 v-28 h13z`} fill="#86efac" opacity={m.o * 0.35} />
+					: <circle key={i} cx={m.x} cy={m.y} r={5} fill="#cfe9ff" opacity={m.o * 0.45} />)}
 			</svg>
 		</AbsoluteFill>
 	);
@@ -118,7 +92,7 @@ const EMO: Record<string, {sourcil: number; inclin: number; largeur: number; coi
 	sourire: {sourcil: -12, inclin: 0, largeur: 0.95, coin: 7},
 };
 
-const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}> = ({f, ouv, emo, parle}) => {
+const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean; tf: string; fort: number}> = ({f, ouv, emo, parle, tf, fort}) => {
 	const e = EMO[emo] ?? EMO.serieux;
 	// clignement : toutes les ~2-4 s, durée 4 images
 	const cycles = [0, 71, 150, 196, 290, 371, 420, 530, 611, 690, 744, 840, 930];
@@ -126,7 +100,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 		const d = (f % 960) - c;
 		return d >= 0 ? d : 999;
 	}));
-	const blink = dt < 5 ? [0.3, 0.05, 0.05, 0.4, 1][dt] : 1;
+	const blink = (dt < 5 ? [0.3, 0.05, 0.05, 0.4, 1][dt] : 1) * (1 + fort * 0.25);
 	const bob = n(f / 14) * (parle ? 3.2 : 1.2) + ouv * 2.5;
 	const tilt = n(f / 30, 3) * 3 + e.inclin * 0.15;
 	const respire = Math.sin(f / 22) * 6;
@@ -139,7 +113,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 		return {x: Math.cos(a) * (175 + (i % 3) * 12), y: -40 + Math.sin(a) * (165 + (i % 2) * 18), r: 46 + (i % 4) * 7};
 	});
 	return (
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', transform: 'translateX(-190px) scale(0.72)', transformOrigin: '50% 100%'}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', transform: tf, transformOrigin: '540px 470px'}}>
 			<defs>
 				<radialGradient id="peau" cx="0.45" cy="0.4" r="0.7">
 					<stop offset="0" stopColor="#f3c6a3" />
@@ -165,7 +139,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 				<line x1={60} y1={70} x2={70} y2={230} stroke="#e6e6ea" strokeWidth={8} strokeLinecap="round" />
 			</g>
 			{/* tête */}
-			<g transform={`translate(${540 + n(f / 40, 9) * 6} ${470 + bob - respire * 0.4}) rotate(${tilt})`}>
+			<g transform={`translate(${540 + n(f / 40, 9) * 6} ${470 + bob - respire * 0.4 - fort * 26}) rotate(${tilt})`}>
 				<rect x={-60} y={150} width={120} height={160} rx={40} fill={skinD} />
 				{/* cheveux arrière */}
 				{boucles.map((b, i) => <circle key={i} cx={b.x} cy={b.y + 20} r={b.r} fill={hair} />)}
@@ -190,7 +164,7 @@ const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}
 				{/* sourcils */}
 				{[-1, 1].map((s) => (
 					<path key={s}
-						d={`M${s * 40} ${-38 + e.sourcil - ouv * 6} Q ${s * 70} ${-52 + e.sourcil - ouv * 8} ${s * 102} ${-36 + e.sourcil * 0.4}`}
+						d={`M${s * 40} ${-38 + e.sourcil - ouv * 6 - fort * 14} Q ${s * 70} ${-52 + e.sourcil - ouv * 8 - fort * 16} ${s * 102} ${-36 + e.sourcil * 0.4}`}
 						stroke={hair} strokeWidth={14} strokeLinecap="round" fill="none" />
 				))}
 				{/* nez */}
@@ -341,28 +315,37 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	return null;
 };
 
-const SousTitres: React.FC<{l: Ligne; t: number}> = ({l, t}) => {
-	// groupes de 3 mots
+const CLE = /taille|maximale|grandimi|1m85|questionnaire|parents|posture|important|étirements|80|routine|^z|repos|site/i;
+// Sous-titres : 1 ou 2 mots à la fois (un mot long reste seul), à ~72 % de la hauteur.
+const SousTitres: React.FC<{lignes: Ligne[]; t: number}> = ({lignes, t}) => {
 	const groupes: Mot[][] = [];
-	l.mots.forEach((m, i) => (i % 3 === 0 ? groupes.push([m]) : groupes[groupes.length - 1].push(m)));
-	const g = [...groupes].reverse().find((x) => x[0].t <= t) ?? groupes[0];
-	const debut = g[0].t;
-	const s = Math.min(1, (t - debut) / 0.12);
+	lignes.forEach((l) => {
+		let cur: Mot[] = [];
+		l.mots.forEach((m) => {
+			const court = m.m.replace(/\W/g, '').length <= 4;
+			if (cur.length === 0) cur.push(m);
+			else if (cur.length === 1 && (court || cur[0].m.replace(/\W/g, '').length <= 3) && cur[0].m.length + m.m.length < 13) { cur.push(m); groupes.push(cur); cur = []; }
+			else { groupes.push(cur); cur = [m]; }
+		});
+		if (cur.length) groupes.push(cur);
+	});
+	const gi = groupes.findIndex((g, i) => t >= g[0].t && t < (groupes[i + 1]?.[0].t ?? 1e9));
+	if (gi < 0) return null;
+	const g = groupes[gi];
+	const d = t - g[0].t;
+	const s = 0.8 + 0.2 * Math.min(1, d / 0.1);
 	return (
-		<div style={{position: 'absolute', top: 1330, width: '100%', textAlign: 'center', padding: '0 70px', boxSizing: 'border-box', transform: `scale(${0.85 + 0.15 * s})`}}>
-			{g.map((m, i) => {
-				const actif = m.t <= t;
-				const cle = /\d|cm|erreurs|croissance|protéines|grandimi|commentaire|voûté|personne/i.test(m.m);
-				return (
-					<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 66, lineHeight: 1.2, color: actif && cle ? '#facc15' : '#fff', opacity: actif ? 1 : 0.6,
-						WebkitTextStroke: '11px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,0.6)', marginRight: 16, textTransform: 'uppercase', display: 'inline-block'}}>
-						{m.m}
-					</span>
-				);
-			})}
+		<div style={{position: 'absolute', top: 1340, width: '100%', textAlign: 'center', transform: `scale(${s})`}}>
+			{g.map((m, i) => (
+				<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 92, color: CLE.test(m.m) ? '#fb923c' : '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill',
+					textShadow: '0 6px 0 rgba(0,0,0,0.55)', margin: '0 12px', textTransform: 'uppercase', display: 'inline-block'}}>{m.m.replace(/[,.:;]$/, '')}</span>
+			))}
 		</div>
 	);
 };
+
+// Mots forts : zoom de 9 % en 0,5 s, saut du personnage, « pop ».
+const MOTS_FORTS = /^(maximale|grandimi\.com|1m85|parents|posture|important|80|routine|Z)/i;
 
 export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 	useFonts();
@@ -370,72 +353,62 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 	const {fps, durationInFrames} = useVideoConfig();
 	if (!timeline) return null;
 	const t = f / fps;
-	const ouvBrut = timeline.bouche[f] ?? 0;
-	const ouv = Math.max(0, (ouvBrut + (timeline.bouche[f - 1] ?? 0)) / 2);
-	const idx = timeline.lignes.findIndex((l, i) => t < (timeline.lignes[i + 1]?.debut ?? 1e9));
-	const l = timeline.lignes[Math.max(0, idx)];
+	const L = timeline.lignes;
+	const ouv = Math.max(0, ((timeline.bouche[f] ?? 0) + (timeline.bouche[f - 1] ?? 0)) / 2);
+	const idx = Math.max(0, L.findIndex((l, i) => t < (L[i + 1]?.debut ?? 1e9)));
+	const l = L[idx];
 	const fl = f - Math.round(l.debut * fps);
+	const fin = L[L.length - 1].fin;
 	const parle = t < l.fin;
-	const fin = timeline.lignes[timeline.lignes.length - 1].fin;
-	// zoom « coup de poing » au début de chaque ligne, plus fort sur le choc
-	const punch = l.emotion === 'choc' ? 0.12 : 0.05;
-	const zoom = 1 + punch * Math.exp(-fl / 6) + interpolate(fl, [0, 150], [0, 0.04], {extrapolateRight: 'clamp'});
-	const shake = l.emotion === 'choc' && fl < 10 ? Math.sin(fl * 3) * (10 - fl) * 1.5 : 0;
-	const outro = t > fin + 0.2;
+	const boucle = t > fin + 0.15; // fin : le hook revient (boucle)
+	// mots forts (au plus un par ligne, le premier trouvé)
+	const forts: number[] = [];
+	L.forEach((x) => { const m = x.mots.find((w) => MOTS_FORTS.test(w.m)); if (m) forts.push(m.t); });
+	const dF = Math.min(...forts.map((x) => (t >= x ? t - x : 99)));
+	const fort = dF < 0.5 ? Math.sin((dF / 0.5) * Math.PI) : 0;
+	const zoom = 1 + 0.09 * fort;
+	// mode : personnage seul au centre, ou à gauche du téléphone
+	const avecEcran = (i: number) => !!L[i]?.clip;
+	let debutMode = 0;
+	for (let i = idx; i >= 0; i--) { if (avecEcran(i) !== avecEcran(idx)) break; debutMode = L[i].debut; }
+	const quiz = avecEcran(idx) && !boucle;
+	const k0 = spring({frame: f - Math.round((boucle ? fin + 0.15 : debutMode) * fps), fps, config: {damping: 16, stiffness: 120}});
+	const k = boucle ? 1 - k0 : quiz ? (debutMode === 0 ? 1 : k0) : 0;
+	const hx = interpolate(k, [0, 1], [540, 300]), hy = interpolate(k, [0, 1], [820, 860]), sc = interpolate(k, [0, 1], [0.86, 0.74]);
+	const tf = `translate(${hx - 540}px, ${hy - 470}px) scale(${sc})`;
+	const hook = timeline.accroche;
+	const hookVisible = hook && (t < 3.2 || boucle);
+	const hookS = t < 3.2 && !boucle ? (t < 2.9 ? spring({frame: f, fps, config: {damping: 12}}) : interpolate(t, [2.9, 3.2], [1, 0])) : boucle ? spring({frame: f - Math.round((fin + 0.15) * fps), fps, config: {damping: 12}}) : 0;
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			<Audio src={staticFile(`perso/${video}/voix.wav`)} />
-			<Sequence from={0}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.2} /></Sequence>
-			{timeline.lignes.map((x, i) => x.clip && i > 0 ? (<Sequence key={'w' + i} from={Math.max(0, Math.round(x.debut * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.15} /></Sequence>) : null)}
-			{timeline.lignes.map((x, i) => x.numero ? (
-				<Sequence key={i} from={Math.round(x.debut * fps)} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.2} /></Sequence>
-			) : null)}
-			<AbsoluteFill style={{transform: `scale(${zoom}) translateX(${shake}px)`, transformOrigin: '50% 62%'}}>
-				<Fond f={f} />
-				<Personnage f={f} ouv={parle ? ouv : 0} emo={l.emotion} parle={parle} />
-			</AbsoluteFill>
-			{!outro && l.clip && (() => {
-				const sp = spring({frame: fl, fps, config: {damping: 13, stiffness: 170}});
-				return (
-					<div style={{position: 'absolute', left: 800, top: 570 + Math.sin(f / 16) * 6, transform: `translate(-50%,-50%) rotate(${3 + Math.sin(f / 22) * 1.2}deg) scale(${0.9 + 0.1 * sp + 0.06 * Math.exp(-fl / 5)})`}}>
-						<div style={{width: 450, height: 800, borderRadius: 54, border: '12px solid #1c1c22', overflow: 'hidden', background: '#000', boxShadow: '0 0 0 3px #3a3a44, 0 30px 80px rgba(0,0,0,0.6), 0 0 90px rgba(249,115,22,0.35)'}}>
+			<Sequence from={0} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.18} /></Sequence>
+			{L.map((x, i) => x.clip && i > 0 && (x.clip.src !== L[i - 1].clip?.src || x.clip.de !== L[i - 1].clip?.de) ? (
+				<Sequence key={'w' + i} from={Math.max(0, Math.round(x.debut * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.13} /></Sequence>) : null)}
+			{forts.map((x, i) => <Sequence key={'p' + i} from={Math.round(x * fps)} durationInFrames={15}><Audio src={staticFile('sfx/pop.wav')} volume={0.12} /></Sequence>)}
+			<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 50%'}}>
+				<Fond f={f} total={durationInFrames} lx={hx} ly={hy + 80} />
+				<div style={{position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)', maskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)'}}><Personnage f={f} ouv={parle && !boucle ? ouv : 0} emo={l.emotion} parle={parle} tf={tf} fort={fort} /></div>
+				{l.clip && (
+					<div style={{position: 'absolute', left: 750, top: 900, opacity: k, transform: `translate(-50%,-50%) translateX(${(1 - k) * 300}px) scale(${1 + 0.05 * Math.exp(-fl / 5)})`}}>
+						<div style={{width: 380, height: 676, borderRadius: 48, border: '11px solid #15171c', overflow: 'hidden', background: '#000', boxShadow: '0 0 0 3px #3b3f48, 0 30px 70px rgba(0,0,0,0.55)'}}>
 							<Sequence from={Math.round(l.debut * fps)} layout="none"><OffthreadVideo key={idx} src={staticFile(`perso/${video}/clips/${l.clip.src}`)} startFrom={Math.round(l.clip.de * fps)} playbackRate={l.clip.vitesse ?? 1} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Sequence>
 						</div>
 					</div>
-				);
-			})()}
-			{!outro && !l.clip && <Visuel key={l.visuel + idx} v={l.visuel} f={fl} ecran={l.ecran} />}
-			{!outro && l.emoji && fl > 6 && (
-				<div style={{position: 'absolute', left: 540, top: 820, fontSize: 120, transform: `translate(-50%,-50%) scale(${spring({frame: fl - 6, fps, config: {damping: 8}})}) rotate(${Math.sin(f / 8) * 10}deg)`, opacity: interpolate(fl, [6, 10, 70, 80], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>{l.emoji}</div>
-			)}
-			{l.numero && !outro && (
-				<div style={{position: 'absolute', top: 1060, left: 0, width: '100%', textAlign: 'center'}}>
-					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 60, color: '#fff', background: '#e11d48', borderRadius: 24, padding: '6px 30px', display: 'inline-block',
-						transform: `scale(${spring({frame: fl, fps, config: {damping: 10}})}) rotate(-3deg)`}}>ERREUR {l.numero}/3</span>
+				)}
+			</AbsoluteFill>
+			{!boucle && <SousTitres lignes={L} t={t} />}
+			{hookVisible && (
+				<div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center', padding: '0 80px', boxSizing: 'border-box'}}>
+					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 76, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 22, padding: '14px 30px', display: 'inline-block', textTransform: 'uppercase',
+						boxShadow: '0 12px 40px rgba(0,0,0,0.45)', transform: `scale(${hookS})`}}>{hook}</span>
 				</div>
 			)}
-			{!outro && <SousTitres l={l} t={t} />}
-			{outro && (
-				<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', background: `rgba(10,8,25,${interpolate(t - fin, [0.2, 0.6], [0, 0.85], {extrapolateRight: 'clamp'})})`}}>
-					<div style={{fontFamily: FONT, fontWeight: 800, color: '#fff', fontSize: 96, transform: `scale(${spring({frame: f - Math.round((fin + 0.3) * fps), fps})})`, textAlign: 'center'}}>
-						<div style={{fontSize: 58, marginBottom: 30, padding: '0 60px', textTransform: 'uppercase'}}>{timeline.accroche ?? 'Calcule ta taille finale'}</div>
-						<div style={{background: 'linear-gradient(90deg,#ea580c,#fb923c)', borderRadius: 40, padding: '20px 50px'}}>grandimi.com</div>
-					</div>
-				</AbsoluteFill>
-			)}
-			{/* petit rappel du lien en bas pendant toute la vidéo */}
-			{timeline.accroche && t < 3 && (
-				<div style={{position: 'absolute', top: 70, width: '100%', textAlign: 'center', padding: '0 70px', boxSizing: 'border-box'}}>
-					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 72, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 24, padding: '10px 26px', display: 'inline-block', textTransform: 'uppercase',
-						boxShadow: '0 12px 40px rgba(0,0,0,0.5)', transform: `scale(${t < 2.7 ? 1 : interpolate(t, [2.7, 3], [1, 0])}) rotate(-2deg)`}}>{timeline.accroche}</span>
+			{boucle && (
+				<div style={{position: 'absolute', top: 1340, width: '100%', textAlign: 'center', transform: `scale(${spring({frame: f - Math.round((fin + 0.4) * fps), fps, config: {damping: 12}})})`}}>
+					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 64, color: '#fff', background: 'linear-gradient(90deg,#ea580c,#fb923c)', borderRadius: 40, padding: '14px 44px', display: 'inline-block'}}>grandimi.com</span>
 				</div>
 			)}
-			{outro && timeline.partage && (
-				<div style={{position: 'absolute', top: 1260, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 46, color: '#facc15', padding: '0 80px', boxSizing: 'border-box',
-					opacity: interpolate(t - fin, [0.6, 0.9], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>{timeline.partage}</div>
-			)}
-			
-			<div style={{display: 'none'}}>{durationInFrames}</div>
 		</AbsoluteFill>
 	);
 };
