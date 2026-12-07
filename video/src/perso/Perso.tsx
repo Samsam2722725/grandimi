@@ -399,8 +399,7 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			{!boucle && <SousTitres lignes={L} t={t} />}
 			{hookVisible && (
 				<div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center', padding: '0 80px', boxSizing: 'border-box'}}>
-					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 54, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 22, padding: '14px 30px', display: 'inline-block', textTransform: 'uppercase',
-						boxShadow: '0 12px 40px rgba(0,0,0,0.45)', transform: `scale(${hookS})`}}>{hook}</span>
+					<span style={{fontFamily: FONT, fontWeight: 700, fontSize: 50, lineHeight: 1.25, color: '#fff', display: 'inline-block', maxWidth: 700, textShadow: '0 0 3px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.7)', transform: `scale(${hookS})`}}>{hook}</span>
 				</div>
 			)}
 			{boucle && (
