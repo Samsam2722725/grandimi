@@ -337,7 +337,7 @@ const SousTitres: React.FC<{lignes: Ligne[]; t: number}> = ({lignes, t}) => {
 	return (
 		<div style={{position: 'absolute', top: 1340, width: '100%', textAlign: 'center', transform: `scale(${s})`}}>
 			{g.map((m, i) => (
-				<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 92, color: CLE.test(m.m) ? '#fb923c' : '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill',
+				<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 78, color: CLE.test(m.m) ? '#fb923c' : '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill',
 					textShadow: '0 6px 0 rgba(0,0,0,0.55)', margin: '0 12px', textTransform: 'uppercase', display: 'inline-block'}}>{m.m.replace(/[,.:;]$/, '')}</span>
 			))}
 		</div>
@@ -388,7 +388,11 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			<Sequence from={0} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.18} /></Sequence>
 			{L.map((x, i) => x.clip && !x.clip.suite && i > 0 && (x.clip.src !== L[i - 1].clip?.src || x.clip.de !== L[i - 1].clip?.de) ? (
 				<Sequence key={'w' + i} from={Math.max(0, Math.round(x.debut * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.13} /></Sequence>) : null)}
-			{forts.map((x, i) => <Sequence key={'p' + i} from={Math.round(x * fps)} durationInFrames={15}><Audio src={staticFile('sfx/pop.wav')} volume={0.12} /></Sequence>)}
+			{forts.map((x, i) => <Sequence key={'p' + i} from={Math.round(x * fps)} durationInFrames={15}><Audio src={staticFile('sfx/pop.wav')} volume={0.22} /></Sequence>)}
+			{/* petit son sur chaque mot en orange (sauf s'il a déjà le « pop » du zoom) */}
+			{L.flatMap((x) => x.mots).filter((m) => CLE.test(m.m) && !forts.some((y) => Math.abs(y - m.t) < 0.2)).map((m, i) => (
+				<Sequence key={'c' + i} from={Math.round(m.t * fps)} durationInFrames={12}><Audio src={staticFile('sfx/tick.wav')} volume={0.2} /></Sequence>
+			))}
 			<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 50%'}}>
 				<Fond f={f} total={durationInFrames} lx={hx} ly={hy + 80} />
 				<div style={{position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)', maskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)'}}><Personnage f={f} ouv={parle && !boucle ? ouv : 0} emo={l.emotion} parle={parle} tf={tf} fort={fort} /></div>
