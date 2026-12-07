@@ -202,10 +202,24 @@ class APIClient {
   /**
    * Crée un compte utilisateur avec email et mot de passe
    */
-  async signup({ email, password }) {
+  async signup({ email, password, paymentId, code }) {
+    /* Sur un compte qui a déjà payé, le serveur demande une preuve
+       (07/12/2026) : le paiement qu'on vient de faire, ou le code reçu par
+       e-mail. Sans preuve, il répond 403 avec `code_requis: true`. */
+    const preuve = {};
+    if (paymentId) preuve.payment_id = paymentId;
+    if (code) preuve.code = code;
     return this.request('/api/v1/auth/signup', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...preuve }),
+    });
+  }
+
+  /** Envoie le code à 6 chiffres à l'adresse (répond « ok » dans tous les cas). */
+  async demanderCode(email) {
+    return this.request('/api/v1/auth/code', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
     });
   }
 

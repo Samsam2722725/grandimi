@@ -77,33 +77,53 @@ func CommunauteBloque(userID string) (bool, error) {
 	return existe, err
 }
 
-// CommunauteEcritesAujourdhui : posts (ou reponses) de cet auteur sur 24 h.
-func CommunauteEcritesAujourdhui(userID string, reponses bool) (int, error) {
-	if DB == nil {
-		return 0, nil
-	}
-	table := "communaute_posts"
-	if reponses {
-		table = "communaute_reponses"
+// ErrPlafondAtteint : l auteur a deja ecrit le maximum du jour.
+var ErrPlafondAtteint = errors.New("plafond du jour atteint")
+
+/* verrouillerAuteur : dans une transaction, un seul envoi a la fois par
+   auteur, puis le compte de ses ecrits des dernieres 24 h. Sans ce verrou,
+   30 requetes envoyees en meme temps lisaient toutes « 0 » et passaient
+   toutes le plafond (07/12/2026). Le verrou se libere a la fin de la
+   transaction. */
+func verrouillerAuteur(ctx context.Context, tx *sql.Tx, userID, table string, max int) error {
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('communaute:' || $1::text))`, userID); err != nil {
+		return err
 	}
 	var n int
-	// `table` ne vient que des deux constantes ci-dessus, jamais de l appelant.
-	err := DB.QueryRowContext(context.Background(),
+	// `table` ne vient que des constantes des appelants, jamais de la requete.
+	if err := tx.QueryRowContext(ctx,
 		`SELECT count(*) FROM `+table+` WHERE user_id = $1::uuid AND created_at > now() - interval '24 hours'`,
-		userID).Scan(&n)
-	return n, err
+		userID).Scan(&n); err != nil {
+		return err
+	}
+	if n >= max {
+		return ErrPlafondAtteint
+	}
+	return nil
 }
 
+// CreerPostCommunaute : ErrPlafondAtteint au-dela de PostsParJour en 24 h.
 func CreerPostCommunaute(userID, titre, texte, pseudo string, taille int) (string, error) {
 	if DB == nil {
 		return "", nil
 	}
+	ctx := context.Background()
+	tx, err := DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+	if err := verrouillerAuteur(ctx, tx, userID, "communaute_posts", PostsParJour); err != nil {
+		return "", err
+	}
 	var id string
-	err := DB.QueryRowContext(context.Background(),
+	if err := tx.QueryRowContext(ctx,
 		`INSERT INTO communaute_posts (user_id, titre, texte, pseudo, taille_cm)
 		 VALUES ($1::uuid, $2::text, $3::text, $4::text, $5::int) RETURNING id`,
-		userID, titre, texte, pseudo, taille).Scan(&id)
-	return id, err
+		userID, titre, texte, pseudo, taille).Scan(&id); err != nil {
+		return "", err
+	}
+	return id, tx.Commit()
 }
 
 // ListerPostsCommunaute : les posts visibles. tri = « aimes », « recents »
@@ -201,13 +221,22 @@ func LirePostCommunaute(userID, postID string) (*PostCommunaute, []ReponseCommun
 }
 
 // CreerReponseCommunaute : refuse (ErrIntrouvable) si le post n existe plus
-// ou est masque.
+// ou est masque ; ErrPlafondAtteint au-dela de ReponsesParJour en 24 h.
 func CreerReponseCommunaute(userID, postID, texte, pseudo string, taille int) (string, error) {
 	if DB == nil {
 		return "", nil
 	}
+	ctx := context.Background()
+	tx, err := DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+	if err := verrouillerAuteur(ctx, tx, userID, "communaute_reponses", ReponsesParJour); err != nil {
+		return "", err
+	}
 	var id string
-	err := DB.QueryRowContext(context.Background(),
+	err = tx.QueryRowContext(ctx,
 		`INSERT INTO communaute_reponses (post_id, user_id, texte, pseudo, taille_cm)
 		 SELECT p.id, $2::uuid, $3::text, $4::text, $5::int FROM communaute_posts p
 		 WHERE p.id = $1::uuid AND NOT p.masque
@@ -215,7 +244,10 @@ func CreerReponseCommunaute(userID, postID, texte, pseudo string, taille int) (s
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", ErrIntrouvable
 	}
-	return id, err
+	if err != nil {
+		return "", err
+	}
+	return id, tx.Commit()
 }
 
 // BasculerAimeCommunaute : ajoute ou retire le j aime, rend l etat et le total.
@@ -275,20 +307,24 @@ func SignalerCommunaute(userID, cible, id string) error {
 	}
 	defer tx.Rollback()
 
-	var colonne, table string
+	var colonne, table, visible string
 	switch cible {
 	case "post":
 		colonne, table = "post_id", "communaute_posts"
+		visible = `SELECT user_id FROM communaute_posts WHERE id = $1::uuid AND NOT masque`
 	case "reponse":
 		colonne, table = "reponse_id", "communaute_reponses"
+		// Une reponse n est visible que si son post l est aussi.
+		visible = `SELECT r.user_id FROM communaute_reponses r
+		             JOIN communaute_posts p ON p.id = r.post_id
+		            WHERE r.id = $1::uuid AND NOT r.masque AND NOT p.masque`
 	default:
 		return ErrIntrouvable
 	}
 
 	// Le contenu doit exister, etre visible, et ne pas etre celui du signaleur.
 	var auteur string
-	err = tx.QueryRowContext(ctx,
-		`SELECT user_id FROM `+table+` WHERE id = $1::uuid AND NOT masque`, id).Scan(&auteur)
+	err = tx.QueryRowContext(ctx, visible, id).Scan(&auteur)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrIntrouvable
 	}

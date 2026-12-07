@@ -196,12 +196,19 @@ function App() {
   });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   // 'failed' ou 'canceled' quand on revient d'un paiement qui n'a pas abouti.
-  const [retourEchec] = useState(() => retourDePaiementEchoue(new URLSearchParams(window.location.search)));
+  const [retourEchec, setRetourEchec] = useState(() => retourDePaiementEchoue(new URLSearchParams(window.location.search)));
   // L'adresse « ?status=failed&payment=pay_… » ne doit pas rester : un
   // rechargement rouvrirait le message.
   useEffect(() => {
     if (retourEchec) window.history.replaceState(window.history.state, '', window.location.pathname);
   }, [retourEchec]);
+  /* Le message ne vaut que pour le paywall ouvert au retour de Whop. Dès
+     qu'on le quitte (ou qu'on n'y arrive pas, faute d'analyse en mémoire),
+     on l'oublie : sinon un paywall atteint plus tard, après un nouveau
+     questionnaire, affichait « Ton paiement n'a pas abouti » à tort. */
+  useEffect(() => {
+    if (retourEchec && currentPage !== 'paywall') setRetourEchec(null);
+  }, [retourEchec, currentPage]);
   // L'aperçu du plan (dev) doit passer la garde `isPaid` du rendu.
   const [isPaid, setIsPaid] = useState(
     () => pagePreviewDemandee(new URLSearchParams(window.location.search)) === 'plan' || abonneMemorise(),
@@ -725,6 +732,9 @@ function App() {
       })();
       // Whop Elements renvoie l'identifiant dans `payment` (pay_…).
       const idPaiement = params.get('payment_id') || params.get('payment') || params.get('receipt_id') || '';
+      /* L'écran « choisis ton mot de passe » le renvoie au serveur comme preuve
+         d'achat (07/12/2026) : l'adresse de la page est nettoyée juste après. */
+      if (idPaiement) sessionStorage.setItem('grandimi:payment_id', idPaiement);
 
       const reclamer = async () => {
         if (!idPaiement || !idCompte) return false;

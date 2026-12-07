@@ -99,6 +99,8 @@ func main() {
 	{
 		auth.POST("/signup", api.Signup)
 		auth.POST("/login", api.Login)
+		// Code par e-mail pour choisir son mot de passe sur un compte qui a paye.
+		auth.POST("/code", api.DemanderCodeConnexion)
 	}
 
 	// Payment & Subscription

@@ -488,6 +488,21 @@ export function trouverSujet(question) {
   return id ? SUJETS.find((s) => s.id === id) || null : null;
 }
 
+/* Un nombre d'heures écrit dans la question (« je dors 6h », « 7 heures »,
+   « 6h30 »), plausible pour une nuit (3 à 13 h). Sinon null : la réponse
+   reprend alors le sommeil du profil. */
+export function heuresDansLaQuestion(question) {
+  const q = String(question || '').toLowerCase();
+  // « je me couche à 11h », « je me lève à 7h » : une heure, pas une durée.
+  if (!/dor|dodo|sommeil|nuit|pionce/.test(q) || /couch|l[eè]v|r[eé]veil/.test(q)) return null;
+  const m = q.match(/(\d{1,2})(?:[.,](\d))?\s*(?:h|heures?|hrs?)(?:\s*(\d{2}))?(?![a-z])/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  if (m[2]) h += Number(m[2]) / 10;
+  else if (m[3]) h += Number(m[3]) / 60;
+  return h >= 3 && h <= 13 ? Math.round(h * 2) / 2 : null;
+}
+
 /* La réponse du coach : { texte, suite, trouve }. `texte` est une liste de
    paragraphes. Quand on ne sait pas, on le dit et on propose des questions,
    plutôt que d'inventer. */
@@ -507,7 +522,7 @@ export function repondre(question, profil = {}) {
   return {
     trouve: true,
     id: sujet.id,
-    texte: sujet.rep(profil).filter(Boolean),
+    texte: sujet.rep({ ...profil, heuresDites: heuresDansLaQuestion(question) }).filter(Boolean),
     suite: sujet.suite,
   };
 }

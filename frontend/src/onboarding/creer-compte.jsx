@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 
 import Spinner from '../components/Spinner'
+import { EtapeCode } from '../components/ui/etape-code'
 import apiClient from '../lib/api'
 
 /* « Génère ton potentiel » : l'écran de création du compte, copié sur
@@ -44,6 +45,8 @@ export function EcranCreerCompte({ onCree, onRetour, onSeConnecter }) {
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState('')
   const [dejaUnCompte, setDejaUnCompte] = useState(false)
+  // L'adresse a déjà un abonnement : le serveur veut le code reçu par e-mail.
+  const [codeRequis, setCodeRequis] = useState(false)
 
   // L'italique serif est chargé ici et pas dans index.html : seule cette
   // page l'utilise, l'accueil n'a pas à le télécharger.
@@ -59,6 +62,13 @@ export function EcranCreerCompte({ onCree, onRetour, onSeConnecter }) {
   const adresse = email.trim()
   const pret = EMAIL_VALIDE.test(adresse) && motDePasse.length >= LONGUEUR_MIN
 
+  function terminer(reponse) {
+    localStorage.setItem('user', JSON.stringify(reponse.user))
+    localStorage.setItem('token', reponse.token)
+    localStorage.setItem('userEmail', adresse)
+    onCree(adresse, prenom)
+  }
+
   async function envoyer(evenement) {
     evenement.preventDefault()
     if (!pret || envoi) return
@@ -66,20 +76,48 @@ export function EcranCreerCompte({ onCree, onRetour, onSeConnecter }) {
     setErreur('')
     setDejaUnCompte(false)
     try {
-      const reponse = await apiClient.signup({ email: adresse, password: motDePasse })
-      localStorage.setItem('user', JSON.stringify(reponse.user))
-      localStorage.setItem('token', reponse.token)
-      localStorage.setItem('userEmail', adresse)
-      onCree(adresse, prenom)
+      terminer(await apiClient.signup({ email: adresse, password: motDePasse }))
     } catch (echec) {
       if (echec.status === 409) {
-        setDejaUnCompte(true)
-        setErreur('Un compte existe déjà avec cette adresse.')
+        /* Compte qui a déjà un mot de passe (07/12/2026) : on essaie de le
+           connecter avec celui qu'il vient de taper, et le calcul continue
+           sur son compte. Avant, « Se connecter » l'emmenait hors du
+           questionnaire et ses réponses ne servaient plus. */
+        try {
+          terminer(await apiClient.login({ email: adresse, password: motDePasse }))
+          return
+        } catch {
+          setDejaUnCompte(true)
+          setErreur('Un compte existe déjà avec cette adresse, avec un autre mot de passe.')
+        }
+      } else if (echec.status === 403 && echec.details?.code_requis) {
+        setCodeRequis(true)
       } else {
         setErreur(echec.message || 'La création du compte a échoué. Réessaie dans un instant.')
       }
       setEnvoi(false)
     }
+  }
+
+  if (codeRequis) {
+    return (
+      <div className="night cc">
+        <button type="button" className="cc-retour" onClick={() => setCodeRequis(false)} aria-label="Retour">
+          <ArrowLeft size={20} aria-hidden="true" />
+        </button>
+        <h1 className="cc-titre">
+          Vérifie <em>ton e-mail</em>
+        </h1>
+        <EtapeCode
+          email={adresse}
+          champClass="cc-champ"
+          boutonClass="funnel-cta cc-bouton"
+          texteClass="cc-sous"
+          onAnnuler={() => setCodeRequis(false)}
+          onValider={async (code) => terminer(await apiClient.signup({ email: adresse, password: motDePasse, code }))}
+        />
+      </div>
+    )
   }
 
   return (

@@ -3,6 +3,7 @@ import { Check, Eye, EyeOff } from 'lucide-react';
 import Spinner from '../components/Spinner';
 import apiClient from '../lib/api';
 import { enregistrerPredictionServeur } from '../lib/prediction-serveur';
+import { EtapeCode } from '../components/ui/etape-code';
 import '../styles/funnel.css';
 import '../styles/auth-page.css';
 
@@ -19,6 +20,8 @@ function SetPasswordPage({ onAuthComplete, onSeConnecter }) {
   const [voirMotDePasse, setVoirMotDePasse] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // L'adresse a déjà un abonnement et le paiement n'est pas rattaché ici : code par e-mail.
+  const [codeRequis, setCodeRequis] = useState(false);
 
   /* Le champ e-mail ne se verrouille que si l'adresse est connue : Whop
      ne renvoie pas toujours customer_email, et le localStorage est vide
@@ -60,27 +63,57 @@ function SetPasswordPage({ onAuthComplete, onSeConnecter }) {
         throw new Error('Ton mot de passe doit faire au moins 8 caractères.');
       }
 
-      const response = await apiClient.signup({ email, password });
-
-      localStorage.setItem('user', JSON.stringify(response.user));
-      localStorage.setItem('token', response.token);
-
-      // Garder la prédiction complète du questionnaire si elle est là ;
-      // sinon la reconstruire depuis la base (âge, sexe, poids compris).
-      try {
-        const predictions = await apiClient.getMyPredictions();
-        enregistrerPredictionServeur(predictions, email);
-      } catch {
-        // Illisible : le plan retombera sur l'accueil, pas sur une page vide.
-      }
-
-      setLoading(false);
-      onAuthComplete();
+      // Le paiement qu'on vient de faire prouve que c'est bien l'acheteur (07/12/2026).
+      const paymentId = sessionStorage.getItem('grandimi:payment_id') || '';
+      await terminer(await apiClient.signup({ email, password, paymentId }));
     } catch (err) {
-      setError(err.message || 'La création du compte a échoué. Réessaie dans un instant.');
+      if (err.status === 403 && err.details?.code_requis) {
+        // Payé sur un autre téléphone, ou paiement pas encore rattaché : code par e-mail.
+        setCodeRequis(true);
+      } else {
+        setError(err.message || 'La création du compte a échoué. Réessaie dans un instant.');
+      }
       setLoading(false);
     }
   };
+
+  async function terminer(response) {
+    localStorage.setItem('user', JSON.stringify(response.user));
+    localStorage.setItem('token', response.token);
+
+    // Garder la prédiction complète du questionnaire si elle est là ;
+    // sinon la reconstruire depuis la base (âge, sexe, poids compris).
+    try {
+      const predictions = await apiClient.getMyPredictions();
+      enregistrerPredictionServeur(predictions, email);
+    } catch {
+      // Illisible : le plan retombera sur l'accueil, pas sur une page vide.
+    }
+
+    setLoading(false);
+    onAuthComplete();
+  }
+
+  if (codeRequis) {
+    return (
+      <div className="night auth-page auth-night pc-page">
+        <div className="pc-conteneur">
+          <p className="pc-marque">Grandimi</p>
+          <h1 className="pc-titre">Vérifie ton e-mail</h1>
+          <div className="pc-form">
+            <EtapeCode
+              email={email}
+              champClass="pc-code"
+              boutonClass="funnel-cta pc-cta"
+              texteClass="pc-sous-titre"
+              onAnnuler={() => setCodeRequis(false)}
+              onValider={async (code) => terminer(await apiClient.signup({ email, password, code }))}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="night auth-page auth-night pc-page">

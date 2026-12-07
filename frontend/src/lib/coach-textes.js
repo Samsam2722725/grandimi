@@ -186,7 +186,13 @@ export const TEXTES = {
   // ----- Sommeil -----
   sommeil: (p) => [
     `À ton âge : 8 h minimum, ${p.age && p.age > 16 ? '8 à 9 h' : '9 h'} c’est le mieux. C’est pendant le sommeil profond que ton corps libère le plus d’hormone de croissance 😴`,
-    p.sommeil ? (p.sommeil < 8 ? `Tu dors environ ${nb(p.sommeil)} h : c’est ton levier n°1.` : `Tu dors environ ${nb(p.sommeil)} h : bonne base !`) : '',
+    // Les heures écrites dans la question passent avant celles du profil :
+    // « jdor 6h c grave ? » ne doit pas recevoir « Tu dors environ 8 h » (07/12/2026).
+    p.heuresDites
+      ? (p.heuresDites < 8
+        ? `${nb(p.heuresDites)} h, c’est trop peu pour grandir : c’est ton levier n°1.`
+        : `${nb(p.heuresDites)} h, c’est une bonne base !`)
+      : p.sommeil ? (p.sommeil < 8 ? `Tu dors environ ${nb(p.sommeil)} h : c’est ton levier n°1.` : `Tu dors environ ${nb(p.sommeil)} h : bonne base !`) : '',
     p.coucher ? `Ton plan : coucher vers ${p.coucher}${p.reveil ? `, lever vers ${p.reveil}` : ''}.` : '',
     'Avance ton coucher de 15 à 30 min à la fois.',
   ],

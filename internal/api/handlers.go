@@ -236,6 +236,10 @@ func PredictHeightV2(c *gin.Context) {
 type SignupRequest struct {
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required,min=8"`
+	// Preuves, seulement pour un compte qui a deja paye (voir Signup) :
+	// le paiement qu on vient de faire, ou le code recu par e-mail.
+	PaymentID string `json:"payment_id"`
+	Code      string `json:"code"`
 }
 
 // Signup creates a new user account with password
@@ -267,6 +271,13 @@ func Signup(c *gin.Context) {
 		}
 		if hashExistant != "" {
 			c.JSON(http.StatusConflict, gin.H{"error": "un compte existe déjà pour cette adresse"})
+			return
+		}
+		/* Compte sans mot de passe MAIS qui a paye (07/12/2026) : sans
+		   preuve, connaitre l adresse suffisait pour prendre l abonnement.
+		   Preuve = le paiement rattache a ce compte il y a moins de 24 h
+		   (l acheteur qui revient de Whop), ou le code envoye par e-mail. */
+		if !preuveDeCompte(c, user.ID, req.PaymentID, req.Code) {
 			return
 		}
 	} else {

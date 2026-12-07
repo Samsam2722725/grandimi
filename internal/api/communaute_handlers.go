@@ -116,17 +116,13 @@ func CreerPostCommunaute(c *gin.Context) {
 	if !verifierAuteur(c, userID) {
 		return
 	}
-	n, err := db.CommunauteEcritesAujourdhui(userID, false)
-	if err != nil {
-		erreurCommunaute(c, "CommunauteEcritesAujourdhui", err)
-		return
-	}
-	if n >= db.PostsParJour {
+
+	// Le plafond du jour est verifie DANS la transaction d ecriture (db).
+	id, err := db.CreerPostCommunaute(userID, post.Titre, post.Texte, post.Pseudo, post.Taille)
+	if errors.Is(err, db.ErrPlafondAtteint) {
 		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Tu as déjà posté plusieurs fois aujourd’hui. Reviens demain 😉"})
 		return
 	}
-
-	id, err := db.CreerPostCommunaute(userID, post.Titre, post.Texte, post.Pseudo, post.Taille)
 	if err != nil {
 		erreurCommunaute(c, "CreerPost", err)
 		return
@@ -156,17 +152,12 @@ func CreerReponseCommunaute(c *gin.Context) {
 	if !verifierAuteur(c, userID) {
 		return
 	}
-	n, err := db.CommunauteEcritesAujourdhui(userID, true)
-	if err != nil {
-		erreurCommunaute(c, "CommunauteEcritesAujourdhui", err)
-		return
-	}
-	if n >= db.ReponsesParJour {
+
+	rid, err := db.CreerReponseCommunaute(userID, id, reponse.Texte, reponse.Pseudo, reponse.Taille)
+	if errors.Is(err, db.ErrPlafondAtteint) {
 		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Tu as déjà beaucoup répondu aujourd’hui. Reviens demain 😉"})
 		return
 	}
-
-	rid, err := db.CreerReponseCommunaute(userID, id, reponse.Texte, reponse.Pseudo, reponse.Taille)
 	if err != nil {
 		erreurCommunaute(c, "CreerReponse", err)
 		return
@@ -198,7 +189,13 @@ func signaler(cible string) gin.HandlerFunc {
 		if !ok {
 			return
 		}
-		if err := db.SignalerCommunaute(c.GetString("userID"), cible, id); err != nil {
+		userID := c.GetString("userID")
+		// Un auteur bloque ne signale plus : sinon il pourrait faire masquer
+		// les posts des autres en s y mettant a plusieurs.
+		if !verifierAuteur(c, userID) {
+			return
+		}
+		if err := db.SignalerCommunaute(userID, cible, id); err != nil {
 			erreurCommunaute(c, "Signaler", err)
 			return
 		}

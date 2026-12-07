@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Spinner from '../components/Spinner';
 import apiClient from '../lib/api';
 import { enregistrerPredictionServeur } from '../lib/prediction-serveur';
+import { EtapeCode } from '../components/ui/etape-code';
 import '../styles/auth-page.css';
 
 // Les réponses du questionnaire gardées sur le serveur. Un échec (réseau,
@@ -19,6 +20,8 @@ function AuthPage({ onAuthComplete }) {
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // L'adresse a déjà un abonnement : le serveur veut le code reçu par e-mail.
+  const [codeRequis, setCodeRequis] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,30 +48,58 @@ function AuthPage({ onAuthComplete }) {
         if (!email || !password) throw new Error('Email et mot de passe requis');
 
         // Signup réel
-        const response = await apiClient.signup({ email, password });
-        localStorage.setItem('user', JSON.stringify(response.user));
-        localStorage.setItem('token', response.token);
-
-        // Enfant dont le parent a payé depuis un autre téléphone : sans ce
-        // rechargement, il atterrissait sur l'accueil au lieu de son plan.
-        try {
-          const [predictions, reponses] = await Promise.all([
-            apiClient.getMyPredictions(),
-            lireReponsesServeur(),
-          ]);
-          enregistrerPredictionServeur(predictions, email, reponses);
-        } catch {
-          // Pas de prédiction lisible : l'accueil proposera le questionnaire.
-        }
+        await finirInscription(await apiClient.signup({ email, password }));
+        return;
       }
 
       setLoading(false);
       onAuthComplete();
     } catch (err) {
-      setError(err.message || 'Erreur lors de l\'authentification');
+      if (mode === 'signup' && err.status === 403 && err.details?.code_requis) {
+        // Adresse qui a déjà un abonnement (souvent : un parent a payé) : code par e-mail (07/12/2026).
+        setCodeRequis(true);
+      } else {
+        setError(err.message || 'Erreur lors de l\'authentification');
+      }
       setLoading(false);
     }
   };
+
+  async function finirInscription(response) {
+    localStorage.setItem('user', JSON.stringify(response.user));
+    localStorage.setItem('token', response.token);
+
+    // Enfant dont le parent a payé depuis un autre téléphone : sans ce
+    // rechargement, il atterrissait sur l'accueil au lieu de son plan.
+    try {
+      const [predictions, reponses] = await Promise.all([
+        apiClient.getMyPredictions(),
+        lireReponsesServeur(),
+      ]);
+      enregistrerPredictionServeur(predictions, email, reponses);
+    } catch {
+      // Pas de prédiction lisible : l'accueil proposera le questionnaire.
+    }
+    setLoading(false);
+    onAuthComplete();
+  }
+
+  if (codeRequis) {
+    return (
+      <div className="auth-page auth-night">
+        <div className="auth-container">
+          <h1>Vérifie ton e-mail</h1>
+          <EtapeCode
+            email={email}
+            boutonClass="btn-primary"
+            texteClass="subtitle"
+            onAnnuler={() => setCodeRequis(false)}
+            onValider={async (code) => finirInscription(await apiClient.signup({ email, password, code }))}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page auth-night">
