@@ -8,7 +8,7 @@ type Mot = {m: string; t: number};
 type Ecran = {titre: string; gros: string; liste: string[]};
 type Clip = {src: string; de: number; vitesse?: number; suite?: boolean};
 type Ligne = {clip?: Clip; emoji?: string; ecran?: Ecran; texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
-type Timeline = {accroche?: string; partage?: string; fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
+type Timeline = {changements?: number[]; accroche?: string; partage?: string; fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
 export type PersoProps = {video: string; timeline?: Timeline};
 
 const FONT = 'Poppins';
@@ -378,6 +378,8 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			<Sequence from={0} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.18} /></Sequence>
 			{L.map((x, i) => x.clip && !x.clip.suite && i > 0 && (x.clip.src !== L[i - 1].clip?.src || x.clip.de !== L[i - 1].clip?.de) ? (
 				<Sequence key={'w' + i} from={Math.max(0, Math.round(x.debut * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.13} /></Sequence>) : null)}
+			{/* whoosh aussi quand l'écran change à l'intérieur d'un enregistrement */}
+			{(timeline.changements ?? []).map((x, i) => <Sequence key={'ch' + i} from={Math.max(0, Math.round(x * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.13} /></Sequence>)}
 			{forts.map((x, i) => <Sequence key={'p' + i} from={Math.round(x * fps)} durationInFrames={15}><Audio src={staticFile('sfx/pop.wav')} volume={0.22} /></Sequence>)}
 			{/* petit son sur chaque mot en orange (sauf s'il a déjà le « pop » du zoom) */}
 			{L.flatMap((x) => x.mots).filter((m) => CLE.test(m.m) && !forts.some((y) => Math.abs(y - m.t) < 0.2)).map((m, i) => (
