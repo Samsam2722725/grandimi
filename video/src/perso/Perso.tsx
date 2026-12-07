@@ -189,10 +189,10 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 				<div style={{width: 340, height: 640, borderRadius: 52, background: '#0d0b18', border: '12px solid #2b2840', boxShadow: '0 0 70px rgba(139,92,246,0.65)', fontFamily: FONT, color: '#fff', padding: '60px 28px', boxSizing: 'border-box', textAlign: 'center'}}>
 					<div style={{height: 8, borderRadius: 4, background: '#2b2840', marginBottom: 40}}><div style={{width: '60%', height: '100%', borderRadius: 4, background: '#8b5cf6'}} /></div>
 					<div style={{fontWeight: 800, fontSize: 38, lineHeight: 1.15}}>{ecran.titre}</div>
-					{ecran.gros && <div style={{fontWeight: 800, fontSize: 110, color: '#a78bfa', marginTop: 50}}>{ecran.gros}</div>}
+					{ecran.gros && <div style={{fontWeight: 800, fontSize: 88, color: '#a78bfa', marginTop: 50}}>{ecran.gros}</div>}
 					{ecran.liste.map((x, i) => {
 						const s = spring({frame: f - 10 - i * 8, fps, config: {damping: 14}});
-						return <div key={i} style={{marginTop: 22, padding: '18px 10px', borderRadius: 20, background: i === 0 ? '#7c3aed' : '#221f33', fontWeight: 700, fontSize: 30, opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>{x}</div>;
+						return <div key={i} style={{marginTop: 16, padding: '12px 8px', borderRadius: 20, background: i === 0 ? '#7c3aed' : '#221f33', fontWeight: 700, fontSize: 26, opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>{x}</div>;
 					})}
 					<div style={{position: 'absolute', bottom: 50, left: 0, width: '100%', fontWeight: 700, fontSize: 24, opacity: 0.75}}>grandimi.com</div>
 				</div>
@@ -288,7 +288,7 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 					<div style={{width: 70, height: 70, borderRadius: 35, background: 'linear-gradient(135deg,#8b5cf6,#ec4899)'}} />
 					<div>
 						<div style={{fontWeight: 700, fontSize: 26, color: '#888'}}>toi</div>
-						<div style={{fontWeight: 800, fontSize: 36, color: '#111'}}>comment tu prends des cm ??</div>
+						<div style={{fontWeight: 800, fontSize: 36, color: '#111'}}>comment atteindre ma taille max ??</div>
 					</div>
 				</div>
 			</Pop>
