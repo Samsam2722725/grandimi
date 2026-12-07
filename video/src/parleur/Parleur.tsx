@@ -171,11 +171,14 @@ const Carte: React.FC<{ins: Insert; start: number; dur: number; cfg: Cfg}> = ({i
 
 /** Bulle « Réponse au commentaire » (en haut à gauche, comme l'original). */
 const Commentaire: React.FC<{lignes: string[]}> = ({lignes}) => (
-	<div style={{position: 'relative', background: '#fff', borderRadius: 18, padding: '20px 30px 22px 112px', fontFamily: 'Inter, sans-serif', boxShadow: '0 4px 18px rgba(0,0,0,.15)'}}>
-		<div style={{position: 'absolute', left: 22, top: 54, width: 70, height: 70, borderRadius: 36, background: '#d9d9de'}} />
-		<div style={{position: 'absolute', left: 0, bottom: -26, width: 0, height: 0, borderTop: '30px solid #fff', borderRight: '34px solid transparent'}} />
-		<div style={{fontSize: 24, color: '#8a8a8e', marginBottom: 6, whiteSpace: 'nowrap'}}>{lignes[0]}</div>
-		{lignes.slice(1).map((l, i) => <div key={i} style={{fontSize: 44, fontWeight: 700, color: '#161616', lineHeight: 1.2, whiteSpace: 'nowrap'}}>{l}</div>)}
+	<div style={{position: 'relative', background: '#fff', borderRadius: 20, padding: '36px 34px 26px 103px', fontFamily: 'Inter, sans-serif', boxShadow: '0 2px 10px rgba(0,0,0,.12)'}}>
+		<div style={{position: 'absolute', left: 21, top: 64, width: 63, height: 63, borderRadius: 32, background: '#dcdce0', overflow: 'hidden'}}>
+			<div style={{position: 'absolute', left: 17, top: 12, width: 29, height: 29, borderRadius: 15, border: '5px solid #fff', boxSizing: 'border-box'}} />
+			<div style={{position: 'absolute', left: 10, top: 44, width: 43, height: 30, borderRadius: '22px 22px 0 0', background: '#fff'}} />
+		</div>
+		<div style={{position: 'absolute', left: 0, bottom: -22, width: 0, height: 0, borderTop: '24px solid #fff', borderRight: '30px solid transparent'}} />
+		<div style={{fontSize: 27, color: '#8a8a8e', marginBottom: 4, whiteSpace: 'nowrap'}}>{lignes[0]}</div>
+		{lignes.slice(1).map((l, i) => <div key={i} style={{fontSize: 38, fontWeight: 700, color: '#111', lineHeight: '49px', whiteSpace: 'nowrap'}}>{l}</div>)}
 	</div>
 );
 
