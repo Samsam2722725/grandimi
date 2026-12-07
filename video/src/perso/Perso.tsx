@@ -6,13 +6,13 @@ import {AbsoluteFill, Audio, OffthreadVideo, CalculateMetadataFunction, continue
 
 type Mot = {m: string; t: number};
 type Ecran = {titre: string; gros: string; liste: string[]};
-type Clip = {src: string; de: number; vitesse?: number};
+type Clip = {src: string; de: number; vitesse?: number; suite?: boolean};
 type Ligne = {clip?: Clip; emoji?: string; ecran?: Ecran; texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
 type Timeline = {accroche?: string; partage?: string; fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
 export type PersoProps = {video: string; timeline?: Timeline};
 
 const FONT = 'Poppins';
-const OUTRO = 4; // secondes de carte finale
+const OUTRO = 0.4; // secondes de carte finale
 
 export const calculatePersoMetadata: CalculateMetadataFunction<PersoProps> = async ({props}) => {
 	const timeline: Timeline = await fetch(staticFile(`perso/${props.video}/timeline.json`)).then((r) => r.json());
@@ -360,7 +360,7 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 	const fl = f - Math.round(l.debut * fps);
 	const fin = L[L.length - 1].fin;
 	const parle = t < l.fin;
-	const boucle = t > fin + 0.15; // fin : le hook revient (boucle)
+	const boucle = false; // pas de carte de fin : la vidéo s'arrête avec la voix
 	// mots forts (au plus un par ligne, le premier trouvé)
 	const forts: number[] = [];
 	L.forEach((x) => { const m = x.mots.find((w) => MOTS_FORTS.test(w.m)); if (m) forts.push(m.t); });
@@ -376,6 +376,9 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 	const k = boucle ? 1 - k0 : quiz ? (debutMode === 0 ? 1 : k0) : 0;
 	const hx = interpolate(k, [0, 1], [540, 300]), hy = interpolate(k, [0, 1], [820, 860]), sc = interpolate(k, [0, 1], [0.86, 0.74]);
 	const tf = `translate(${hx - 540}px, ${hy - 470}px) scale(${sc})`;
+	let idxClip = idx;
+	while (idxClip > 0 && L[idxClip].clip?.suite) idxClip--;
+	const debutClip = L[idxClip];
 	const hook = timeline.accroche;
 	const hookVisible = hook && (t < 3.2 || boucle);
 	const hookS = t < 3.2 && !boucle ? (t < 2.9 ? spring({frame: f, fps, config: {damping: 12}}) : interpolate(t, [2.9, 3.2], [1, 0])) : boucle ? spring({frame: f - Math.round((fin + 0.15) * fps), fps, config: {damping: 12}}) : 0;
@@ -383,16 +386,16 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 		<AbsoluteFill style={{background: '#000'}}>
 			<Audio src={staticFile(`perso/${video}/voix.wav`)} />
 			<Sequence from={0} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.18} /></Sequence>
-			{L.map((x, i) => x.clip && i > 0 && (x.clip.src !== L[i - 1].clip?.src || x.clip.de !== L[i - 1].clip?.de) ? (
+			{L.map((x, i) => x.clip && !x.clip.suite && i > 0 && (x.clip.src !== L[i - 1].clip?.src || x.clip.de !== L[i - 1].clip?.de) ? (
 				<Sequence key={'w' + i} from={Math.max(0, Math.round(x.debut * fps) - 4)} durationInFrames={25}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.13} /></Sequence>) : null)}
 			{forts.map((x, i) => <Sequence key={'p' + i} from={Math.round(x * fps)} durationInFrames={15}><Audio src={staticFile('sfx/pop.wav')} volume={0.12} /></Sequence>)}
 			<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 50%'}}>
 				<Fond f={f} total={durationInFrames} lx={hx} ly={hy + 80} />
 				<div style={{position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)', maskImage: 'linear-gradient(to bottom, #000 64%, transparent 82%)'}}><Personnage f={f} ouv={parle && !boucle ? ouv : 0} emo={l.emotion} parle={parle} tf={tf} fort={fort} /></div>
 				{l.clip && (
-					<div style={{position: 'absolute', left: 750, top: 900, opacity: k, transform: `translate(-50%,-50%) translateX(${(1 - k) * 300}px) scale(${1 + 0.05 * Math.exp(-fl / 5)})`}}>
+					<div style={{position: 'absolute', left: 750, top: 900, opacity: k, transform: `translate(-50%,-50%) translateX(${(1 - k) * 300}px) scale(${1 + 0.05 * Math.exp(-(f - Math.round(debutClip.debut * fps)) / 5)})`}}>
 						<div style={{width: 380, height: 676, borderRadius: 48, border: '11px solid #15171c', overflow: 'hidden', background: '#000', boxShadow: '0 0 0 3px #3b3f48, 0 30px 70px rgba(0,0,0,0.55)'}}>
-							<Sequence from={Math.round(l.debut * fps)} layout="none"><OffthreadVideo key={idx} src={staticFile(`perso/${video}/clips/${l.clip.src}`)} startFrom={Math.round(l.clip.de * fps)} playbackRate={l.clip.vitesse ?? 1} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Sequence>
+							<Sequence from={Math.round(debutClip.debut * fps)} layout="none"><OffthreadVideo key={idxClip} src={staticFile(`perso/${video}/clips/${l.clip.src}`)} startFrom={Math.round(debutClip.clip!.de * fps)} playbackRate={debutClip.clip!.vitesse ?? 1} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Sequence>
 						</div>
 					</div>
 				)}
@@ -400,7 +403,7 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			{!boucle && <SousTitres lignes={L} t={t} />}
 			{hookVisible && (
 				<div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center', padding: '0 80px', boxSizing: 'border-box'}}>
-					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 76, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 22, padding: '14px 30px', display: 'inline-block', textTransform: 'uppercase',
+					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 54, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 22, padding: '14px 30px', display: 'inline-block', textTransform: 'uppercase',
 						boxShadow: '0 12px 40px rgba(0,0,0,0.45)', transform: `scale(${hookS})`}}>{hook}</span>
 				</div>
 			)}

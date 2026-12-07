@@ -12,8 +12,8 @@
    "visuel": "alerte",
    "emotion": "choc",
    "clip": {
-    "src": "c4.mp4",
-    "de": 2
+    "src": "c1.mp4",
+    "de": 0
    }
   },
   {
@@ -30,7 +30,8 @@
    },
    "clip": {
     "src": "c1.mp4",
-    "de": 0
+    "de": 0,
+    "suite": true
    }
   },
   {
