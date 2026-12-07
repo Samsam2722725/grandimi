@@ -120,6 +120,9 @@ export const ORDRE_ETAPES = [
   // Citation (Taller) avec le bouton « Analyser mes réponses » de l'ancien
   // écran « Il est temps de découvrir » (fusionnés le 21/11/2026).
   'citation-genetique',
+  // 25/11/2026 (Samuel : « exactement comme Talltry ») : le compte (e-mail +
+  // mot de passe) est créé AVANT le calcul, comme chez eux.
+  'creer-compte',
   'resultats-la',
 ]
 
@@ -185,6 +188,7 @@ export const TYPE_ETAPE = {
   'profil-croissance': 'affichage',
   'plus-que-genes': 'affichage',
   'citation-genetique': 'interstitielle',
+  'creer-compte': 'interstitielle',
   'decouvrir-potentiel': 'interstitielle',
   'resultats-la': 'interstitielle',
 }
@@ -2135,6 +2139,38 @@ export function CartesDuo({ options, valeur, onChoisir, label, symbole }) {
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+/* ---------- Sexe façon Talltry (25/11/2026, Samuel : « fais aussi style que eux ») ----------
+   Deux grandes cartes l'une sous l'autre, le mot à gauche, un buste qui
+   dépasse de la carte à droite. Leurs images sont des dessins d'anatomie : on
+   n'a pas le droit de les reprendre. Les nôtres ont été créées par ChatGPT à
+   partir d'un prompt de Claude (PROMPT-IMAGES-SEXE.md), à fond transparent,
+   réduites à 640 px dans public/sexe/. */
+export function CartesSexe({ valeur, onChoisir, label }) {
+  const options = [
+    { valeur: 'M', label: 'Garçon', image: '/sexe/sexe-garcon.webp' },
+    { valeur: 'F', label: 'Fille', image: '/sexe/sexe-fille.webp' },
+  ]
+  return (
+    <div className="sx" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.valeur}
+          type="button"
+          role="radio"
+          aria-checked={valeur === o.valeur}
+          className={'sx-carte' + (valeur === o.valeur ? ' is-selected' : '')}
+          onClick={() => onChoisir(o.valeur)}
+        >
+          <span className="sx-mot">{o.label}</span>
+          <span className="sx-figure">
+            <img src={o.image} alt="" width="640" height="640" decoding="async" />
+          </span>
+        </button>
+      ))}
     </div>
   )
 }
