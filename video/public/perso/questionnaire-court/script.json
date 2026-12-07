@@ -1,0 +1,121 @@
+{
+ "lignes": [
+  {
+   "texte": "Vous m'avez tous demandé comment atteindre sa taille maximale, comme je vous l'avais dit sur une précédente vidéo.",
+   "dit": "Vous m'avez tous demandé comment atteindre sa taille maximale, comme je vous l'avais dit sur une précédente vidéo.",
+   "visuel": "commentaire",
+   "emotion": "serieux"
+  },
+  {
+   "texte": "Aujourd'hui je vous montre direct comment faire, avec quel site.",
+   "dit": "Aujourd'hui je vous montre direct comment faire, avec quel site.",
+   "visuel": "alerte",
+   "emotion": "choc"
+  },
+  {
+   "texte": "Donc le site c'est grandimi.com.",
+   "dit": "Donc le site c'est grandimi point com.",
+   "visuel": "ecran",
+   "emotion": "sourire",
+   "ecran": {
+    "titre": "grandimi.com",
+    "gros": "",
+    "liste": [
+     "Calcule ta taille finale"
+    ]
+   }
+  },
+  {
+   "texte": "Donc tu arrives au début, t'as un petit questionnaire : quelle taille tu veux faire plus tard.",
+   "dit": "Donc tu arrives au début, t'as un petit questionnaire : quelle taille tu veux faire plus tard.",
+   "visuel": "ecran",
+   "emotion": "serieux",
+   "ecran": {
+    "titre": "Quelle taille tu veux faire ?",
+    "gros": "1m85",
+    "liste": []
+   }
+  },
+  {
+   "texte": "Donc moi je crois que j'avais mis aux alentours d'1m85, donc on va mettre pareil.",
+   "dit": "Donc moi je crois que j'avais mis aux alentours d'un mètre quatre-vingt-cinq, donc on va mettre pareil.",
+   "visuel": "ecran",
+   "emotion": "malin",
+   "ecran": {
+    "titre": "Quelle taille tu veux faire ?",
+    "gros": "1m85",
+    "liste": [
+     "✓ Suivant"
+    ]
+   }
+  },
+  {
+   "texte": "Après hop, un petit questionnaire avec quelques informations à rentrer sur vous.",
+   "dit": "Après hop, un petit questionnaire avec quelques informations à rentrer sur vous.",
+   "visuel": "ecran",
+   "emotion": "serieux",
+   "ecran": {
+    "titre": "Taille et poids",
+    "gros": "",
+    "liste": [
+     "Âge",
+     "Taille",
+     "Poids"
+    ]
+   }
+  },
+  {
+   "texte": "T'as la taille des parents.",
+   "dit": "T'as la taille des parents.",
+   "visuel": "ecran",
+   "emotion": "serieux",
+   "ecran": {
+    "titre": "Taille des parents",
+    "gros": "",
+    "liste": [
+     "Père",
+     "Mère",
+     "Je ne sais pas"
+    ]
+   }
+  },
+  {
+   "texte": "Hop, ensuite séances posture, c'est hyper important : ça va déterminer vos jours de repos et les jours où vous allez faire des étirements.",
+   "dit": "Hop, ensuite séances posture, c'est hyper important : ça va déterminer vos jours de repos et les jours où vous allez faire des étirements.",
+   "visuel": "ecran",
+   "emotion": "choc",
+   "ecran": {
+    "titre": "Séances posture par semaine",
+    "gros": "5",
+    "liste": []
+   }
+  },
+  {
+   "texte": "Et les étirements frère, ça fait 80 % du truc.",
+   "dit": "Et les étirements frère, ça fait quatre-vingts pour cent du truc.",
+   "visuel": "ecran",
+   "emotion": "malin",
+   "ecran": {
+    "titre": "Étirements",
+    "gros": "80 %",
+    "liste": []
+   }
+  },
+  {
+   "texte": "Ensuite hop, et là les gars, vous créez une routine de A à Z, et c'est exactement ce que j'aurais voulu avoir.",
+   "dit": "Ensuite hop, et là les gars, vous créez une routine de A à Z, et c'est exactement ce que j'aurais voulu avoir.",
+   "visuel": "ecran",
+   "emotion": "sourire",
+   "ecran": {
+    "titre": "Ta routine",
+    "gros": "",
+    "liste": [
+     "Lun · Étirements",
+     "Mar · Posture",
+     "Mer · Repos",
+     "Jeu · Étirements"
+    ]
+   }
+  }
+ ]
+}

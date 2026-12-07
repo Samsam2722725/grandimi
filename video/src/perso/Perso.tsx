@@ -7,11 +7,11 @@ import {AbsoluteFill, Audio, CalculateMetadataFunction, continueRender, delayRen
 type Mot = {m: string; t: number};
 type Ecran = {titre: string; gros: string; liste: string[]};
 type Ligne = {ecran?: Ecran; texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
-type Timeline = {fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
+type Timeline = {accroche?: string; partage?: string; fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
 export type PersoProps = {video: string; timeline?: Timeline};
 
 const FONT = 'Poppins';
-const OUTRO = 2.2; // secondes de carte finale
+const OUTRO = 2.6; // secondes de carte finale
 
 export const calculatePersoMetadata: CalculateMetadataFunction<PersoProps> = async ({props}) => {
 	const timeline: Timeline = await fetch(staticFile(`perso/${props.video}/timeline.json`)).then((r) => r.json());
@@ -403,13 +403,23 @@ export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
 			{outro && (
 				<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', background: `rgba(10,8,25,${interpolate(t - fin, [0.2, 0.6], [0, 0.85], {extrapolateRight: 'clamp'})})`}}>
 					<div style={{fontFamily: FONT, fontWeight: 800, color: '#fff', fontSize: 96, transform: `scale(${spring({frame: f - Math.round((fin + 0.3) * fps), fps})})`, textAlign: 'center'}}>
-						<div style={{fontSize: 54, marginBottom: 20}}>Calcule ta taille finale</div>
+						<div style={{fontSize: 58, marginBottom: 30, padding: '0 60px', textTransform: 'uppercase'}}>{timeline.accroche ?? 'Calcule ta taille finale'}</div>
 						<div style={{background: 'linear-gradient(90deg,#7c3aed,#c084fc)', borderRadius: 40, padding: '20px 50px'}}>grandimi.com</div>
 					</div>
 				</AbsoluteFill>
 			)}
 			{/* petit rappel du lien en bas pendant toute la vidéo */}
-			{!outro && <div style={{position: 'absolute', top: 110, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 40, color: '#fff', opacity: 0.85, textShadow: '0 3px 10px #000'}}>grandimi.com</div>}
+			{timeline.accroche && t < 3 && (
+				<div style={{position: 'absolute', top: 70, width: '100%', textAlign: 'center', padding: '0 70px', boxSizing: 'border-box'}}>
+					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 72, lineHeight: 1.15, color: '#111', background: '#fff', borderRadius: 24, padding: '10px 26px', display: 'inline-block', textTransform: 'uppercase',
+						boxShadow: '0 12px 40px rgba(0,0,0,0.5)', transform: `scale(${t < 2.7 ? 1 : interpolate(t, [2.7, 3], [1, 0])}) rotate(-2deg)`}}>{timeline.accroche}</span>
+				</div>
+			)}
+			{outro && timeline.partage && (
+				<div style={{position: 'absolute', top: 1260, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 46, color: '#facc15', padding: '0 80px', boxSizing: 'border-box',
+					opacity: interpolate(t - fin, [0.6, 0.9], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>{timeline.partage}</div>
+			)}
+			{!outro && !(timeline.accroche && t < 3) && <div style={{position: 'absolute', top: 110, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 40, color: '#fff', opacity: 0.85, textShadow: '0 3px 10px #000'}}>grandimi.com</div>}
 			<div style={{display: 'none'}}>{durationInFrames}</div>
 		</AbsoluteFill>
 	);
