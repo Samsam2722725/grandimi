@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowUp, CalendarCheck, Ruler, Settings, TrendingUp, User } from 'lucide-react';
+import { ArrowUp, CalendarCheck, Ruler, Settings, TrendingUp, User, Users } from 'lucide-react';
 import Spinner from '../components/Spinner';
 /* funnel.css porte les jetons `--funnel-*` sur la classe `.night` : sans lui,
    le skin sombre plus bas dans growth-plan.css n'a aucune valeur à résoudre. */
@@ -53,6 +53,15 @@ import {
   seanceLibre,
 } from '../components/ui/parcours';
 import { MonteeEnGamme } from '../components/ui/montee-en-gamme';
+import { Coach } from '../components/ui/coach';
+import { Communaute } from '../components/ui/communaute';
+import { sourceServeur } from '../lib/communaute-api';
+import { creerSourceLocale } from '../lib/communaute-test';
+
+/* Où la Communauté prend ses posts : toujours le serveur sur le site publié ; en
+   développement, la fausse communauté (posts d'exemple, rien n'est enregistré),
+   sauf si VITE_COMMUNAUTE_SERVEUR est posée pour tester contre un vrai serveur. */
+const SOURCE_COMMUNAUTE = import.meta.env.PROD || import.meta.env.VITE_COMMUNAUTE_SERVEUR ? sourceServeur : creerSourceLocale();
 
 // Date au format YYYY-MM-DD dans le fuseau local (pas toISOString, qui
 // bascule sur UTC et peut donner la veille ou le lendemain selon l'heure).
@@ -501,10 +510,16 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
   const ETIQUETTE = { exercices: 'Exercice', nutrition: 'Nutrition', sommeil: 'Sommeil' };
 
   // La barre du bas de Taller : taille, grandir, routine (et le compte).
+  /* L'onglet Communauté : visible en développement ; sur le site publié,
+     seulement quand VITE_COMMUNAUTE=1 est dans .env.production. On ne l'y met
+     qu'au moment de « publie », APRÈS la migration 013 dans Supabase et le
+     serveur déployé : sinon l'onglet s'ouvrirait sur une erreur. */
+  const COMMUNAUTE_ACTIVE = import.meta.env.DEV || import.meta.env.VITE_COMMUNAUTE === '1';
   const NAV = [
     { cle: 'taille', libelle: 'Taille', Icone: Ruler },
     { cle: 'grandir', libelle: 'Grandir', Icone: TrendingUp },
     { cle: 'routine', libelle: 'Routine', Icone: CalendarCheck },
+    ...(COMMUNAUTE_ACTIVE ? [{ cle: 'communaute', libelle: 'Forum', Icone: Users }] : []),
     { cle: 'compte', libelle: 'Compte', Icone: User },
   ];
 
@@ -589,6 +604,27 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
       detail: `${coucher ? `Au lit à ${coucher}, à la même heure chaque soir (week-end compris, à 30 min près). ` : 'Au lit à la même heure chaque soir, week-end compris. '}8 h, c’est le minimum qui compte. À ton âge, le mieux est 9 h : avance ton coucher de 30 minutes à la fois. C’est la nuit que tu grandis : c’est le geste le plus important de la liste.`,
     },
   ];
+  /* Ce que le Coach sait de lui : son âge, son sommeil, ses points faibles,
+     ses objectifs du plan. Jamais son nom ni son e-mail. */
+  const plage = predictionData.confidence_range || {};
+  const profilCoach = {
+    age: Number(predictionData.age) || undefined,
+    sexe: predictionData.sex,
+    taille: Number(predictionData.current_height_cm) || undefined,
+    predite: Number(predictionData.predicted_height_cm) || undefined,
+    potentiel: Number(predictionData.potential_height_cm) || undefined,
+    score: scoreHabitudes(predictionData),
+    min: Number(plage.min) || undefined,
+    max: Number(plage.max) || undefined,
+    sommeil: Number(predictionData.sleep_hours_per_night) || undefined,
+    faibles: pointsFaibles(predictionData, 7),
+    coucher: plan.sleep?.bedtime,
+    reveil: plan.sleep?.waketime,
+    proteines: Number(plan.nutrition?.protein_g) || undefined,
+    calcium: Number(plan.nutrition?.calcium_mg) || undefined,
+    jour: jourAccueil,
+    serie: serieEnCours,
+  };
   const ligneFaite = (t) => (t.repas ? repasTousFaits : completedKeys.has(t.key));
   const nbRoutine = ROUTINE.length + 1;
   const faitesRoutine = ROUTINE.filter(ligneFaite).length + (aujourdhuiFait ? 1 : 0);
@@ -712,6 +748,10 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
               <RepasDuJour plan={plan} prediction={predictionData} regime={prefs.regime || 'tout'} completedKeys={completedKeys} basculerMange={basculerTache} />
             )}
           </section>
+        )}
+
+        {activeTab === 'communaute' && COMMUNAUTE_ACTIVE && (
+          <Communaute source={SOURCE_COMMUNAUTE} profil={{ taille: profilCoach.taille, jour: profilCoach.jour }} onReglages={() => setReglagesOuverts(true)} />
         )}
 
         {activeTab === 'routine' && (
@@ -840,8 +880,14 @@ function GrowthPlanPage({ predictionData, onBackHome, onGoToAccount, onMiseAJour
 
       {monteeOuverte && <MonteeEnGamme predictionData={predictionData} onFermer={() => setMonteeOuverte(false)} />}
 
+      {/* Le Coach Grandimi : le bouton rond de la Routine et de Grandir, comme le Taller Coach. */}
+      <Coach
+        profil={profilCoach}
+        visible={(activeTab === 'routine' || activeTab === 'grandir') && !seanceOuverte && !seanceParcours && !fiche && !reglagesOuverts && !monteeOuverte}
+      />
+
       {/* Barre du bas, au pouce, comme une appli. */}
-      <nav className="app-nav" aria-label="Navigation">
+      <nav className={`app-nav ${NAV.length > 4 ? 'app-nav--5' : ''}`} aria-label="Navigation">
         {NAV.map(({ cle, libelle, Icone }) => (
           <button
             key={cle}

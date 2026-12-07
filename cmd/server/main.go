@@ -74,6 +74,21 @@ func main() {
 		   de resiliation) et leur avis. Plafonne : une reponse humaine
 		   par heure suffit largement, une boucle non. */
 		paye.POST("/retours", api.RateLimit(20, time.Hour), api.EnregistrerRetour)
+
+		/* La communaute : forum entre abonnes, pour des mineurs. Le filtre
+		   de contenu, les plafonds par jour (5 posts, 20 reponses) et le
+		   blocage des auteurs sont verifies ICI, pas dans l appli (voir
+		   internal/api/communaute_handlers.go). Les routes qui ecrivent ont
+		   en plus un plafond par IP, large : un wifi de lycee partage une
+		   adresse entre beaucoup d eleves. */
+		paye.GET("/communaute/posts", api.ListerPostsCommunaute)
+		paye.GET("/communaute/posts/:id", api.LirePostCommunaute)
+		paye.POST("/communaute/posts", api.RateLimit(120, time.Hour), api.CreerPostCommunaute)
+		paye.DELETE("/communaute/posts/:id", api.SupprimerPostCommunaute)
+		paye.POST("/communaute/posts/:id/reponses", api.RateLimit(300, time.Hour), api.CreerReponseCommunaute)
+		paye.POST("/communaute/posts/:id/aimer", api.RateLimit(600, time.Hour), api.AimerPostCommunaute)
+		paye.POST("/communaute/posts/:id/signaler", api.RateLimit(120, time.Hour), api.SignalerPostCommunaute)
+		paye.POST("/communaute/reponses/:id/signaler", api.RateLimit(120, time.Hour), api.SignalerReponseCommunaute)
 	}
 
 	/* Auth — débit limité : sans plafond, un mot de passe se teste en
@@ -137,6 +152,10 @@ func main() {
 	   Voir internal/api/tunnel_rapport.go. */
 	router.GET("/api/v1/tunnel/rapport", api.PageRapportTunnel)
 
+	// La page de moderation de la communaute : meme principe, aucune donnee
+	// dedans, tout passe par /api/admin/communaute/* (ADMIN_TOKEN).
+	router.GET("/api/v1/communaute/moderation", api.PageModerationCommunaute)
+
 	/* Routes portant des données personnelles : session obligatoire.
 	   Elles répondaient auparavant à un ?user_id= ou ?email= arbitraire,
 	   sans authentification. */
@@ -196,6 +215,12 @@ func main() {
 		   sans trafic, et un ticker ne tournerait donc jamais la nuit.
 		   Rejouable sans risque de doublon (cf. email_handlers.go). */
 		admin.POST("/relances/j30", api.LancerRelancesJ30)
+
+		// Moderation de la communaute : ce qui a ete signale, masquer ou
+		// rendre visible, bloquer un auteur. Page : /api/v1/communaute/moderation.
+		admin.GET("/communaute/signales", api.AdminSignalesCommunaute)
+		admin.POST("/communaute/masquer", api.AdminMasquerCommunaute)
+		admin.POST("/communaute/bloquer", api.AdminBloquerCommunaute)
 	}
 
 	router.Run(":" + port)
