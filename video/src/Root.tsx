@@ -2,6 +2,7 @@ import {Composition} from 'remotion';
 import {calculateTexteAnimeMetadata, TexteAnime, TexteAnimeProps} from './texte-anime/TexteAnime';
 import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode';
 import {Video} from './Video';
+import {calculatePersoMetadata, Perso, PersoProps} from './perso/Perso';
 import timeline from './timeline.json';
 
 export const Root: React.FC = () => (
@@ -38,5 +39,8 @@ export const Root: React.FC = () => (
 			width={1080}
 			height={1920}
 		/>
+		{/* Personnage animé qui parle : public/perso/<video>/ (scripts/perso_voix.py). */}
+		<Composition id="Perso" component={Perso} calculateMetadata={calculatePersoMetadata}
+			defaultProps={{video: 'erreurs'} as PersoProps} durationInFrames={1} fps={30} width={1080} height={1920} />
 	</>
 );

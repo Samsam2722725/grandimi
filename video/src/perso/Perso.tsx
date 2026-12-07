@@ -1,0 +1,354 @@
+// Personnage animé qui parle (2D, SVG) : bouche synchronisée sur la voix, clignements,
+// sourcils, balancement de tête, respiration, sous-titres mot par mot, objets qui apparaissent.
+// Données : public/perso/<id>/timeline.json + voix.wav (scripts/perso_voix.py).
+import React, {useEffect, useState} from 'react';
+import {AbsoluteFill, Audio, CalculateMetadataFunction, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+
+type Mot = {m: string; t: number};
+type Ligne = {texte: string; visuel: string; emotion: string; numero?: string; debut: number; fin: number; mots: Mot[]};
+type Timeline = {fps: number; frames: number; bouche: number[]; lignes: Ligne[]};
+export type PersoProps = {video: string; timeline?: Timeline};
+
+const FONT = 'Poppins';
+const OUTRO = 2.2; // secondes de carte finale
+
+export const calculatePersoMetadata: CalculateMetadataFunction<PersoProps> = async ({props}) => {
+	const timeline: Timeline = await fetch(staticFile(`perso/${props.video}/timeline.json`)).then((r) => r.json());
+	const fin = timeline.lignes[timeline.lignes.length - 1].fin;
+	return {durationInFrames: Math.ceil((fin + OUTRO) * timeline.fps), props: {...props, timeline}};
+};
+
+const useFonts = () => {
+	const [h] = useState(() => delayRender('fonts'));
+	useEffect(() => {
+		const f = [
+			new FontFace(FONT, `url(${staticFile('fonts/poppins-latin-700-normal.woff2')})`, {weight: '700'}),
+			new FontFace(FONT, `url(${staticFile('fonts/poppins-latin-800-normal.woff2')})`, {weight: '800'}),
+		];
+		Promise.all(f.map((x) => x.load())).then((l) => {
+			l.forEach((x) => document.fonts.add(x));
+			continueRender(h);
+		});
+	}, [h]);
+};
+
+// bruit doux déterministe
+const n = (x: number, s = 1) => Math.sin(x * 1.3 + s) * 0.5 + Math.sin(x * 0.71 + s * 2.1) * 0.3 + Math.sin(x * 2.3 + s * 0.4) * 0.2;
+
+const Fond: React.FC<{f: number}> = ({f}) => {
+	const etoiles = Array.from({length: 40}, (_, i) => ({x: (i * 397) % 1080, y: (i * 211) % 900, r: 1 + (i % 3)}));
+	return (
+		<AbsoluteFill>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<defs>
+					<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stopColor="#0b1030" />
+						<stop offset="0.45" stopColor="#2b2a5e" />
+						<stop offset="0.68" stopColor="#7a4a78" />
+						<stop offset="0.82" stopColor="#e07a4f" />
+						<stop offset="1" stopColor="#f6b25e" />
+					</linearGradient>
+					<radialGradient id="soleil" cx="0.5" cy="0.5" r="0.5">
+						<stop offset="0" stopColor="#ffd98a" stopOpacity="0.9" />
+						<stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
+					</radialGradient>
+				</defs>
+				<rect width={1080} height={1920} fill="url(#ciel)" />
+				{etoiles.map((e, i) => (
+					<circle key={i} cx={e.x} cy={e.y} r={e.r} fill="#fff" opacity={0.25 + 0.35 * (0.5 + 0.5 * Math.sin(f / 9 + i))} />
+				))}
+				<circle cx={780 + f * 0.05} cy={1420} r={420} fill="url(#soleil)" />
+				<path d={`M0 ${1500 + n(f / 200) * 6} Q 270 1400 540 1470 T 1080 1430 L1080 1920 L0 1920Z`} fill="#3a2440" opacity={0.85} />
+				<path d="M0 1600 Q 300 1520 620 1590 T 1080 1560 L1080 1920 L0 1920Z" fill="#1d1328" />
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+const EMO: Record<string, {sourcil: number; inclin: number; largeur: number; coin: number}> = {
+	serieux: {sourcil: -6, inclin: 8, largeur: 1, coin: 0},
+	choc: {sourcil: -22, inclin: -4, largeur: 0.85, coin: -4},
+	malin: {sourcil: -10, inclin: 14, largeur: 1.1, coin: 8},
+	sourire: {sourcil: -12, inclin: 0, largeur: 1.25, coin: 14},
+};
+
+const Personnage: React.FC<{f: number; ouv: number; emo: string; parle: boolean}> = ({f, ouv, emo, parle}) => {
+	const e = EMO[emo] ?? EMO.serieux;
+	// clignement : toutes les ~2-4 s, durée 4 images
+	const cycles = [0, 71, 150, 196, 290, 371, 420, 530, 611, 690, 744, 840, 930];
+	const dt = Math.min(...cycles.map((c) => {
+		const d = (f % 960) - c;
+		return d >= 0 ? d : 999;
+	}));
+	const blink = dt < 5 ? [0.3, 0.05, 0.05, 0.4, 1][dt] : 1;
+	const bob = n(f / 14) * (parle ? 3.2 : 1.2) + ouv * 2.5;
+	const tilt = n(f / 30, 3) * 3 + e.inclin * 0.15;
+	const respire = Math.sin(f / 22) * 6;
+	const regard = n(f / 45, 5) * 6;
+	const bouche = 6 + ouv * 46;
+	const lw = 58 * e.largeur;
+	const skin = '#e9b48f', skinD = '#c98d6c', hair = '#24160f';
+	const boucles = Array.from({length: 26}, (_, i) => {
+		const a = Math.PI * (1.05 + (i / 25) * 0.9);
+		return {x: Math.cos(a) * (175 + (i % 3) * 12), y: -40 + Math.sin(a) * (165 + (i % 2) * 18), r: 46 + (i % 4) * 7};
+	});
+	return (
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+			<defs>
+				<radialGradient id="peau" cx="0.45" cy="0.4" r="0.7">
+					<stop offset="0" stopColor="#f3c6a3" />
+					<stop offset="1" stopColor={skin} />
+				</radialGradient>
+				<linearGradient id="sweat" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#2a2a33" />
+					<stop offset="1" stopColor="#121218" />
+				</linearGradient>
+				<linearGradient id="rim" x1="1" y1="0" x2="0" y2="0">
+					<stop offset="0" stopColor="#ffb36b" stopOpacity="0.25" />
+					<stop offset="0.35" stopColor="#ffb36b" stopOpacity="0" />
+				</linearGradient>
+			</defs>
+			{/* torse */}
+			<g transform={`translate(540 ${1560 - respire * 0.3}) scale(1 ${1 + respire / 900})`}>
+				<path d="M-430 420 C-420 120 -300 40 -150 10 L150 10 C300 40 420 120 430 420Z" fill="url(#sweat)" />
+				<path d="M-430 420 C-420 120 -300 40 -150 10 L150 10 C300 40 420 120 430 420Z" fill="url(#rim)" />
+				{/* capuche */}
+				<path d="M-230 40 C-250 -60 -150 -120 0 -110 C150 -120 250 -60 230 40 C150 90 -150 90 -230 40Z" fill="#cfd0d6" />
+				<path d="M-160 30 C-120 70 120 70 160 30" stroke="#9fa0a8" strokeWidth={10} fill="none" />
+				<line x1={-60} y1={70} x2={-70} y2={230} stroke="#e6e6ea" strokeWidth={8} strokeLinecap="round" />
+				<line x1={60} y1={70} x2={70} y2={230} stroke="#e6e6ea" strokeWidth={8} strokeLinecap="round" />
+			</g>
+			{/* tête */}
+			<g transform={`translate(${540 + n(f / 40, 9) * 6} ${1150 + bob - respire * 0.4}) rotate(${tilt})`}>
+				<rect x={-60} y={150} width={120} height={160} rx={40} fill={skinD} />
+				{/* cheveux arrière */}
+				{boucles.map((b, i) => <circle key={i} cx={b.x} cy={b.y + 20} r={b.r} fill={hair} />)}
+				<ellipse cx={-178} cy={40} rx={30} ry={46} fill={skinD} />
+				<ellipse cx={178} cy={40} rx={30} ry={46} fill={skinD} />
+				<path d="M-170 -60 C-175 120 -110 225 0 235 C110 225 175 120 170 -60 C150 -170 -150 -170 -170 -60Z" fill="url(#peau)" />
+				{/* lumière de contre-jour */}
+				<path d="M150 -60 C170 60 140 170 60 220" stroke="#ffc38a" strokeWidth={10} fill="none" opacity={0.6} />
+				{/* joues */}
+				<ellipse cx={-105} cy={95} rx={34} ry={20} fill="#e88f7a" opacity={0.35} />
+				<ellipse cx={105} cy={95} rx={34} ry={20} fill="#e88f7a" opacity={0.35} />
+				{/* yeux */}
+				{[-68, 68].map((x) => (
+					<g key={x} transform={`translate(${x} 20) scale(1 ${blink})`}>
+						<ellipse cx={0} cy={0} rx={30} ry={24} fill="#fff" />
+						<circle cx={regard} cy={2} r={16} fill="#4a2e1c" />
+						<circle cx={regard} cy={2} r={8} fill="#120b07" />
+						<circle cx={regard + 6} cy={-5} r={5} fill="#fff" />
+						<path d="M-32 -4 C-20 -26 20 -26 32 -4" stroke="#1a100b" strokeWidth={6} fill="none" />
+					</g>
+				))}
+				{/* sourcils */}
+				{[-1, 1].map((s) => (
+					<path key={s}
+						d={`M${s * 40} ${-38 + e.sourcil - ouv * 6} Q ${s * 70} ${-52 + e.sourcil - ouv * 8} ${s * 102} ${-36 + e.sourcil * 0.4}`}
+						stroke={hair} strokeWidth={14} strokeLinecap="round" fill="none" />
+				))}
+				{/* nez */}
+				<path d="M0 40 C-6 75 -22 92 -8 100 C0 104 10 102 18 96" stroke={skinD} strokeWidth={6} fill="none" strokeLinecap="round" />
+				{/* bouche */}
+				<g transform="translate(0 150)">
+					<path d={`M${-lw} ${-e.coin} Q 0 ${bouche + 10} ${lw} ${-e.coin} Q 0 ${-6 + ouv * 4} ${-lw} ${-e.coin}Z`} fill="#5a1f22" />
+					{ouv > 0.25 && <path d={`M${-lw * 0.7} ${-e.coin * 0.6 + 2} Q 0 ${8} ${lw * 0.7} ${-e.coin * 0.6 + 2}`} stroke="#fff" strokeWidth={9} fill="none" />}
+					{ouv > 0.45 && <ellipse cx={0} cy={bouche * 0.7} rx={lw * 0.45} ry={bouche * 0.22} fill="#d4626a" />}
+					<path d={`M${-lw} ${-e.coin} Q 0 ${-6 + ouv * 4} ${lw} ${-e.coin}`} stroke="#8a3b3a" strokeWidth={5} fill="none" />
+				</g>
+				{/* frange bouclée */}
+				{Array.from({length: 9}, (_, i) => (
+					<circle key={i} cx={-150 + i * 37} cy={-120 + Math.abs(i - 4) * 8 + n(f / 25, i) * 2} r={42 - Math.abs(i - 4) * 2} fill={hair} />
+				))}
+			</g>
+		</svg>
+	);
+};
+
+const Pop: React.FC<{children: React.ReactNode; x: number; y: number; f: number; rot?: number}> = ({children, x, y, f, rot = 0}) => {
+	const {fps} = useVideoConfig();
+	const s = spring({frame: f, fps, config: {damping: 9, stiffness: 160}});
+	const flot = Math.sin(f / 12) * 8;
+	return (
+		<div style={{position: 'absolute', left: x, top: y + flot, transform: `translate(-50%,-50%) scale(${s}) rotate(${rot + Math.sin(f / 18) * 3}deg)`}}>
+			{children}
+		</div>
+	);
+};
+
+const carte = (c: React.ReactNode, w = 300) => (
+	<div style={{width: w, padding: 24, borderRadius: 36, background: 'rgba(255,255,255,0.96)', boxShadow: '0 20px 50px rgba(0,0,0,0.45)', fontFamily: FONT, fontWeight: 800, textAlign: 'center', color: '#1b1530'}}>{c}</div>
+);
+
+const Visuel: React.FC<{v: string; f: number}> = ({v, f}) => {
+	if (v === 'toise') {
+		const h = interpolate(f, [8, 50], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+		return (
+			<Pop x={880} y={820} f={f} rot={4}>
+				<svg width={200} height={520} viewBox="0 0 200 520">
+					<rect x={70} y={0} width={60} height={520} rx={12} fill="#f4e6c8" stroke="#8a6a3a" strokeWidth={4} />
+					{Array.from({length: 26}, (_, i) => <line key={i} x1={70} y1={10 + i * 20} x2={i % 5 ? 95 : 115} y2={10 + i * 20} stroke="#8a6a3a" strokeWidth={4} />)}
+					<rect x={40} y={430 - h * 260} width={120} height={16} rx={6} fill="#8b5cf6" />
+					<text x={100} y={400 - h * 260} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={48} fill="#a3e635" stroke="#14301a" strokeWidth={3}>+{Math.round(h * 5)} cm</text>
+				</svg>
+			</Pop>
+		);
+	}
+	if (v === 'alerte')
+		return (
+			<Pop x={540} y={860} f={f}>
+				<svg width={260} height={230} viewBox="0 0 260 230">
+					<path d="M130 10 L250 220 L10 220Z" fill="#ffcc00" stroke="#1a1a1a" strokeWidth={10} strokeLinejoin="round" />
+					<text x={130} y={195} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={150} fill="#1a1a1a">!</text>
+				</svg>
+			</Pop>
+		);
+	if (v === 'lit')
+		return (
+			<Pop x={850} y={830} f={f} rot={-5}>
+				{carte(<>
+					<svg width={220} height={110} viewBox="0 0 220 110">
+						<rect x={10} y={50} width={200} height={40} rx={10} fill="#6d5bd0" />
+						<rect x={10} y={20} width={20} height={85} rx={6} fill="#4b3a9e" />
+						<rect x={36} y={32} width={60} height={26} rx={12} fill="#fff" stroke="#ccc" strokeWidth={3} />
+						<text x={160} y={38} fontFamily={FONT} fontWeight={800} fontSize={34} fill="#6d5bd0">Z z</text>
+					</svg>
+					<div style={{fontSize: 46, color: interpolate(f % 40, [0, 20, 40], [0, 1, 0]) > 0.5 ? '#e11d48' : '#1b1530'}}>&lt; 8 h</div>
+				</>, 280)}
+			</Pop>
+		);
+	if (v === 'dos') {
+		const c = interpolate(Math.sin(f / 10), [-1, 1], [0, 1]);
+		return (
+			<Pop x={860} y={820} f={f}>
+				{carte(<>
+					<svg width={220} height={240} viewBox="0 0 220 240">
+						<circle cx={70 + c * 40} cy={40} r={26} fill="#1b1530" />
+						<path d={`M${70 + c * 40} 66 Q ${70 - c * 10} 140 90 220`} stroke="#1b1530" strokeWidth={16} fill="none" strokeLinecap="round" />
+						<line x1={170} y1={20} x2={170} y2={230} stroke="#22c55e" strokeWidth={6} strokeDasharray="12 10" />
+					</svg>
+					<div style={{fontSize: 44, color: '#e11d48'}}>-3 cm</div>
+				</>, 280)}
+			</Pop>
+		);
+	}
+	if (v === 'assiette')
+		return (
+			<Pop x={850} y={830} f={f} rot={6}>
+				{carte(<>
+					<svg width={230} height={150} viewBox="0 0 230 150">
+						<ellipse cx={115} cy={80} rx={105} ry={62} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={6} />
+						<ellipse cx={80} cy={75} rx={30} ry={22} fill="#fff" />
+						<circle cx={80} cy={75} r={12} fill="#fbbf24" />
+						<path d="M120 60 q40 -20 60 10 q10 30 -30 35 q-40 0 -30 -45Z" fill="#c2703d" />
+						<rect x={110} y={95} width={50} height={14} rx={7} fill="#e5d3b3" />
+					</svg>
+					<div style={{fontSize: 38}}>Protéines</div>
+				</>, 290)}
+			</Pop>
+		);
+	if (v === 'telephone') {
+		const p = interpolate(f, [10, 90], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+		return (
+			<Pop x={840} y={860} f={f} rot={-6}>
+				<div style={{width: 300, height: 560, borderRadius: 48, background: '#0d0b18', border: '10px solid #2b2840', boxShadow: '0 0 60px rgba(139,92,246,0.7)', fontFamily: FONT, color: '#fff', textAlign: 'center', padding: '50px 20px', boxSizing: 'border-box'}}>
+					<div style={{fontWeight: 800, fontSize: 30}}>Ta taille finale</div>
+					<div style={{fontWeight: 800, fontSize: 84, color: '#a78bfa', marginTop: 40}}>{p < 1 ? '…' : '?'}</div>
+					<div style={{height: 18, borderRadius: 9, background: '#2b2840', marginTop: 40, overflow: 'hidden'}}>
+						<div style={{width: `${p * 100}%`, height: '100%', background: 'linear-gradient(90deg,#7c3aed,#c084fc)'}} />
+					</div>
+					<div style={{fontWeight: 700, fontSize: 24, marginTop: 14}}>Analyse… {Math.round(p * 100)} %</div>
+					<div style={{fontWeight: 700, fontSize: 22, marginTop: 150, opacity: 0.8}}>grandimi.com</div>
+				</div>
+			</Pop>
+		);
+	}
+	if (v === 'commentaire')
+		return (
+			<Pop x={540} y={860} f={f}>
+				<div style={{display: 'flex', gap: 18, alignItems: 'center', background: '#fff', borderRadius: 30, padding: '20px 30px', fontFamily: FONT, boxShadow: '0 20px 50px rgba(0,0,0,0.45)'}}>
+					<div style={{width: 70, height: 70, borderRadius: 35, background: 'linear-gradient(135deg,#8b5cf6,#ec4899)'}} />
+					<div>
+						<div style={{fontWeight: 700, fontSize: 26, color: '#888'}}>toi</div>
+						<div style={{fontWeight: 800, fontSize: 36, color: '#111'}}>15 ans · parents 1m80 / 1m65</div>
+					</div>
+				</div>
+			</Pop>
+		);
+	return null;
+};
+
+const SousTitres: React.FC<{l: Ligne; t: number}> = ({l, t}) => {
+	// groupes de 3 mots
+	const groupes: Mot[][] = [];
+	l.mots.forEach((m, i) => (i % 3 === 0 ? groupes.push([m]) : groupes[groupes.length - 1].push(m)));
+	const g = [...groupes].reverse().find((x) => x[0].t <= t) ?? groupes[0];
+	const debut = g[0].t;
+	const s = Math.min(1, (t - debut) / 0.12);
+	return (
+		<div style={{position: 'absolute', top: 380, width: '100%', textAlign: 'center', padding: '0 60px', boxSizing: 'border-box', transform: `scale(${0.85 + 0.15 * s})`}}>
+			{g.map((m, i) => {
+				const actif = m.t <= t;
+				const cle = /\d|cm|erreurs|croissance|protéines|grandimi|commentaire|voûté|personne/i.test(m.m);
+				return (
+					<span key={i} style={{fontFamily: FONT, fontWeight: 800, fontSize: 92, lineHeight: 1.15, color: actif && cle ? '#facc15' : '#fff', opacity: actif ? 1 : 0.35,
+						WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,0.6)', marginRight: 22, textTransform: 'uppercase', display: 'inline-block'}}>
+						{m.m}
+					</span>
+				);
+			})}
+		</div>
+	);
+};
+
+export const Perso: React.FC<PersoProps> = ({video, timeline}) => {
+	useFonts();
+	const f = useCurrentFrame();
+	const {fps, durationInFrames} = useVideoConfig();
+	if (!timeline) return null;
+	const t = f / fps;
+	const ouvBrut = timeline.bouche[f] ?? 0;
+	const ouv = Math.max(0, (ouvBrut + (timeline.bouche[f - 1] ?? 0)) / 2);
+	const idx = timeline.lignes.findIndex((l, i) => t < (timeline.lignes[i + 1]?.debut ?? 1e9));
+	const l = timeline.lignes[Math.max(0, idx)];
+	const fl = f - Math.round(l.debut * fps);
+	const parle = t < l.fin;
+	const fin = timeline.lignes[timeline.lignes.length - 1].fin;
+	// zoom « coup de poing » au début de chaque ligne, plus fort sur le choc
+	const punch = l.emotion === 'choc' ? 0.12 : 0.05;
+	const zoom = 1 + punch * Math.exp(-fl / 6) + interpolate(fl, [0, 150], [0, 0.04], {extrapolateRight: 'clamp'});
+	const shake = l.emotion === 'choc' && fl < 10 ? Math.sin(fl * 3) * (10 - fl) * 1.5 : 0;
+	const outro = t > fin + 0.2;
+	return (
+		<AbsoluteFill style={{background: '#000'}}>
+			<Audio src={staticFile(`perso/${video}/voix.wav`)} />
+			<Sequence from={0}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.2} /></Sequence>
+			{timeline.lignes.map((x, i) => x.numero ? (
+				<Sequence key={i} from={Math.round(x.debut * fps)} durationInFrames={20}><Audio src={staticFile('sfx/pop.wav')} volume={0.25} /></Sequence>
+			) : null)}
+			<AbsoluteFill style={{transform: `scale(${zoom}) translateX(${shake}px)`, transformOrigin: '50% 62%'}}>
+				<Fond f={f} />
+				<Personnage f={f} ouv={parle ? ouv : 0} emo={l.emotion} parle={parle} />
+			</AbsoluteFill>
+			{!outro && <Visuel key={l.visuel + idx} v={l.visuel} f={fl} />}
+			{l.numero && !outro && (
+				<div style={{position: 'absolute', top: 200, left: 0, width: '100%', textAlign: 'center'}}>
+					<span style={{fontFamily: FONT, fontWeight: 800, fontSize: 60, color: '#fff', background: '#e11d48', borderRadius: 24, padding: '6px 30px', display: 'inline-block',
+						transform: `scale(${spring({frame: fl, fps, config: {damping: 10}})}) rotate(-3deg)`}}>ERREUR {l.numero}/3</span>
+				</div>
+			)}
+			{!outro && <SousTitres l={l} t={t} />}
+			{outro && (
+				<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', background: `rgba(10,8,25,${interpolate(t - fin, [0.2, 0.6], [0, 0.85], {extrapolateRight: 'clamp'})})`}}>
+					<div style={{fontFamily: FONT, fontWeight: 800, color: '#fff', fontSize: 96, transform: `scale(${spring({frame: f - Math.round((fin + 0.3) * fps), fps})})`, textAlign: 'center'}}>
+						<div style={{fontSize: 54, marginBottom: 20}}>Calcule ta taille finale</div>
+						<div style={{background: 'linear-gradient(90deg,#7c3aed,#c084fc)', borderRadius: 40, padding: '20px 50px'}}>grandimi.com</div>
+					</div>
+				</AbsoluteFill>
+			)}
+			{/* petit rappel du lien en bas pendant toute la vidéo */}
+			{!outro && <div style={{position: 'absolute', top: 110, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 40, color: '#fff', opacity: 0.85, textShadow: '0 3px 10px #000'}}>grandimi.com</div>}
+			<div style={{display: 'none'}}>{durationInFrames}</div>
+		</AbsoluteFill>
+	);
+};
