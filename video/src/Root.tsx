@@ -2,6 +2,7 @@ import {Composition} from 'remotion';
 import {calculateTexteAnimeMetadata, TexteAnime, TexteAnimeProps} from './texte-anime/TexteAnime';
 import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode';
 import {Video} from './Video';
+import {Pov5cm, POV_FRAMES} from './pov5cm/Pov';
 import timeline from './timeline.json';
 
 export const Root: React.FC = () => (
@@ -38,5 +39,6 @@ export const Root: React.FC = () => (
 			width={1080}
 			height={1920}
 		/>
+		<Composition id="Pov5cm" component={Pov5cm} durationInFrames={POV_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );

@@ -1,0 +1,14 @@
+{
+  "voice": "ff_siwis",
+  "speed": 1.2,
+  "lines": [
+    {"id": "hook",   "pause": 0.12, "text": "J'ai pris {5 cm|cinq centimètres} en l'espace d'un mois et demi, à l'âge de {19 ans|dix-neuf ans}."},
+    {"id": "vous",   "pause": 0.12, "text": "Et je vous montre comment vous aussi, vous pouvez le faire."},
+    {"id": "age",    "pause": 0.12, "text": "À partir de {13 ans|treize ans}, car en dessous, vous êtes en pleine période de croissance, enfin bref, c'est pas calculable."},
+    {"id": "site",   "pause": 0.12, "text": "Donc là, déjà, le site que j'ai utilisé, c'est Grandimi."},
+    {"id": "suivi",  "pause": 0.12, "text": "En l'espace d'un mois et demi, j'ai tout suivi : routine, séance posture, enfin bref, la totale."},
+    {"id": "grandi", "pause": 0.12, "text": "Un bon suivi, et juste grandi."},
+    {"id": "trois",  "pause": 0.12, "text": "Si vous appliquez ces trois choses les gars, comme moi, vous allez grandir très très vite, juste en appliquant les bonnes méthodes."},
+    {"id": "fin",    "pause": 0.5,  "text": "Ne croyez pas que vous avez fini de grandir."}
+  ]
+}

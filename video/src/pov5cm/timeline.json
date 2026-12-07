@@ -1,0 +1,494 @@
+{
+  "fps": 30,
+  "totalFrames": 907,
+  "lines": [
+    {
+      "id": "hook",
+      "text": "J'ai pris 5 cm en l'espace d'un mois et demi, à l'âge de 19 ans.",
+      "from": 9,
+      "duration": 116,
+      "words": [
+        {
+          "w": "J'ai",
+          "f": 9
+        },
+        {
+          "w": "pris",
+          "f": 15
+        },
+        {
+          "w": "5 cm",
+          "f": 22
+        },
+        {
+          "w": "en",
+          "f": 47
+        },
+        {
+          "w": "l'espace",
+          "f": 51
+        },
+        {
+          "w": "d'un",
+          "f": 63
+        },
+        {
+          "w": "mois",
+          "f": 69
+        },
+        {
+          "w": "et",
+          "f": 76
+        },
+        {
+          "w": "demi,",
+          "f": 80
+        },
+        {
+          "w": "à",
+          "f": 88
+        },
+        {
+          "w": "l'âge",
+          "f": 91
+        },
+        {
+          "w": "de",
+          "f": 99
+        },
+        {
+          "w": "19 ans.",
+          "f": 104
+        }
+      ]
+    },
+    {
+      "id": "vous",
+      "text": "Et je vous montre comment vous aussi, vous pouvez le faire.",
+      "from": 129,
+      "duration": 70,
+      "words": [
+        {
+          "w": "Et",
+          "f": 129
+        },
+        {
+          "w": "je",
+          "f": 132
+        },
+        {
+          "w": "vous",
+          "f": 135
+        },
+        {
+          "w": "montre",
+          "f": 141
+        },
+        {
+          "w": "comment",
+          "f": 149
+        },
+        {
+          "w": "vous",
+          "f": 158
+        },
+        {
+          "w": "aussi,",
+          "f": 164
+        },
+        {
+          "w": "vous",
+          "f": 170
+        },
+        {
+          "w": "pouvez",
+          "f": 177
+        },
+        {
+          "w": "le",
+          "f": 187
+        },
+        {
+          "w": "faire.",
+          "f": 191
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "text": "À partir de 13 ans, car en dessous, vous êtes en pleine période de croissance, enfin bref, c'est pas calculable.",
+      "from": 203,
+      "duration": 162,
+      "words": [
+        {
+          "w": "À",
+          "f": 203
+        },
+        {
+          "w": "partir",
+          "f": 206
+        },
+        {
+          "w": "de",
+          "f": 216
+        },
+        {
+          "w": "13 ans,",
+          "f": 220
+        },
+        {
+          "w": "car",
+          "f": 236
+        },
+        {
+          "w": "en",
+          "f": 242
+        },
+        {
+          "w": "dessous,",
+          "f": 247
+        },
+        {
+          "w": "vous",
+          "f": 258
+        },
+        {
+          "w": "êtes",
+          "f": 265
+        },
+        {
+          "w": "en",
+          "f": 273
+        },
+        {
+          "w": "pleine",
+          "f": 277
+        },
+        {
+          "w": "période",
+          "f": 287
+        },
+        {
+          "w": "de",
+          "f": 299
+        },
+        {
+          "w": "croissance,",
+          "f": 303
+        },
+        {
+          "w": "enfin",
+          "f": 320
+        },
+        {
+          "w": "bref,",
+          "f": 328
+        },
+        {
+          "w": "c'est",
+          "f": 336
+        },
+        {
+          "w": "pas",
+          "f": 343
+        },
+        {
+          "w": "calculable.",
+          "f": 349
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "text": "Donc là, déjà, le site que j'ai utilisé, c'est Grandimi.",
+      "from": 368,
+      "duration": 81,
+      "words": [
+        {
+          "w": "Donc",
+          "f": 368
+        },
+        {
+          "w": "là,",
+          "f": 376
+        },
+        {
+          "w": "déjà,",
+          "f": 381
+        },
+        {
+          "w": "le",
+          "f": 389
+        },
+        {
+          "w": "site",
+          "f": 394
+        },
+        {
+          "w": "que",
+          "f": 402
+        },
+        {
+          "w": "j'ai",
+          "f": 408
+        },
+        {
+          "w": "utilisé,",
+          "f": 414
+        },
+        {
+          "w": "c'est",
+          "f": 427
+        },
+        {
+          "w": "Grandimi.",
+          "f": 435
+        }
+      ]
+    },
+    {
+      "id": "suivi",
+      "text": "En l'espace d'un mois et demi, j'ai tout suivi : routine, séance posture, enfin bref, la totale.",
+      "from": 453,
+      "duration": 146,
+      "words": [
+        {
+          "w": "En",
+          "f": 453
+        },
+        {
+          "w": "l'espace",
+          "f": 458
+        },
+        {
+          "w": "d'un",
+          "f": 472
+        },
+        {
+          "w": "mois",
+          "f": 478
+        },
+        {
+          "w": "et",
+          "f": 487
+        },
+        {
+          "w": "demi,",
+          "f": 492
+        },
+        {
+          "w": "j'ai",
+          "f": 500
+        },
+        {
+          "w": "tout",
+          "f": 507
+        },
+        {
+          "w": "suivi:",
+          "f": 515
+        },
+        {
+          "w": "routine,",
+          "f": 525
+        },
+        {
+          "w": "séance",
+          "f": 539
+        },
+        {
+          "w": "posture,",
+          "f": 550
+        },
+        {
+          "w": "enfin",
+          "f": 564
+        },
+        {
+          "w": "bref,",
+          "f": 574
+        },
+        {
+          "w": "la",
+          "f": 582
+        },
+        {
+          "w": "totale.",
+          "f": 587
+        }
+      ]
+    },
+    {
+      "id": "grandi",
+      "text": "Un bon suivi, et juste grandi.",
+      "from": 603,
+      "duration": 46,
+      "words": [
+        {
+          "w": "Un",
+          "f": 603
+        },
+        {
+          "w": "bon",
+          "f": 608
+        },
+        {
+          "w": "suivi,",
+          "f": 614
+        },
+        {
+          "w": "et",
+          "f": 623
+        },
+        {
+          "w": "juste",
+          "f": 628
+        },
+        {
+          "w": "grandi.",
+          "f": 638
+        }
+      ]
+    },
+    {
+      "id": "trois",
+      "text": "Si vous appliquez ces trois choses les gars, comme moi, vous allez grandir très très vite, juste en appliquant les bonnes méthodes.",
+      "from": 652,
+      "duration": 175,
+      "words": [
+        {
+          "w": "Si",
+          "f": 652
+        },
+        {
+          "w": "vous",
+          "f": 656
+        },
+        {
+          "w": "appliquez",
+          "f": 662
+        },
+        {
+          "w": "ces",
+          "f": 675
+        },
+        {
+          "w": "trois",
+          "f": 680
+        },
+        {
+          "w": "choses",
+          "f": 687
+        },
+        {
+          "w": "les",
+          "f": 696
+        },
+        {
+          "w": "gars,",
+          "f": 701
+        },
+        {
+          "w": "comme",
+          "f": 708
+        },
+        {
+          "w": "moi,",
+          "f": 719
+        },
+        {
+          "w": "vous",
+          "f": 726
+        },
+        {
+          "w": "allez",
+          "f": 734
+        },
+        {
+          "w": "grandir",
+          "f": 743
+        },
+        {
+          "w": "très",
+          "f": 754
+        },
+        {
+          "w": "très",
+          "f": 762
+        },
+        {
+          "w": "vite,",
+          "f": 769
+        },
+        {
+          "w": "juste",
+          "f": 776
+        },
+        {
+          "w": "en",
+          "f": 784
+        },
+        {
+          "w": "appliquant",
+          "f": 788
+        },
+        {
+          "w": "les",
+          "f": 802
+        },
+        {
+          "w": "bonnes",
+          "f": 807
+        },
+        {
+          "w": "méthodes.",
+          "f": 815
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "text": "Ne croyez pas que vous avez fini de grandir.",
+      "from": 830,
+      "duration": 61,
+      "words": [
+        {
+          "w": "Ne",
+          "f": 830
+        },
+        {
+          "w": "croyez",
+          "f": 835
+        },
+        {
+          "w": "pas",
+          "f": 844
+        },
+        {
+          "w": "que",
+          "f": 850
+        },
+        {
+          "w": "vous",
+          "f": 855
+        },
+        {
+          "w": "avez",
+          "f": 862
+        },
+        {
+          "w": "fini",
+          "f": 869
+        },
+        {
+          "w": "de",
+          "f": 876
+        },
+        {
+          "w": "grandir.",
+          "f": 881
+        }
+      ]
+    }
+  ]
+}
