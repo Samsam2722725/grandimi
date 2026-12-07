@@ -109,21 +109,38 @@
    ]
   },
   {
+   "de": "parents:et-4",
+   "a": "resultat",
+   "type": "glitch",
+   "box": {
+    "x": 229,
+    "y": 150,
+    "w": 580,
+    "h": 100
+   }
+  },
+  {
    "de": "parents:1m72",
    "a": "resultat",
    "type": "chargement",
-   "entree": "descend",
+   "entree": "coupe",
    "box": {
-    "x": 289,
-    "y": 616,
-    "w": 594,
-    "h": 1274
+    "x": 292,
+    "y": 623,
+    "w": 589,
+    "h": 1263
    },
    "texte": [
     "Tu n'as pas choisi ta génétique.",
     "Mais tu peux choisir ce que tu fais.",
-    "Analyse des données…",
-    "Calcul de ta taille…"
+    "Analyse des données de croissance...",
+    "Recherche de ton coach taille..."
+   ],
+   "texte2": [
+    "Tes résultats sont là !",
+    "En fait...",
+    "Tu es exactement là où tu dois être.",
+    "On t'a trouvé ton coach taille perso."
    ]
   },
   {

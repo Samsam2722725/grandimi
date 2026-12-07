@@ -12,7 +12,7 @@ import {Sfx, SfxName} from '../components/Sfx';
 type Ancre = string | number;
 type Expr = 'neutre' | 'surpris' | 'content' | 'pensif';
 type Box = {x: number; y: number; w: number; h: number};
-type Insert = {de: Ancre; a: Ancre; type: 'commentaire' | 'panneau' | 'chargement' | 'courbe' | 'profil'; box: Box; image?: string; texte?: string[]; entree?: 'coupe' | 'descend'};
+type Insert = {de: Ancre; a: Ancre; type: 'commentaire' | 'panneau' | 'chargement' | 'courbe' | 'profil' | 'glitch'; box: Box; image?: string; texte?: string[]; texte2?: string[]; entree?: 'coupe' | 'descend'};
 type Cfg = {
 	expressions: {a: Ancre; e: Expr}[];
 	gestes: {a: Ancre; fin: Ancre; g: 'pointe' | 'paume' | 'doigt-haut' | 'toi'}[];
@@ -154,7 +154,7 @@ const SousTitres: React.FC<{tl: Timeline; accent: string}> = ({tl, accent}) => {
 };
 
 /* ───────── Écrans incrustés : place et taille mesurées sur l'original (1080×1920) ───────── */
-const Carte: React.FC<{ins: Insert; start: number; cfg: Cfg}> = ({ins, start, cfg}) => {
+const Carte: React.FC<{ins: Insert; start: number; dur: number; cfg: Cfg}> = ({ins, dur, cfg}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const {x, y, w, h} = ins.box;
@@ -162,7 +162,8 @@ const Carte: React.FC<{ins: Insert; start: number; cfg: Cfg}> = ({ins, start, cf
 	let body: React.ReactNode = null;
 	if (ins.type === 'commentaire') body = <Commentaire lignes={ins.texte ?? []} />;
 	if (ins.type === 'panneau') body = <Panneau titre={ins.texte?.[0] ?? ''} image={ins.image!} />;
-	if (ins.type === 'chargement') body = <Chargement lignes={ins.texte ?? []} f={f} />;
+	if (ins.type === 'chargement') body = <Chargement lignes={ins.texte ?? []} lignes2={ins.texte2 ?? []} f={f} dur={dur} />;
+	if (ins.type === 'glitch') body = <Glitch f={f} />;
 	if (ins.type === 'courbe') body = <Courbe c={cfg.courbe!} f={f} />;
 	if (ins.type === 'profil') body = <Profil p={cfg.profil!} />;
 	return <div style={{position: 'absolute', left: x, top: y + dy, width: ins.type === 'commentaire' ? undefined : w, height: ins.type === 'commentaire' ? undefined : h, overflow: ins.type === 'commentaire' ? 'visible' : 'hidden'}}>{body}</div>;
@@ -184,29 +185,113 @@ const Panneau: React.FC<{titre: string; image: string}> = ({titre, image}) => (
 		<div style={{textAlign: 'center', marginTop: 46, fontSize: 40, fontWeight: 700, color: '#111'}}>{titre}</div>
 		<div style={{position: 'absolute', left: 190, top: 140, width: 350, height: 740, borderRadius: 56, background: '#111', padding: 12, boxShadow: '0 10px 30px rgba(0,0,0,.3)'}}>
 			<div style={{width: '100%', height: '100%', borderRadius: 46, overflow: 'hidden', background: '#0d0d0d'}}>
-				<Img src={staticFile(image)} style={{width: '100%'}} />
+				<Accueil />
 			</div>
 		</div>
 	</div>
 );
 
-/** Écran noir de chargement de l'appli. */
-const Chargement: React.FC<{lignes: string[]; f: number}> = ({lignes, f}) => {
-	const txt = lignes.join('\n');
-	const n = Math.min(txt.length, Math.floor(f * 2.2));
+/** Écran d'accueil de l'appli dans le téléphone du panneau vert. */
+const Accueil: React.FC = () => {
+	const L = '#c6f23a';
+	const pts = Array.from({length: 30}, (_, i) => { const t = i / 29; return `${60 + t * 230},${300 - 200 / (1 + Math.exp(-(t - 0.4) * 8))}`; }).join(' ');
+	return (
+		<div style={{position: 'relative', width: '100%', height: '100%', background: '#0b0b0b', color: '#fff', fontFamily: 'Inter, sans-serif'}}>
+			<div style={{display: 'flex', justifyContent: 'space-between', padding: '14px 26px 0', fontSize: 12, fontWeight: 700}}><span>5:20</span><span>▂▄ ◠ ▮</span></div>
+			<div style={{textAlign: 'center', fontSize: 14, fontWeight: 700, marginTop: 14}}>Accueil</div>
+			<div style={{display: 'flex', gap: 10, padding: '16px 24px 0'}}>
+				<div style={{flex: 1, borderRadius: 10, background: '#1a2408', border: `1px solid ${L}`, padding: '8px 0', textAlign: 'center', fontSize: 9, color: '#bbb'}}>Taille actuelle<div style={{fontSize: 16, color: L, fontWeight: 800}}>170 cm</div></div>
+				<div style={{flex: 1, borderRadius: 10, background: L, padding: '8px 0', textAlign: 'center', fontSize: 9, color: '#222'}}>Taille maximale<div style={{fontSize: 16, fontWeight: 800}}>177 cm</div></div>
+			</div>
+			<div style={{fontSize: 11, fontWeight: 700, padding: '22px 24px 0'}}>Taille projetée</div>
+			<svg width={326} height={330} style={{position: 'absolute', left: 0, top: 200}}>
+				{[0, 1, 2, 3, 4].map((i) => <text key={i} x={30} y={110 + i * 45} fill="#777" fontSize={9}>{177 - i * 9}</text>)}
+				<polyline points={pts} fill="none" stroke="#fff" strokeWidth={2} />
+			</svg>
+			<div style={{position: 'absolute', left: -8, top: 250, background: '#fff', color: '#111', fontSize: 10, fontWeight: 700, borderRadius: 8, padding: '6px 10px', boxShadow: '0 2px 8px rgba(0,0,0,.4)', textAlign: 'center'}}>Prédictions<br />précises</div>
+			<div style={{position: 'absolute', right: 14, top: 300, background: '#1f5fbf', color: '#fff', fontSize: 22, fontWeight: 800, borderRadius: 6, padding: '2px 10px', fontFamily: 'serif'}}>OMS</div>
+			<div style={{position: 'absolute', right: 10, top: 344, background: '#fff', color: '#111', fontSize: 9, fontWeight: 700, borderRadius: 6, padding: '4px 8px'}}>Vraies données</div>
+			<div style={{position: 'absolute', bottom: 46, left: 24, right: 24, display: 'flex', justifyContent: 'space-between', fontSize: 9}}>
+				<span style={{color: L}}>100 % fait</span><span style={{color: '#aaa'}}>Plus grand que 75 %</span>
+			</div>
+			<div style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: 40, background: '#161616', display: 'flex', justifyContent: 'space-around', alignItems: 'center', fontSize: 13, color: '#777'}}>
+				<span style={{color: L}}>⌂</span><span>▥</span><span>◎</span><span>♙</span><span>◇</span>
+			</div>
+		</div>
+	);
+};
+
+/** Barre d'état iPhone : heure, île avec point rouge (enregistrement), réseau, wifi, batterie. */
+const BarreEtat: React.FC<{heure: string; ile?: boolean; batterie?: string}> = ({heure, ile = true, batterie = '12'}) => (
+	<div style={{position: 'relative', height: 70, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 34px', fontSize: 22, fontWeight: 700, color: '#fff', fontFamily: 'Inter, sans-serif'}}>
+		<span>{heure} ▮</span>
+		{ile ? (
+			<span style={{position: 'absolute', left: '50%', top: 14, transform: 'translateX(-50%)', width: 190, height: 40, borderRadius: 20, background: '#0a0a0a', border: '2px solid #3a0e14', display: 'flex', alignItems: 'center', paddingLeft: 16}}>
+				<span style={{width: 12, height: 12, borderRadius: 6, background: '#ff2d3d'}} />
+			</span>
+		) : null}
+		<span style={{display: 'flex', alignItems: 'center', gap: 8}}>
+			<span style={{letterSpacing: -2}}>▂▄▆</span>
+			<span>◠</span>
+			<span style={{background: '#ff3b3b', borderRadius: 6, padding: '0 6px', fontSize: 17, lineHeight: '24px'}}>{batterie}</span>
+		</span>
+	</div>
+);
+
+/** Écran noir de l'appli : 1) analyse (texte tapé, icône, barre verte) ; 2) « Tes résultats ». */
+const Chargement: React.FC<{lignes: string[]; lignes2: string[]; f: number; dur: number}> = ({lignes, lignes2, f, dur}) => {
+	const bascule = Math.round(dur * 0.62);
+	const phase2 = f >= bascule;
+	const t = phase2 ? f - bascule : f;
+	const txt = (phase2 ? lignes2 : lignes).join('\n');
+	const n = Math.min(txt.length, Math.floor(t * txt.length / ((phase2 ? dur - bascule : bascule) * 0.8)));
+	const L = '#c6f23a';
 	return (
 		<div style={{position: 'absolute', inset: 0, background: '#000', fontFamily: 'Inter, sans-serif', color: '#fff'}}>
-			<div style={{display: 'flex', justifyContent: 'space-between', padding: '26px 40px', fontSize: 28, fontWeight: 700}}>
-				<span>7:38</span><span style={{width: 230, height: 46, borderRadius: 23, border: '2px solid #3a0d0d', background: '#120404'}} /><span>▂▄▆</span>
+			<BarreEtat heure={phase2 ? '7:38' : '7:37'} />
+			<div style={{display: 'flex', alignItems: 'center', marginTop: 14, padding: '0 26px'}}>
+				<div style={{width: 46, height: 46, borderRadius: 23, background: '#1d1d1f', textAlign: 'center', lineHeight: '44px', fontSize: 24}}>←</div>
+				{phase2 ? <div style={{flex: 1, height: 5, marginLeft: 20, borderRadius: 3, background: '#333'}}><div style={{width: '85%', height: '100%', background: L, borderRadius: 3}} /></div> : null}
 			</div>
-			<div style={{marginLeft: 30, width: 64, height: 64, borderRadius: 32, background: '#1d1d1f', textAlign: 'center', lineHeight: '64px', fontSize: 34}}>←</div>
-			<div style={{position: 'absolute', top: 380, left: 40, right: 40, textAlign: 'center', fontSize: 37, fontWeight: 700, lineHeight: 1.5, whiteSpace: 'pre-wrap'}}>
+			{phase2 ? <div style={{textAlign: 'center', marginTop: 34, fontSize: 40, fontWeight: 700}}>Tes résultats</div> : null}
+			<div style={{position: 'absolute', top: phase2 ? 250 : 470 - Math.min(6, Math.ceil(txt.slice(0, n).length / 22)) * 26, left: 30, right: 30, textAlign: 'center', fontSize: 36, fontWeight: 700, lineHeight: 1.45, whiteSpace: 'pre-wrap'}}>
 				{txt.slice(0, n)}|
 			</div>
-			<div style={{position: 'absolute', bottom: 290, left: 90, right: 90, height: 10, borderRadius: 5, background: '#333'}}>
-				<div style={{width: `${Math.min(100, 30 + f * 1.4)}%`, height: '100%', borderRadius: 5, background: '#c6f23a'}} />
-			</div>
-			<div style={{position: 'absolute', bottom: 18, left: 205, width: 180, height: 8, borderRadius: 4, background: '#fff'}} />
+			{!phase2 ? (
+				<>
+					<div style={{position: 'absolute', top: 720, left: '50%', marginLeft: -42, width: 84, height: 84, borderRadius: 42, background: '#16200a', color: L, fontSize: 40, textAlign: 'center', lineHeight: '84px'}}>↗</div>
+					<div style={{position: 'absolute', top: 913, left: 90, right: 90, height: 9, borderRadius: 4, background: '#333'}}>
+						<div style={{width: `${Math.min(100, (f / bascule) * 100)}%`, height: '100%', borderRadius: 4, background: L}} />
+					</div>
+				</>
+			) : (
+				<div style={{position: 'absolute', bottom: 60, left: 40, right: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+					<span style={{fontSize: 28, color: '#aaa'}}>‹ Retour</span>
+					<span style={{background: L, color: '#111', fontSize: 30, fontWeight: 700, borderRadius: 44, padding: '24px 64px'}}>Continuer ›</span>
+				</div>
+			)}
+			<div style={{position: 'absolute', bottom: 14, left: '50%', marginLeft: -90, width: 180, height: 7, borderRadius: 4, background: '#fff'}} />
+		</div>
+	);
+};
+
+/** Petit bandeau gris qui « bugue » en haut de l'écran (batterie / barre d'état), avec décalages de couleur. */
+const Glitch: React.FC<{f: number}> = ({f}) => {
+	const r = (k: number) => Math.abs(Math.sin(f * 12.9898 + k * 78.233) * 43758.5453) % 1;
+	const jx = Math.round(r(1) * 10), jy = Math.round(r(2) * 4);
+	const plein = 0.9;
+	const bloc = (couleur: string, dx: number, dy: number, op: number) => (
+		<div style={{position: 'absolute', left: dx, top: dy, width: '100%', height: '100%', opacity: op, mixBlendMode: 'screen'}}>
+			<div style={{position: 'absolute', inset: 0, border: `4px solid ${couleur}`, borderRadius: 4}} />
+			<div style={{position: 'absolute', left: 6, top: 6, bottom: 6, width: `${plein * 100}%`, background: couleur, opacity: 0.7, backgroundImage: 'radial-gradient(rgba(0,0,0,.35) 1.5px, transparent 1.6px)', backgroundSize: '9px 9px'}} />
+		</div>
+	);
+	return (
+		<div style={{position: 'absolute', inset: 0, transform: `translate(${jx}px, ${jy}px)`}}>
+			{bloc('#9a9a9a', 0, 0, 1)}
+			{bloc('#2bd17a', -6 - jx / 2, 3, 0.55)}
+			{bloc('#e0407a', 6 + jx / 2, -3, 0.45)}
+			{r(3) > 0.4 ? <div style={{position: 'absolute', left: `${r(4) * 70}%`, top: '30%', width: '30%', height: '18%', background: '#ddd'}} /> : null}
 		</div>
 	);
 };
@@ -247,8 +332,8 @@ const Profil: React.FC<{p: NonNullable<Cfg['profil']>}> = ({p}) => {
 	);
 	return (
 		<div style={{position: 'absolute', inset: 0, background: '#000', fontFamily: 'Inter, sans-serif', color: '#fff', padding: '0 40px'}}>
-			<div style={{display: 'flex', justifyContent: 'space-between', padding: '44px 30px 0', fontSize: 38, fontWeight: 700}}><span>5:51</span><span>▂▄▆ ◔ ▮</span></div>
-			<div style={{textAlign: 'center', fontSize: 46, fontWeight: 700, margin: '44px 0 34px'}}>Profil</div>
+			<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '40px 30px 0', fontSize: 36, fontWeight: 700}}><span>5:51 ▮</span><span style={{display: 'flex', gap: 12, alignItems: 'center'}}><span style={{letterSpacing: -3}}>▂▄▆</span><span>◠</span><span style={{background: '#ff3b3b', borderRadius: 9, padding: '0 9px', fontSize: 26, lineHeight: '36px'}}>18</span></span></div>
+			<div style={{position: 'relative', textAlign: 'center', fontSize: 46, fontWeight: 700, margin: '44px 0 34px'}}><span style={{position: 'absolute', left: 10, fontWeight: 400}}>‹</span>Profil</div>
 			<div style={{background: '#1c1c1e', borderRadius: 30, padding: '40px 40px 34px', display: 'flex', flexWrap: 'wrap'}}>
 				<div style={{width: 230, height: 230, borderRadius: 115, background: '#26331a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 120, color: L, marginRight: 60}}>👤</div>
 				<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 40}}>
@@ -288,15 +373,15 @@ export const Parleur: React.FC<ParleurProps> = ({episode, cfg, timeline, amp}) =
 					<Mur />
 					<Perso f={f} amp={amp} expr={expr} geste={geste} cote={!!cam.cote} />
 				</AbsoluteFill>
+			</AbsoluteFill>
 				{cfg.inserts.map((ins, i) => {
 					const s = R(ins.de), e = R(ins.a);
 					return (
 						<Sequence key={i} from={s} durationInFrames={e - s}>
-							<Carte ins={{...ins, image: ins.image && `episodes/${episode}/${ins.image}`}} start={s} cfg={cfg} />
+							<Carte ins={{...ins, image: ins.image && `episodes/${episode}/${ins.image}`}} start={s} dur={e - s} cfg={cfg} />
 						</Sequence>
 					);
 				})}
-			</AbsoluteFill>
 			<SousTitres tl={timeline} accent={cfg.accent} />
 			{cfg.sons.map((s, i) => <Sfx key={i} at={R(s.a)} name={s.son} volume={s.volume ?? 0.22} />)}
 		</AbsoluteFill>
