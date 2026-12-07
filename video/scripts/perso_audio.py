@@ -51,4 +51,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst + ".tmp.wav", "-af",
     f"acompressor=threshold=-20dB:ratio=3:attack=5:release=90,loudnorm=I=-14:TP=-3.5:LRA=7:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true",
     "-ar", str(SR), "-ac", "1", dst], check=True)
 import os; os.remove(dst + ".tmp.wav")
+# 4. recaler précisément à -14 LUFS (le compresseur fait souvent dériver) puis limiteur à -3,5 dB
+m = subprocess.run(["ffmpeg", "-i", dst, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", m)[-1])
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst, "-af", f"volume={-14 - I:.2f}dB,alimiter=limit=0.58:attack=3:release=50:level=false", "-ar", str(SR), dst + ".g.wav"], check=True)
+os.replace(dst + ".g.wav", dst)
 print(round(len(a) / SR, 2), "s")

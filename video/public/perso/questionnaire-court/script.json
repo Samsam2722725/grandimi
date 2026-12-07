@@ -131,8 +131,9 @@
     "liste": []
    },
    "clip": {
-    "src": "c3.mp4",
-    "de": 10
+    "src": "c5.mp4",
+    "de": 9.0,
+    "vitesse": 0.5
    }
   },
   {
@@ -152,8 +153,8 @@
    },
    "clip": {
     "src": "c5.mp4",
-    "de": 4,
-    "vitesse": 2
+    "de": 11.2,
+    "vitesse": 0.75
    }
   }
  ]

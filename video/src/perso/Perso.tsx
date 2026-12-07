@@ -315,20 +315,10 @@ const Visuel: React.FC<{v: string; f: number; ecran?: Ecran}> = ({v, f, ecran}) 
 	return null;
 };
 
-const CLE = /taille|maximale|grandimi|1m85|questionnaire|parents|posture|important|étirements|80|routine|^z|repos|site/i;
-// Sous-titres : 1 ou 2 mots à la fois (un mot long reste seul), à ~72 % de la hauteur.
+const CLE = /^(d')?(taille|maximale|questionnaire|grandimi|1m85|parents|posture|important|repos|étirements|80|routine|z\b)/i;
+// Sous-titres : mot par mot (recette 15k), à ~72 % de la hauteur.
 const SousTitres: React.FC<{lignes: Ligne[]; t: number}> = ({lignes, t}) => {
-	const groupes: Mot[][] = [];
-	lignes.forEach((l) => {
-		let cur: Mot[] = [];
-		l.mots.forEach((m) => {
-			const court = m.m.replace(/\W/g, '').length <= 4;
-			if (cur.length === 0) cur.push(m);
-			else if (cur.length === 1 && (court || cur[0].m.replace(/\W/g, '').length <= 3) && cur[0].m.length + m.m.length < 13) { cur.push(m); groupes.push(cur); cur = []; }
-			else { groupes.push(cur); cur = [m]; }
-		});
-		if (cur.length) groupes.push(cur);
-	});
+	const groupes: Mot[][] = lignes.flatMap((l) => l.mots.map((m) => [m]));
 	const gi = groupes.findIndex((g, i) => t >= g[0].t && t < (groupes[i + 1]?.[0].t ?? 1e9));
 	if (gi < 0) return null;
 	const g = groupes[gi];
