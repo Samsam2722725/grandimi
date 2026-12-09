@@ -1671,3 +1671,71 @@ html:has(.pw2-feuille.is-ouverte), html:has(.pw2-feuille.is-ouverte) body { over
   .pw3 .pw3-offre-nom { font-size: 14px; }
   .pw3 .pw3-offre-total { font-size: 19px; }
 }
+
+/* Cartes « Coach Grandimi 24h/24 » et « Communauté exclusive » (09/12/2026),
+   copiées de Taller (cqo-tel = le téléphone de la carte « Programme optimal »). */
+.cqo-chat { display: grid; gap: 8px; margin-top: 14px; }
+.cqo-bulle { margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 10.5px; line-height: 1.35; }
+.cqo-bulle--moi { justify-self: end; max-width: 80%; background: #ff6a2b; color: #fff; font-weight: 600; }
+.cqo-bulle--coach { max-width: 92%; background: #1c1a18; color: #e7e1da; }
+.cqo-question {
+  position: absolute; left: 50%; bottom: 8px; z-index: 2; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: min(94%, 330px); box-sizing: border-box; padding: 6px 6px 6px 18px;
+  border: 1px solid #2f2b28; border-radius: 999px; background: #1a1816;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  font-size: 14px; font-weight: 600; color: #f4efe9; text-align: left; white-space: nowrap;
+}
+.cqo-question > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.cqo-question-envoi {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 999px; background: #ff6a2b; color: #fff;
+}
+.cqo-tel-zone--coach { height: 318px; margin-top: 0; padding-top: 6px; overflow: hidden; }
+.cqo-tel-zone--coach::before { inset: 0 -18px; }
+.cqo-carte:has(.cqo-tel-zone--coach) h3 { font-size: 24px; }
+
+.cqo-posts { list-style: none; margin: 18px 0 0; padding: 0 8px; display: grid; gap: 8px; text-align: left; }
+.cqo-post {
+  display: grid; gap: 7px; padding: 14px 14px 12px; border-radius: 16px;
+  background: #1b1917; border: 1px solid #262321;
+}
+.cqo-post strong { font-size: 15px; font-weight: 700; color: #f4efe9; }
+.cqo-post-texte { font-size: 13px; line-height: 1.4; color: #a39d97; }
+.cqo-post-auteur { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #8a847e; }
+.cqo-post-actions { display: flex; gap: 8px; margin-top: 6px; }
+.cqo-post-actions span {
+  display: grid; place-items: center; width: 42px; height: 26px; border-radius: 999px;
+  border: 1px solid #2a2725; background: #161412; color: #cfc8c1;
+}
+
+/* ---------- 09/12/2026 : le paywall se comporte comme une appli (Samuel) ----------
+   Sur ordinateur ou tablette, la page s'étirait sur tout l'écran avec un titre
+   décalé. Maintenant : un « écran de téléphone » centré (440 px), entouré d'un
+   fond plus sombre, avec l'en-tête et le bouton Continuer collés dedans,
+   comme dans l'appli de Taller. Sur un vrai téléphone, rien ne change sauf
+   l'en-tête (croix ronde + titre sur une seule ligne). */
+.paywall:has(.pw3) .pw2-top {
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.paywall:has(.pw3) .pw2-fermer {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 42px; border: 1px solid #2c2926; border-radius: 999px;
+  background: #121110; color: #f4efe9;
+}
+.paywall:has(.pw3) .pw3-titre-haut {
+  padding: 0 56px; text-align: center; white-space: nowrap;
+  font-size: clamp(22px, 6.4vw, 28px);
+}
+@media (max-width: 340px) {
+  .paywall:has(.pw3) .pw3-titre-haut { font-size: 20px; padding: 0 50px; }
+}
+@media (min-width: 560px) {
+  html:has(.paywall), body:has(.paywall), .app:has(.paywall) { background: #050505; }
+  .paywall:has(.pw3) {
+    width: 440px; margin: 0 auto; min-height: 100svh;
+    border-inline: 1px solid #1c1a18; box-shadow: 0 0 90px rgba(255, 106, 43, 0.07);
+  }
+  .paywall:has(.pw3) .pw3-pied { left: 50%; right: auto; width: 440px; transform: translateX(-50%); }
+}

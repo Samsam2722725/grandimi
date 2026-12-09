@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Settings } from 'lucide-react'
+import { MessageCircle, Send, Settings, ThumbsUp } from 'lucide-react'
 
 import { CourbeTaille } from '@/components/ui/courbe-taille'
 
@@ -9,7 +9,9 @@ import { CourbeTaille } from '@/components/ui/courbe-taille'
    leçons, la courbe de taille). La carte « Prédis ta taille adulte » est
    ajoutée le 21/11/2026 : depuis, la taille prédite est dans toutes les
    offres (1 mois et 1 an). Leurs cartes « Communauté exclusive » et
-   « Coach IA » ne sont pas reprises : Grandimi ne les a pas (22/10/2026). */
+   « Coach IA » n'étaient pas reprises le 22/10/2026 (Grandimi ne les avait
+   pas) ; elles le sont depuis le 09/12/2026, le Coach et la Communauté
+   étant publiés. */
 const DUREE_CARTE_MS = 3200
 
 // « Optimise ta taille » : comme la carte « Optimise-la » de Taller, quatre
@@ -89,6 +91,70 @@ export function TelephonePlan() {
   )
 }
 
+/* Carte « Coach Grandimi 24h/24 » (09/12/2026), copiée de « Coach IA 24h/24 »
+   de Taller : un téléphone coupé par le bas, une conversation, et la question
+   qui flotte devant avec le bouton d'envoi. Les réponses sont celles du vrai
+   Coach (coach-textes.js). On écrit « Coach Grandimi » et non « Coach IA » :
+   c'est un coach automatique, pas une IA (le Coach le dit lui-même). Aucun cm. */
+export function TelephoneCoach() {
+  return (
+    <div className="cqo-tel-zone cqo-tel-zone--coach">
+      <div className="cqo-tel" aria-hidden="true">
+        <div className="cqo-tel-tete">
+          <strong>Coach Grandimi</strong>
+          <span className="cqo-tel-reglages"><Settings size={14} /></span>
+        </div>
+        <div className="cqo-chat">
+          {/* Samuel (09/12/2026) : les questions que TOUT LE MONDE se pose, avec une
+              réponse utile, pas de chiffres ni de flou. Les réponses reprennent
+              celles du vrai Coach (coach-textes.js : « quand » et « potentiel-calcul »). */}
+          <p className="cqo-bulle cqo-bulle--moi">Je vais faire combien à la fin ?</p>
+          <p className="cqo-bulle cqo-bulle--coach">
+            Salut ! D’après ton profil, tu peux atteindre 1 m 82 avec ton plan 🔥
+          </p>
+          <p className="cqo-bulle cqo-bulle--moi">Et au pire, je fais combien ?</p>
+          <p className="cqo-bulle cqo-bulle--coach">
+            Même au plus bas, tu fais au moins 1 m 78. T’es pas cuit 😉
+          </p>
+        </div>
+      </div>
+      <div className="cqo-question" aria-hidden="true">
+        <span>Comment gagner des cm ?</span>
+        <span className="cqo-question-envoi"><Send size={18} /></span>
+      </div>
+    </div>
+  )
+}
+
+/* Carte « Communauté exclusive » (09/12/2026), copiée de Taller : deux posts
+   avec bouton « j'aime » et réponses. Samuel (09/12/2026) ne veut pas de
+   « Équipe Grandimi » : on ne met donc aucun auteur. Volontairement pas de
+   faux pseudos, fausse taille ni faux compteurs : ce seraient de faux ados
+   (communauté pour mineurs). */
+const POSTS_COMMUNAUTE = [
+  ['Étirements pour grandir : arnaque ou pas ? 💀', 'On entend partout qu’on peut gagner des cm en s’étirant chaque jour. Qu’est-ce qui marche vraiment ?'],
+  ['Se coucher à minuit, ça bloque la croissance ? 😴', 'Dis-nous à quelle heure tu te couches et ce qui te fait veiller. On compare ensemble.'],
+]
+
+export function ExemplesCommunaute() {
+  return (
+    <ul className="cqo-posts" aria-hidden="true">
+      {POSTS_COMMUNAUTE.map(([titre, texte]) => (
+        <li key={titre}>
+          <div className="cqo-post">
+            <strong>{titre}</strong>
+            <span className="cqo-post-texte">{texte}</span>
+          </div>
+          <div className="cqo-post-actions">
+            <span><ThumbsUp size={14} /></span>
+            <span><MessageCircle size={14} /></span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function CeQueTuObtiens({ prediction = {} } = {}) {
   // La puce « Calculée pour toi » partait avec la carte « Optimise ta taille » (retirée le 21/11/2026).
   void prediction
@@ -98,6 +164,9 @@ export function CeQueTuObtiens({ prediction = {} } = {}) {
     { titre: 'Programme optimal', visuel: <TelephonePlan /> },
     // Juste après le programme, avec un cadenas à la place de la taille (21/11/2026).
     { titre: 'Prédis ta taille', visuel: <CourbeTaille cadenas grand /> },
+    // 09/12/2026 : le Coach et la Communauté existent dans l'app payée, on les montre comme Taller.
+    { titre: 'Coach Grandimi 24h/24', visuel: <TelephoneCoach /> },
+    { titre: 'Communauté exclusive', visuel: <ExemplesCommunaute /> },
     {
       titre: 'Guide pour grandir',
       visuel: (
@@ -188,7 +257,7 @@ export function PhraseAcces() {
      seulement ce que Grandimi donne vraiment, la taille adulte prédite en tête. */
   return (
     <p className="cqo-acces">
-      Accès illimité à Grandimi : prédiction de ta taille adulte, routine quotidienne, nutrition et exercices personnalisés pour optimiser ta croissance.
+      Accès illimité à Grandimi : prédiction de ta taille adulte, routine quotidienne, coach, communauté privée, nutrition et exercices personnalisés pour optimiser ta croissance.
     </p>
   )
 }
