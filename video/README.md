@@ -91,3 +91,13 @@ Les scènes retrouvent leurs moments clés par mot (`wordAt('kine', 'coach')`). 
 gardez les mots utilisés comme repères dans `src/Scenes.tsx`, ou mettez-les à jour.
 
 Licence Remotion : gratuite pour les particuliers et les entreprises de 3 personnes au plus, licence payante au-delà.
+
+## Stickman « Glowup Daily » → Grandimi (copie image par image)
+
+L'animation originale est gardée telle quelle ; chaque texte anglais est effacé (inpainting) et
+remplacé par le français au même endroit, avec la même opacité et le même effet tapé.
+Textes et zones : `scripts/stickman_fr.json`.
+
+```bash
+python scripts/stickman_fr.py references/nouvelle/original.mp4 rendu/grandimi-stickman.mp4 scripts/ChakraPetch-Bold.ttf
+```
