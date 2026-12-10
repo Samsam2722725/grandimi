@@ -952,7 +952,7 @@ def scene1(ctx, f):
         ctx.rotate(-0.35 * t)
         casque_vr(ctx, 0, 0, 57)
         ctx.restore()
-    bulle(ctx, 368, 483, ['CHÉRI… ÇA VA ?'], f, 28, 80, (300, 575))
+    bulle(ctx, 368, 483, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
     bulle(ctx, 764, 640, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 790))
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
