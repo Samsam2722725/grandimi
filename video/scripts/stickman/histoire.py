@@ -178,7 +178,7 @@ def direc(a):
     return math.sin(r), math.cos(r)
 
 
-def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0,
+def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0, givre=False,
              lueur=0.18, tete_r=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
     LJ, LT, LB = 206 * k, 209 * k, 172 * k
@@ -199,6 +199,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         c = (b[0] + d2[0] * LJ, b[1] + d2[1] * LJ)
         segs.append((a, b, c, ep_j))
     mains = []
+    m_coude = []
     for cote, (h1, h2) in (('g', pose['bg']), ('d', pose['bd'])):
         a = (cou[0] + (-1 if cote == 'g' else 1) * (ep_t / 2 + ep_b / 2 - 2 * k), cou[1] - 16 * k)
         d1 = direc(h1)
@@ -207,6 +208,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         c = (b[0] + d2[0] * LB, b[1] + d2[1] * LB)
         segs.append((a, b, c, ep_b))
         mains.append(c)
+        m_coude.append(b)
     segs.append(((0, cou[1] + ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), ep_t))
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
@@ -236,13 +238,32 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
     ctx.set_source(g)
     ctx.arc(*tete, tr, 0, 2 * math.pi)
     ctx.fill()
+    if givre:
+        # visage « flouté » façon verre dépoli
+        ctx.save()
+        ctx.arc(*tete, tr, 0, 2 * math.pi)
+        ctx.clip()
+        ctx.set_source_rgb(*hexa('#bcd3f5'))
+        ctx.paint()
+        rng = np.random.default_rng(3)
+        ctx.set_line_width(2.2 * k)
+        for _ in range(90):
+            cx_, cy_ = tete[0] + rng.uniform(-tr, tr), tete[1] + rng.uniform(-tr, tr)
+            ctx.arc(cx_, cy_, rng.uniform(3, 9) * k, 0, 2 * math.pi)
+            ctx.set_source_rgba(0.35, 0.55, 0.9, 0.55)
+            ctx.stroke()
+        ctx.restore()
+        ctx.arc(*tete, tr, 0, 2 * math.pi)
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(4 * k)
+        ctx.stroke()
     if casque:
         casque_vr(ctx, tete[0], tete[1] + 4 * k, tr, casque if isinstance(casque, float) else 1.0)
     if manettes:
         for m in mains:
             ctx.set_line_width(9 * k)
             ctx.set_source_rgb(*ENCRE)
-            ctx.arc(m[0], m[1] + (-24 if m[1] < cou[1] + 300 * k else 24) * k, 24 * k, 0, 2 * math.pi)
+            ctx.arc(m[0], m[1] + (-24 if m[1] < m_coude[mains.index(m)][1] else 24) * k, 24 * k, 0, 2 * math.pi)
             ctx.stroke_preserve()
             ctx.set_source_rgb(*hexa('#e9ecf8'))
             ctx.set_line_width(5 * k)
@@ -720,18 +741,18 @@ def tapis(ctx, cx, cy, rx, ry):
 def couverture(ctx, monte, f):
     """Couverture du lit (chambre 1). monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes.
     Elle bouge en permanence (le couple remue dessous)."""
-    w1 = math.sin(f / 6.0) * 14 + math.sin(f / 2.7) * 5
-    w2 = math.sin(f / 5.0 + 1.7) * 12 + math.sin(f / 3.1) * 5
-    dx = math.sin(f / 8.0) * 10
+    w1 = math.sin(f / 3.2) * 38 + math.sin(f / 1.7) * 14
+    w2 = math.sin(f / 2.8 + 1.7) * 34 + math.sin(f / 1.9) * 12
+    dx = math.sin(f / 4.0) * 26
     yb = 1060 + (1 - monte) * 0  # bas visible de la couverture sous le liseré
     if monte > 0.02:
         p1 = (735 + dx, 832 + w1 + (1 - monte) * 130)
         p2 = (975 + dx * 0.7, 907 + w2 + (1 - monte) * 60)
         v = (862 + dx, 937 + (w1 + w2) / 2 + (1 - monte) * 30)
     else:
-        p1 = (735, 962 + w1 * 0.3)
-        p2 = (975, 967 + w2 * 0.3)
-        v = (862, 975)
+        p1 = (735 + dx * 0.4, 962 + w1 * 0.35)
+        p2 = (975 + dx * 0.4, 967 + w2 * 0.35)
+        v = (862, 980 + (w1 - w2) * 0.2)
     ctx.move_to(562, 1175)
     ctx.curve_to(560, 1040, 600, p1[1] + 20, p1[0] - 80, p1[1] + 8)
     ctx.curve_to(p1[0] - 30, p1[1] - 4, p1[0] + 40, p1[1] - 4, p1[0] + 70, p1[1] + 25)
@@ -873,6 +894,59 @@ def scene1(ctx, f):
 
 
 # ------------------------------------------------------------------ scène 2 : la nuit, la routine (300-555)
+def lavabo(ctx, x, y):
+    rrect(ctx, x - 175, y, 350, 420, 10)
+    ctx.set_source_rgb(*hexa('#1f2a5e'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(7)
+    ctx.stroke()
+    for dx in (-150, 8):
+        rrect(ctx, x + dx, y + 60, 142, 330, 8)
+        ctx.stroke()
+    rrect(ctx, x - 200, y - 22, 400, 34, 10)
+    ctx.set_source_rgb(*hexa('#3a4a8c'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(x, y - 10)
+    ctx.scale(130, 18)
+    ctx.arc(0, 0, 1, 0, 2 * math.pi)
+    ctx.restore()
+    ctx.set_source_rgb(*hexa('#9fb7ea'))
+    ctx.fill()
+    rrect(ctx, x + 120, y - 70, 16, 60, 6)
+    ctx.set_source_rgb(*hexa('#c8cde3'))
+    ctx.fill()
+
+
+def haltere(ctx, x, y):
+    ctx.set_source_rgb(*ENCRE)
+    rrect(ctx, x - 34, y - 6, 68, 12, 5)
+    ctx.fill()
+    for dx in (-36, 22):
+        rrect(ctx, x + dx, y - 22, 14, 44, 5)
+        ctx.set_source_rgb(*hexa('#3d4777'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(4)
+        ctx.stroke()
+
+
+def stickman_mains(ctx, x, y, pose, k=1.0, **kw):
+    """Dessine le personnage et renvoie la position de ses mains (pose debout, sans rotation)."""
+    stickman(ctx, x, y, pose, k=k, **kw)
+    LB, LJ, LT = 172 * k, 206 * k, 209 * k
+    cou_y = y - 2 * LJ - LT
+    out = []
+    for sg, (a1, a2) in ((-1, pose['bg']), (1, pose['bd'])):
+        ax, ay = x + sg * (62 * k / 2 + 33 * k / 2 - 2 * k), cou_y - 16 * k
+        d1, d2 = direc(a1), direc(a2)
+        out.append((ax + (d1[0] + d2[0]) * LB, ay + (d1[1] + d2[1]) * LB))
+    return out
+
+
 def fenetre_nuit(ctx, f):
     sol_et_mur(ctx, ('#0a1230', '#18245a'), ('#121b48', '#050920'), ysol=1330)
     x, y, w, h = 120, 293, 855, 697
@@ -951,27 +1025,43 @@ def scene2(ctx, f):
     k = 1.0 + 0.1 * ease(prog(f, 485, 515))
     larg = 1.0 + 0.35 * ease(prog(f, 485, 515))
     if r and not (f >= 485):
-        stickman(ctx, 537, 1400, r['pose'], k=0.95, larg=r['larg'], tel=322 <= f < 390 or f >= 480)
+        stickman(ctx, 537, 1400, r['pose'], k=0.95, larg=r['larg'], tel=322 <= f < 390 or f >= 480, givre=True)
     elif f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
         stickman(ctx, 537, 1405, pose, k=0.88, tel=f >= 322)
     elif f < 415:
-        pose = pose_a([(390, 'debout'), (397, 'etire'), (404, 'etire2'), (410, 'etire')], f)
-        stickman(ctx, 537, 1405, pose, k=0.88)
+        # SEMAINE 2 : de dos au lavabo, il s'asperge le visage d'eau froide
+        c = 0.5 - 0.5 * math.cos((f - 390) / 9 * 2 * math.pi)
+        pose = dict(bg=(-25 + 5 * c, 15 + 160 * c), bd=(25 - 5 * c, -15 - 160 * c), jg=(0, 0), jd=(0, 0))
+        stickman(ctx, 537, 1400, pose, k=0.95, givre=True)
+        lavabo(ctx, 537, 1060)
+        if c > 0.6:
+            rng = np.random.default_rng(f)
+            for _ in range(14):
+                a = rng.uniform(-math.pi, 0)
+                d = rng.uniform(60, 170) * c
+                gx, gy = 537 + math.cos(a) * d * 1.6, 735 + math.sin(a) * d
+                ctx.arc(gx, gy, rng.uniform(5, 11), 0, 2 * math.pi)
+                ctx.set_source_rgba(0.8, 0.9, 1, 0.9)
+                ctx.fill()
     elif f < 440:
-        pose = pose_a([(415, 'debout'), (420, 'poings'), (426, 'debout'), (431, 'poings'), (436, 'debout')], f)
-        stickman(ctx, 537, 1405, pose, k=0.88)
+        # MOIS 2 : haltères, flexions alternées
+        c = 0.5 - 0.5 * math.cos((f - 415) / 12 * 2 * math.pi)
+        g, d = c, 1 - c
+        pose = dict(bg=(-6 + 4 * g, -2 - 170 * g), bd=(6 - 4 * d, 2 + 170 * d), jg=(0, 0), jd=(0, 0))
+        mains = stickman_mains(ctx, 537, 1400, pose, k=0.95, givre=True)
+        for m in mains:
+            haltere(ctx, *m)
     elif f < 470:
-        # pompes
-        c = 0.5 - 0.5 * math.cos((f - 440) / 7.5 * math.pi)
-        rot = 70 + 8 * c
-        b = 35 + 50 * c
-        pose = dict(bg=(-rot + b, -rot - b * 0.8), bd=(-rot + b + 6, -rot - b * 0.8 + 6),
-                    jg=(0, 0), jd=(0, 0))
+        # MOIS 5 : pompes, corps presque à plat, tête à droite
+        c = 0.5 - 0.5 * math.cos((f - 440) / 10 * 2 * math.pi)   # 0 = bras tendus, 1 = en bas
+        rot = 80 + 8 * c
+        wu, wf = 100 + 40 * c, -15
+        pose = dict(bg=(wu - rot, wf - rot), bd=(wu - rot + 4, wf - rot + 4), jg=(0, 0), jd=(0, 0))
         ctx.save()
         ctx.translate(580, 0)
         ctx.scale(-1, 1)
-        stickman(ctx, 300, 1335, pose, k=0.88, rot=rot)
+        stickman(ctx, 300, 1335, pose, k=0.88, rot=rot, givre=True)
         ctx.restore()
     else:
         pose = pose_a([(470, 'debout'), (482, 'tel')], f)
@@ -988,7 +1078,7 @@ def scene2(ctx, f):
                 ctx.set_line_width(6)
                 ctx.stroke()
         if r:
-            stickman(ctx, 537, 1400, r['pose'], k=0.95 * k, larg=larg, tel=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
+            stickman(ctx, 537, 1400, r['pose'], k=0.95 * k, larg=larg, tel=True, givre=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
         else:
             stickman(ctx, 537, 1405, pose, k=0.88 * k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
     ctx.restore()
@@ -997,13 +1087,13 @@ def scene2(ctx, f):
     carte_taille(ctx, 540, 620, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
     notif(ctx, f, 366, 390)
     carton(ctx, 'SEMAINE 2', f, 390, 415, y=300)
-    checklist(ctx, ['SOMMEIL 9H', 'ÉTIREMENTS', 'PROTÉINES'], [396, 403, 10 ** 6], f, 392, 415)
+    checklist(ctx, ['EAU FROIDE', 'POSTURE DROITE', 'SOMMEIL 9H'], [397, 404, 10 ** 6], f, 393, 413)
     carton(ctx, 'MOIS 2', f, 415, 440, y=300)
     carton(ctx, 'MOIS 5', f, 440, 470, y=300)
-    checklist(ctx, ['SOMMEIL 9H', 'ÉTIREMENTS', 'POMPES'], [443, 449, 456], f, 442, 470)
+    checklist(ctx, ['POMPES', 'ÉTIREMENTS DOS', 'SOMMEIL 9H'], [447, 10 ** 6, 10 ** 6], f, 444, 468)
     if f >= 482:
         cm = 68 + int(round(12 * ease(prog(f, 485, 512))))
-        carte_taille(ctx, 540, 560, f'1m{cm}', f, 482, 553, doree=f >= 512)
+        carte_taille(ctx, 430, 470, f'1m{cm}', f, 482, 553, doree=f >= 512)
         if f >= 512:
             for j in range(6):
                 ang = j * 1.05 + (f - 512) / 10

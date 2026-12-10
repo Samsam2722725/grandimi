@@ -78,7 +78,12 @@ def cout(p, cible, zone):
     m = masque_modele(p)
     inter = np.count_nonzero(m & cible)
     union = np.count_nonzero((m | cible) & zone) + np.count_nonzero(m & (1 - zone))
-    return 1 - inter / max(union, 1)
+    pen = 0.0
+    for i in (5, 7, 9, 11):
+        pli = abs((p[i + 1] - p[i] + 180) % 360 - 180)
+        if pli > 135:
+            pen += 0.004 * (pli - 135)   # un coude ou un genou ne se replie pas à plat
+    return 1 - inter / max(union, 1) + pen
 
 
 def optimiser(p, cible, zone, tours=4):
