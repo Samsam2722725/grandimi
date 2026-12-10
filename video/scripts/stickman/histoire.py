@@ -949,7 +949,7 @@ def stickman_mains(ctx, x, y, pose, k=1.0, **kw):
 
 def fenetre_nuit(ctx, f):
     sol_et_mur(ctx, ('#0a1230', '#18245a'), ('#121b48', '#050920'), ysol=1330)
-    x, y, w, h = 120, 293, 855, 697
+    x, y, w, h = 156, 416, 754, 598
     rrect(ctx, x, y, w, h, 14)
     g = cairo.LinearGradient(0, y, 0, y + h)
     g.add_color_stop_rgb(0, *hexa('#0b1236'))
@@ -1006,41 +1006,50 @@ def fenetre_nuit(ctx, f):
     ctx.rectangle(x - 40, y + h, w + 80, 26)
     ctx.set_source_rgb(*hexa('#33428a'))
     ctx.fill()
-    tapis(ctx, 608, 1343, 400, 70)
+    tapis(ctx, 540, 1450, 420, 70)
 
 
 def scene2(ctx, f):
     t = f - 300
     # caméra : léger zoom avant au début, recul ensuite
-    r = rel(f) if not (388 <= f < 470) else None
+    gros = max(ease(prog(f, 314, 320)) * (1 - ease(prog(f, 338, 344))),
+               ease(prog(f, 470, 475)) * (1 - ease(prog(f, 482, 487))))
+    r = rel(f) if not (388 <= f < 470 or gros > 0) else None
+    if r and not (0.85 < r['k'] < 1.2):
+        r = None
     ctx.save()
-    if r:
-        # la caméra suit le cadrage de la référence : le personnage de base (537, 1400, k=0.95)
-        # est amené à la position et à la taille relevées
-        z = r['k'] / 0.95
+    if gros > 0:
+        # gros plan : tête et téléphone
+        z = 1 + 1.7 * gros
+        ctx.translate(537 + (480 - 537) * gros, 740 + (820 - 740) * gros)
+        ctx.scale(z, z)
+        ctx.translate(-537, -740)
+    elif r:
+        # la caméra suit le cadrage de la référence (personnage de base : 537, 1440, k=1)
+        z = r['k']
         ctx.translate(r['x'], r['y'])
         ctx.scale(z, z)
-        ctx.translate(-537, -1400)
+        ctx.translate(-537, -1440)
     fenetre_nuit(ctx, f)
     k = 1.0 + 0.1 * ease(prog(f, 485, 515))
     larg = 1.0 + 0.35 * ease(prog(f, 485, 515))
     if r and not (f >= 485):
-        stickman(ctx, 537, 1400, r['pose'], k=0.95, larg=r['larg'], tel=322 <= f < 390 or f >= 480, givre=True)
+        stickman(ctx, 537, 1440, r['pose'], k=1.0, larg=r['larg'], tel=322 <= f < 390 or f >= 480, givre=True)
     elif f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
-        stickman(ctx, 537, 1405, pose, k=0.88, tel=f >= 322)
+        stickman(ctx, 537, 1440, pose, k=1.0, tel=f >= 322, givre=True)
     elif f < 415:
         # SEMAINE 2 : de dos au lavabo, il s'asperge le visage d'eau froide
         c = 0.5 - 0.5 * math.cos((f - 390) / 9 * 2 * math.pi)
         pose = dict(bg=(-25 + 5 * c, 15 + 160 * c), bd=(25 - 5 * c, -15 - 160 * c), jg=(0, 0), jd=(0, 0))
-        stickman(ctx, 537, 1400, pose, k=0.95, givre=True)
-        lavabo(ctx, 537, 1060)
+        stickman(ctx, 537, 1440, pose, k=1.0)
+        lavabo(ctx, 537, 1080)
         if c > 0.6:
             rng = np.random.default_rng(f)
             for _ in range(14):
                 a = rng.uniform(-math.pi, 0)
                 d = rng.uniform(60, 170) * c
-                gx, gy = 537 + math.cos(a) * d * 1.6, 735 + math.sin(a) * d
+                gx, gy = 537 + math.cos(a) * d * 1.6, 745 + math.sin(a) * d
                 ctx.arc(gx, gy, rng.uniform(5, 11), 0, 2 * math.pi)
                 ctx.set_source_rgba(0.8, 0.9, 1, 0.9)
                 ctx.fill()
@@ -1049,7 +1058,7 @@ def scene2(ctx, f):
         c = 0.5 - 0.5 * math.cos((f - 415) / 12 * 2 * math.pi)
         g, d = c, 1 - c
         pose = dict(bg=(-6 + 4 * g, -2 - 170 * g), bd=(6 - 4 * d, 2 + 170 * d), jg=(0, 0), jd=(0, 0))
-        mains = stickman_mains(ctx, 537, 1400, pose, k=0.95, givre=True)
+        mains = stickman_mains(ctx, 537, 1440, pose, k=1.0)
         for m in mains:
             haltere(ctx, *m)
     elif f < 470:
@@ -1061,7 +1070,7 @@ def scene2(ctx, f):
         ctx.save()
         ctx.translate(580, 0)
         ctx.scale(-1, 1)
-        stickman(ctx, 300, 1335, pose, k=0.88, rot=rot, givre=True)
+        stickman(ctx, 300, 1440, pose, k=0.95, rot=rot)
         ctx.restore()
     else:
         pose = pose_a([(470, 'debout'), (482, 'tel')], f)
@@ -1070,7 +1079,7 @@ def scene2(ctx, f):
             a = (f - 485) / 6
             for j in range(2):
                 ctx.save()
-                ctx.translate(537, 1180 - j * 110)
+                ctx.translate(537, 1200 - j * 120)
                 ctx.scale(1, 0.25)
                 ctx.arc(0, 0, 230, a + j, a + j + 4.2)
                 ctx.restore()
@@ -1078,13 +1087,13 @@ def scene2(ctx, f):
                 ctx.set_line_width(6)
                 ctx.stroke()
         if r:
-            stickman(ctx, 537, 1400, r['pose'], k=0.95 * k, larg=larg, tel=True, givre=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
+            stickman(ctx, 537, 1440, r['pose'], k=k, larg=larg, tel=True, givre=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
         else:
-            stickman(ctx, 537, 1405, pose, k=0.88 * k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
+            stickman(ctx, 537, 1440, pose, k=k, givre=True, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
     ctx.restore()
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=300)
     tailles = ['1m60', '1m63', '1m66', '1m68']
-    carte_taille(ctx, 540, 620, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
+    carte_taille(ctx, 450, 480, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
     notif(ctx, f, 366, 390)
     carton(ctx, 'SEMAINE 2', f, 390, 415, y=300)
     checklist(ctx, ['EAU FROIDE', 'POSTURE DROITE', 'SOMMEIL 9H'], [397, 404, 10 ** 6], f, 393, 413)
@@ -1101,7 +1110,7 @@ def scene2(ctx, f):
                 a = clamp(1 - (f - 512) / 40)
                 mot_flottant(ctx, '✦', sx, sy, f, 512, 553, 30, hexa('#ffd27a'))
     # petits noirs entre les étapes (comme des coupes)
-    for c in (388, 413, 438, 468):
+    for c in (413, 438, 468):
         if c <= f < c + 4:
             ctx.set_source_rgba(0, 0, 0, 0.85 * (1 - abs(f - c - 1.5) / 2.5))
             ctx.paint()
@@ -1141,7 +1150,13 @@ def scene3(ctx, f):
     lampe_chevet(ctx, 620, 1080)
     # l'ex à la porte
     entre = ease(prog(f, 572, 590))
-    perso_couleur(ctx, 10 + 116 * entre, 1400, '#4f7a52', '#b04a2a', k=1.3)
+    ex_x = 10 + 116 * entre
+    ctx.save()
+    ctx.translate(ex_x, 0)
+    ctx.scale(0.72, 1)
+    ctx.translate(-ex_x, 0)
+    perso_couleur(ctx, ex_x, 1400, '#4f7a52', '#b04a2a', k=1.3)
+    ctx.restore()
     tapis(ctx, 494, 1400, 300, 66)
     cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (610, 'vr2'), (630, 'vr'), (645, 'vr3'),
             (662, 'vr'), (676, 'vr2'), (690, 'vr3'), (704, 'vr')]
@@ -1159,7 +1174,7 @@ def scene3(ctx, f):
 
 # ------------------------------------------------------------------ scène 4 : fin (725-840)
 def scene4(ctx, f):
-    scene3(ctx, 602)
+    scene3(ctx, 657)
     ctx.set_source_rgba(0.02, 0.03, 0.1, 0.72 * ease(prog(f, 725, 740)))
     ctx.paint()
     al = ease(prog(f, 735, 745))
@@ -1169,8 +1184,8 @@ def scene4(ctx, f):
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
     l1, l2 = 'OUVRE LES YEUX.', 'PUIS GRANDIS.'
-    n1 = int(clamp((f - 750) / 1.6, 0, len(l1)))
-    n2 = int(clamp((f - 750 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
+    n1 = int(clamp((f - 735) / 1.6, 0, len(l1)))
+    n2 = int(clamp((f - 735 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
     texte(ctx, [l1], 540, 930, 62, (0.72, 0.76, 0.92), esp=0.12, n_car=n1, ombre=True)
     texte(ctx, [l2], 540, 1030, 74, (1, 1, 1), esp=0.12, n_car=n2, ombre=True)
     s, al2 = pop(f, 800, 10 ** 6, 6)
@@ -1198,10 +1213,10 @@ def image(f):
     else:
         scene4(ctx, f)
     # fondus au noir entre les scènes
-    for c in (300, 555):
+    for c, av, ap in ((300, 3, 5), (555, 5, 5)):
         d = f - c
-        if -8 <= d < 8:
-            ctx.set_source_rgba(0, 0, 0, 1 - abs(d + 0.5) / 8)
+        if -av <= d < ap:
+            ctx.set_source_rgba(0, 0, 0, 1 - (abs(d + 0.5) / (av if d < 0 else ap)))
             ctx.paint()
     # vignette
     g = cairo.RadialGradient(540, 900, 500, 540, 900, 1250)
