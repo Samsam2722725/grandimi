@@ -5,6 +5,8 @@ python scripts/stickman/histoire.py SORTIE.mp4 [--images 0,100,200]
 """
 import math, subprocess, sys
 import cairo
+import json
+import os
 import numpy as np
 
 OUT = sys.argv[1]
@@ -100,6 +102,41 @@ def halo(ctx, x, y, r, couleur, a):
     ctx.fill()
 
 
+# ------------------------------------------------------------------ poses relevées sur la référence
+# poses.json (ajuster_poses.py) : position, taille et angles de notre squelette, image par image.
+_REL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'poses.json')))
+_NOMS = ['x', 'y', 'k', 'larg', 'rot', 'jg1', 'jg2', 'jd1', 'jd2', 'bg1', 'bg2', 'bd1', 'bd2']
+
+
+def _valide(f):
+    return 0 <= f < len(_REL) and _REL[f]['p'] is not None and _REL[f]['iou'] >= 0.58
+
+
+def rel(f, seuil=0.58):
+    """Paramètres lissés (moyenne sur 5 images voisines du même plan), ou None."""
+    g = f
+    if not _valide(g):
+        proches = [q for q in (f - 1, f + 1, f - 2, f + 2, f - 3, f + 3) if _valide(q)]
+        if not proches:
+            return None
+        g = proches[0]
+    base = _REL[g]['p']
+    vals = []
+    for q in range(g - 2, g + 3):
+        if _valide(q) and abs(_REL[q]['p'][0] - base[0]) < 60 and abs(_REL[q]['p'][2] - base[2]) < 0.15:
+            vals.append(_REL[q]['p'])
+    m = []
+    for i in range(len(base)):
+        if i >= 5:
+            # moyenne d'angles autour de la valeur centrale
+            m.append(base[i] + sum(((v[i] - base[i] + 180) % 360 - 180) for v in vals) / len(vals))
+        else:
+            m.append(sum(v[i] for v in vals) / len(vals))
+    d = dict(zip(_NOMS, m))
+    d['pose'] = dict(jg=(d['jg1'], d['jg2']), jd=(d['jd1'], d['jd2']), bg=(d['bg1'], d['bg2']), bd=(d['bd1'], d['bd2']))
+    return d
+
+
 # ------------------------------------------------------------------ personnage articulé
 POSES = {
     'debout':    dict(bg=(-4, -2), bd=(4, 2), jg=(0, 0), jd=(0, 0)),
@@ -144,8 +181,8 @@ def direc(a):
 def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0,
              lueur=0.18, tete_r=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
-    LJ, LT, LB = 202 * k, 255 * k, 172 * k
-    ep_t, ep_j, ep_b = 62 * k * larg, 44 * k * (0.6 + 0.4 * larg), 38 * k * (0.5 + 0.5 * larg)
+    LJ, LT, LB = 206 * k, 209 * k, 172 * k
+    ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.6 + 0.4 * larg), 33 * k * (0.5 + 0.5 * larg)
     ep = ep_t
     ctx.save()
     ctx.translate(x, y)
@@ -163,7 +200,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         segs.append((a, b, c, ep_j))
     mains = []
     for cote, (h1, h2) in (('g', pose['bg']), ('d', pose['bd'])):
-        a = (cou[0] + (-1 if cote == 'g' else 1) * (ep_t / 2 + ep_b / 2 + 7 * k), cou[1] + 14 * k)
+        a = (cou[0] + (-1 if cote == 'g' else 1) * (ep_t / 2 + ep_b / 2 - 2 * k), cou[1] - 16 * k)
         d1 = direc(h1)
         b = (a[0] + d1[0] * LB, a[1] + d1[1] * LB)
         d2 = direc(h2)
@@ -183,8 +220,8 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
             ctx.set_source(src) if not isinstance(src, tuple) else ctx.set_source_rgba(*src)
             ctx.stroke()
 
-    tr = tete_r or 57 * k
-    tete = (cou[0], cou[1] - tr - 20 * k)
+    tr = tete_r or 52 * k
+    tete = (cou[0], cou[1] - tr - 62 * k)
     trace(46 * k, (0.7, 0.8, 1, lueur * 0.6))
     trace(22 * k, (0.7, 0.8, 1, lueur * 0.9))
     halo(ctx, tete[0], tete[1], tr * 1.8, (0.7, 0.8, 1), lueur * 1.2)
@@ -807,7 +844,11 @@ def scene1(ctx, f):
     else:
         casque = False
     x = 300 + (205 - 300) * ease(prog(f, 160, 175)) + (325 - 205) * ease(prog(f, 250, 266))
-    stickman(ctx, x, 1428, pose, casque=casque, manettes=True)
+    r = rel(f)
+    y, kk = 1428, 1.0
+    if r:
+        x, y, kk, pose = r['x'], r['y'], r['k'], r['pose']
+    stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
     if 238 <= f < 246:
         casque_vr(ctx, x, 675 - 40 - 30 * ease(prog(f, 238, 246)), 57, 0.0001)
     if f >= 246:
@@ -897,15 +938,21 @@ def fenetre_nuit(ctx, f):
 def scene2(ctx, f):
     t = f - 300
     # caméra : léger zoom avant au début, recul ensuite
-    z = 1.0 + 0.5 * ease(prog(t, 8, 22)) * (1 - ease(prog(t, 36, 46)))
+    r = rel(f) if not (388 <= f < 470) else None
     ctx.save()
-    ctx.translate(540, 900)
-    ctx.scale(z, z)
-    ctx.translate(-540, -900)
+    if r:
+        # la caméra suit le cadrage de la référence : le personnage de base (537, 1400, k=0.95)
+        # est amené à la position et à la taille relevées
+        z = r['k'] / 0.95
+        ctx.translate(r['x'], r['y'])
+        ctx.scale(z, z)
+        ctx.translate(-537, -1400)
     fenetre_nuit(ctx, f)
     k = 1.0 + 0.1 * ease(prog(f, 485, 515))
     larg = 1.0 + 0.35 * ease(prog(f, 485, 515))
-    if f < 390:
+    if r and not (f >= 485):
+        stickman(ctx, 537, 1400, r['pose'], k=0.95, larg=r['larg'], tel=322 <= f < 390 or f >= 480)
+    elif f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
         stickman(ctx, 537, 1405, pose, k=0.88, tel=f >= 322)
     elif f < 415:
@@ -940,7 +987,10 @@ def scene2(ctx, f):
                 ctx.set_source_rgba(0.75, 0.85, 1, 0.75)
                 ctx.set_line_width(6)
                 ctx.stroke()
-        stickman(ctx, 537, 1405, pose, k=0.88 * k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
+        if r:
+            stickman(ctx, 537, 1400, r['pose'], k=0.95 * k, larg=larg, tel=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
+        else:
+            stickman(ctx, 537, 1405, pose, k=0.88 * k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
     ctx.restore()
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=300)
     tailles = ['1m60', '1m63', '1m66', '1m68']
@@ -1005,7 +1055,11 @@ def scene3(ctx, f):
     tapis(ctx, 494, 1400, 300, 66)
     cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (610, 'vr2'), (630, 'vr'), (645, 'vr3'),
             (662, 'vr'), (676, 'vr2'), (690, 'vr3'), (704, 'vr')]
-    stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
+    r = rel(f)
+    if r:
+        stickman(ctx, r['x'], r['y'], r['pose'], k=r['k'], larg=r['larg'], casque=True, manettes=True, lueur=0.3)
+    else:
+        stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=330)
     bulle(ctx, 315, 490, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
     bulle(ctx, 488, 500, ['…OUAIS.', 'ÇA VA.'], f, 660, 705, (494, 600))
