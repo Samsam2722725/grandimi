@@ -283,7 +283,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
 
 def casque_vr(ctx, cx, cy, r, montee=1.0):
     """Casque VR posé sur les yeux (montee=1) ou remonté sur le front (montee=0)."""
-    cy = cy - (1 - montee) * r * 0.75
+    cy = cy - (1 - montee) * r * 1.25
     hb = r * 0.62
     ctx.set_source_rgb(*hexa('#bfc6e3'))
     ctx.set_line_width(r * 0.16)
@@ -867,7 +867,7 @@ def scene1(ctx, f):
     x = 300 + (205 - 300) * ease(prog(f, 160, 175)) + (325 - 205) * ease(prog(f, 250, 266))
     r = rel(f)
     y, kk = 1428, 1.0
-    if r:
+    if r and _REL[f]['iou'] >= 0.7:
         x, y, kk, pose = r['x'], r['y'], r['k'], r['pose']
     stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
     if 238 <= f < 246:
@@ -922,6 +922,15 @@ def lavabo(ctx, x, y):
 
 
 def haltere(ctx, x, y):
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(1.7, 1.7)
+    ctx.translate(-x, -y)
+    _haltere(ctx, x, y)
+    ctx.restore()
+
+
+def _haltere(ctx, x, y):
     ctx.set_source_rgb(*ENCRE)
     rrect(ctx, x - 34, y - 6, 68, 12, 5)
     ctx.fill()
@@ -1065,7 +1074,7 @@ def scene2(ctx, f):
         # MOIS 5 : pompes, corps presque à plat, tête à droite
         c = 0.5 - 0.5 * math.cos((f - 440) / 10 * 2 * math.pi)   # 0 = bras tendus, 1 = en bas
         rot = 80 + 8 * c
-        wu, wf = 100 + 40 * c, -15
+        wu, wf = 70 + 45 * c, -20
         pose = dict(bg=(wu - rot, wf - rot), bd=(wu - rot + 4, wf - rot + 4), jg=(0, 0), jd=(0, 0))
         ctx.save()
         ctx.translate(580, 0)
@@ -1160,10 +1169,7 @@ def scene3(ctx, f):
     tapis(ctx, 494, 1400, 300, 66)
     cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (610, 'vr2'), (630, 'vr'), (645, 'vr3'),
             (662, 'vr'), (676, 'vr2'), (690, 'vr3'), (704, 'vr')]
-    r = rel(f)
-    if r:
-        stickman(ctx, r['x'], r['y'], r['pose'], k=r['k'], larg=r['larg'], casque=True, manettes=True, lueur=0.3)
-    else:
+    if True:
         stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=330)
     bulle(ctx, 315, 490, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
