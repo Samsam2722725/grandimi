@@ -867,7 +867,7 @@ def scene1(ctx, f):
     x = 300 + (205 - 300) * ease(prog(f, 160, 175)) + (325 - 205) * ease(prog(f, 250, 266))
     r = rel(f)
     y, kk = 1428, 1.0
-    if r and _REL[f]['iou'] >= 0.7:
+    if False:
         x, y, kk, pose = r['x'], r['y'], r['k'], r['pose']
     stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
     if 238 <= f < 246:
@@ -1023,9 +1023,6 @@ def scene2(ctx, f):
     # caméra : léger zoom avant au début, recul ensuite
     gros = max(ease(prog(f, 314, 320)) * (1 - ease(prog(f, 338, 344))),
                ease(prog(f, 470, 475)) * (1 - ease(prog(f, 482, 487))))
-    r = rel(f) if not (388 <= f < 470 or gros > 0) else None
-    if r and not (0.85 < r['k'] < 1.2):
-        r = None
     ctx.save()
     if gros > 0:
         # gros plan : tête et téléphone
@@ -1033,91 +1030,80 @@ def scene2(ctx, f):
         ctx.translate(537 + (480 - 537) * gros, 740 + (820 - 740) * gros)
         ctx.scale(z, z)
         ctx.translate(-537, -740)
-    elif r:
-        # la caméra suit le cadrage de la référence (personnage de base : 537, 1440, k=1)
-        z = r['k']
-        ctx.translate(r['x'], r['y'])
-        ctx.scale(z, z)
-        ctx.translate(-537, -1440)
     fenetre_nuit(ctx, f)
-    k = 1.0 + 0.1 * ease(prog(f, 485, 515))
-    larg = 1.0 + 0.35 * ease(prog(f, 485, 515))
-    if r and not (f >= 485):
-        stickman(ctx, 537, 1440, r['pose'], k=1.0, larg=r['larg'], tel=322 <= f < 390 or f >= 480, givre=True)
-    elif f < 390:
+    # il grandit petit à petit à chaque étape, puis d'un coup à la révélation
+    kb = 1.0 + 0.03 * ease(prog(f, 390, 400)) + 0.03 * ease(prog(f, 415, 425)) + 0.03 * ease(prog(f, 440, 450))
+    k = kb + 0.09 * ease(prog(f, 485, 512))
+    larg = 1.0 + 0.3 * ease(prog(f, 485, 512))
+    givre = f < 512          # visage flouté jusqu'au résultat final
+    if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
-        stickman(ctx, 537, 1440, pose, k=1.0, tel=f >= 322, givre=True)
+        stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre)
     elif f < 415:
-        # SEMAINE 2 : de dos au lavabo, il s'asperge le visage d'eau froide
-        c = 0.5 - 0.5 * math.cos((f - 390) / 9 * 2 * math.pi)
-        pose = dict(bg=(-25 + 5 * c, 15 + 160 * c), bd=(25 - 5 * c, -15 - 160 * c), jg=(0, 0), jd=(0, 0))
-        stickman(ctx, 537, 1440, pose, k=1.0)
-        lavabo(ctx, 537, 1080)
-        if c > 0.6:
-            rng = np.random.default_rng(f)
-            for _ in range(14):
-                a = rng.uniform(-math.pi, 0)
-                d = rng.uniform(60, 170) * c
-                gx, gy = 537 + math.cos(a) * d * 1.6, 745 + math.sin(a) * d
-                ctx.arc(gx, gy, rng.uniform(5, 11), 0, 2 * math.pi)
-                ctx.set_source_rgba(0.8, 0.9, 1, 0.9)
-                ctx.fill()
+        # SEMAINE 2 : étirements bras en l'air
+        pose = pose_a([(390, 'debout'), (397, 'etire'), (403, 'etire2'), (409, 'etire'), (415, 'etire2')], f)
+        stickman(ctx, 537, 1440, pose, k=k, givre=givre)
     elif f < 440:
-        # MOIS 2 : haltères, flexions alternées
-        c = 0.5 - 0.5 * math.cos((f - 415) / 12 * 2 * math.pi)
-        g, d = c, 1 - c
-        pose = dict(bg=(-6 + 4 * g, -2 - 170 * g), bd=(6 - 4 * d, 2 + 170 * d), jg=(0, 0), jd=(0, 0))
-        mains = stickman_mains(ctx, 537, 1440, pose, k=1.0)
-        for m in mains:
-            haltere(ctx, *m)
+        # MOIS 2 : étirements latéraux
+        rot = 13 * math.sin((f - 415) / 12 * 2 * math.pi) * ease(prog(f, 415, 420))
+        pose = pose_a([(415, 'etire2'), (419, 'etire')], f)
+        stickman(ctx, 537, 1440, pose, k=k, rot=rot, givre=givre)
     elif f < 470:
-        # MOIS 5 : pompes, corps presque à plat, tête à droite
-        c = 0.5 - 0.5 * math.cos((f - 440) / 10 * 2 * math.pi)   # 0 = bras tendus, 1 = en bas
-        rot = 80 + 8 * c
-        wu, wf = 70 + 45 * c, -20
-        pose = dict(bg=(wu - rot, wf - rot), bd=(wu - rot + 4, wf - rot + 4), jg=(0, 0), jd=(0, 0))
-        ctx.save()
-        ctx.translate(580, 0)
-        ctx.scale(-1, 1)
-        stickman(ctx, 300, 1440, pose, k=0.95, rot=rot)
-        ctx.restore()
+        # MOIS 5 : suspendu à une barre de traction
+        haut = 70 * ease(prog(f, 440, 446))
+        rot = 3 * math.sin((f - 440) / 9 * 2 * math.pi)
+        pose = dict(bg=(-176, -179), bd=(176, 179), jg=(-2, 0), jd=(2, 0))
+        LB = 172 * k
+        yb = 1440 - haut - (2 * 206 + 209) * k - 16 * k - 2 * LB * 0.998
+        ctx.set_source_rgb(*ENCRE)
+        rrect(ctx, 300, yb - 14, 480, 28, 12)
+        ctx.fill()
+        rrect(ctx, 304, yb - 10, 472, 20, 10)
+        ctx.set_source_rgb(*hexa('#9aa6d8'))
+        ctx.fill()
+        for px in (300, 760):
+            ctx.set_source_rgb(*hexa('#2a3772'))
+            ctx.rectangle(px, yb, 20, 1440 - yb)
+            ctx.fill()
+        stickman(ctx, 537, 1440 - haut, pose, k=k, rot=rot, givre=givre)
     else:
         pose = pose_a([(470, 'debout'), (482, 'tel')], f)
         if f >= 485:
             # anneau de lumière autour de lui
             a = (f - 485) / 6
-            for j in range(2):
+            for jj in range(2):
                 ctx.save()
-                ctx.translate(537, 1200 - j * 120)
+                ctx.translate(537, 1200 - jj * 120)
                 ctx.scale(1, 0.25)
-                ctx.arc(0, 0, 230, a + j, a + j + 4.2)
+                ctx.arc(0, 0, 230, a + jj, a + jj + 4.2)
                 ctx.restore()
                 ctx.set_source_rgba(0.75, 0.85, 1, 0.75)
                 ctx.set_line_width(6)
                 ctx.stroke()
-        if r:
-            stickman(ctx, 537, 1440, r['pose'], k=k, larg=larg, tel=True, givre=True, lueur=0.18 + 0.15 * prog(f, 485, 515))
-        else:
-            stickman(ctx, 537, 1440, pose, k=k, givre=True, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
+        stickman(ctx, 537, 1440, pose, k=k, givre=givre, larg=larg, tel=f >= 480,
+                 lueur=0.18 + 0.15 * prog(f, 485, 515))
+        if 512 <= f < 520:
+            # révélation : éclair blanc sur le visage
+            halo(ctx, 537, 1440 - 790 * k, 220, (1, 1, 1), 0.9 * (1 - (f - 512) / 8))
     ctx.restore()
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=300)
     tailles = ['1m60', '1m63', '1m66', '1m68']
-    carte_taille(ctx, 450, 480, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
+    carte_taille(ctx, 450, 400, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
     notif(ctx, f, 366, 390)
     carton(ctx, 'SEMAINE 2', f, 390, 415, y=300)
-    checklist(ctx, ['EAU FROIDE', 'POSTURE DROITE', 'SOMMEIL 9H'], [397, 404, 10 ** 6], f, 393, 413)
+    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'POSTURE DROITE'], [397, 404, 10 ** 6], f, 393, 413)
     carton(ctx, 'MOIS 2', f, 415, 440, y=300)
-    carton(ctx, 'MOIS 5', f, 440, 470, y=300)
-    checklist(ctx, ['POMPES', 'ÉTIREMENTS DOS', 'SOMMEIL 9H'], [447, 10 ** 6, 10 ** 6], f, 444, 468)
+    carton(ctx, 'MOIS 5', f, 440, 470, y=200)
+    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'POSTURE DROITE'], [447, 452, 457], f, 444, 468)
     if f >= 482:
         cm = 68 + int(round(12 * ease(prog(f, 485, 512))))
-        carte_taille(ctx, 430, 470, f'1m{cm}', f, 482, 553, doree=f >= 512)
+        carte_taille(ctx, 430, 380, f'1m{cm}', f, 482, 553, doree=f >= 512)
         if f >= 512:
             for j in range(6):
                 ang = j * 1.05 + (f - 512) / 10
                 sx, sy = 540 + 250 * math.cos(ang), 560 + 150 * math.sin(ang)
                 a = clamp(1 - (f - 512) / 40)
-                mot_flottant(ctx, '✦', sx, sy, f, 512, 553, 30, hexa('#ffd27a'))
+                mot_flottant(ctx, '+', sx, sy, f, 512, 553, 30, hexa('#ffd27a'))
     # petits noirs entre les étapes (comme des coupes)
     for c in (413, 438, 468):
         if c <= f < c + 4:
