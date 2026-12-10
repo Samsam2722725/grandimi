@@ -42,6 +42,17 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
+def ease_retour(t, c1=0.9):
+    """Arrive un peu au-delà puis revient (overshoot), comme en animation traditionnelle."""
+    t = clamp(t)
+    t = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+    c3 = c1 + 1
+    return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2
+
+
+FRAME = [0]
+
+
 def prog(f, a, b):
     return clamp((f - a) / max(1, b - a))
 
@@ -177,7 +188,7 @@ def pose_a(cles, f):
         return POSES[cles[0][1]]
     for (f0, p0), (f1, p1) in zip(cles, cles[1:]):
         if f0 <= f < f1:
-            return mix(POSES[p0], POSES[p1], ease((f - f0) / (f1 - f0)))
+            return mix(POSES[p0], POSES[p1], ease_retour((f - f0) / (f1 - f0)))
     return POSES[cles[-1][1]]
 
 
@@ -192,9 +203,24 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
     LJ, LT, LB = 206 * k, 209 * k, 172 * k
     ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.6 + 0.4 * larg), 33 * k * (0.5 + 0.5 * larg)
     ep = ep_t
+    fr = FRAME[0]
+    pose = {kk: (a + 2.5 * math.sin(fr / 6.5 + i * 1.7), b + 3.5 * math.sin(fr / 5.3 + i * 2.3))
+            for i, (kk, (a, b)) in enumerate(pose.items())}
+    souffle = 1 + 0.012 * math.sin(fr / 9)
     ctx.save()
     ctx.translate(x, y)
+    if abs(rot) < 25:
+        ctx.save()
+        ctx.scale(1, 0.18)
+        g0 = cairo.RadialGradient(0, 0, 10 * k, 0, 0, 120 * k)
+        g0.add_color_stop_rgba(0, 0, 0, 0.05, 0.55)
+        g0.add_color_stop_rgba(1, 0, 0, 0.05, 0)
+        ctx.set_source(g0)
+        ctx.arc(0, 0, 120 * k, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.restore()
     ctx.rotate(math.radians(-rot))
+    ctx.scale(1, souffle)
     hanche = (0, -2 * LJ)
     cou = (0, hanche[1] - LT)
     segs = []
@@ -292,6 +318,8 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
 def casque_vr(ctx, cx, cy, r, montee=1.0):
     """Casque VR posé sur les yeux (montee=1) ou remonté sur le front (montee=0)."""
     cy = cy - (1 - montee) * r * 1.25
+    if montee > 0.5:
+        halo(ctx, cx, cy, r * 2.4, (0.35, 0.55, 1), 0.32 + 0.08 * math.sin(FRAME[0] / 3))
     hb = r * 0.62
     ctx.set_source_rgb(*hexa('#bfc6e3'))
     ctx.set_line_width(r * 0.16)
@@ -910,8 +938,8 @@ def scene1(ctx, f):
                 if math.dist(a_, b_) > 25:
                     ctx.move_to(*a_)
                     ctx.line_to(*b_)
-                    ctx.set_source_rgba(0.85, 0.92, 1, 0.55 * (1 - back / 5))
-                    ctx.set_line_width(7)
+                    ctx.set_source_rgba(0.85, 0.92, 1, 0.22 * (1 - back / 5))
+                    ctx.set_line_width(30 * (1 - back / 6))
                     ctx.stroke()
     stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
     if 238 <= f < 246:
@@ -1237,9 +1265,57 @@ def scene4(ctx, f):
         ctx.restore()
 
 
+IMPACTS = [(17, 14), (157, 22), (252, 10), (512, 16)]   # (image, force)
+
+
+def camera(ctx, f):
+    sx = sy = 0.0
+    for c, force in IMPACTS:
+        d = f - c
+        if 0 <= d < 12:
+            amp = force * (1 - d / 12) ** 2
+            sx += amp * math.sin(d * 2.9)
+            sy += amp * math.cos(d * 3.7)
+    z = 1.03 + 0.008 * math.sin(f / 40)
+    ctx.translate(540 + sx + 6 * math.sin(f / 55), 960 + sy + 5 * math.cos(f / 47))
+    ctx.scale(z, z)
+    ctx.translate(-540, -960)
+
+
+def poussieres(ctx, f, x, y, debut, n=18):
+    d = f - debut
+    if not 0 <= d < 24:
+        return
+    rng = np.random.default_rng(debut)
+    for _ in range(n):
+        a = rng.uniform(math.pi * 1.05, math.pi * 1.95)
+        v = rng.uniform(4, 11)
+        px, py = x + math.cos(a) * v * d, y + math.sin(a) * v * d * 0.6 + 0.25 * d * d
+        ctx.arc(px, py, rng.uniform(3, 8) * (1 - d / 24), 0, 2 * math.pi)
+        ctx.set_source_rgba(0.8, 0.85, 1, 0.7 * (1 - d / 24))
+        ctx.fill()
+
+
+def particules(ctx, f):
+    rng = np.random.default_rng(42)
+    for _ in range(26):
+        x0, y0 = rng.uniform(0, W), rng.uniform(300, 1700)
+        v, ph = rng.uniform(0.3, 1.0), rng.uniform(0, 6.3)
+        x = (x0 + 14 * math.sin(f / 30 + ph)) % W
+        y = (y0 - v * f) % 1500 + 250
+        ctx.arc(x, y, rng.uniform(1.5, 3.5), 0, 2 * math.pi)
+        ctx.set_source_rgba(0.85, 0.9, 1, 0.12 + 0.12 * math.sin(f / 9 + ph))
+        ctx.fill()
+
+
 def image(f):
+    FRAME[0] = f
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     ctx = cairo.Context(surf)
+    ctx.set_source_rgb(0.02, 0.03, 0.1)
+    ctx.paint()
+    ctx.save()
+    camera(ctx, f)
     if f < 300:
         scene1(ctx, f)
     elif f < 555:
@@ -1248,6 +1324,11 @@ def image(f):
         scene3(ctx, f)
     else:
         scene4(ctx, f)
+    if f < 725:
+        particules(ctx, f)
+    poussieres(ctx, f, 640, 1290, 26)
+    poussieres(ctx, f, 530, 1510, 256, 14)
+    ctx.restore()
     # fondus au noir entre les scènes
     for c, av, ap in ((300, 3, 5), (555, 5, 5)):
         d = f - c
