@@ -102,16 +102,23 @@ def halo(ctx, x, y, r, couleur, a):
 
 # ------------------------------------------------------------------ personnage articulé
 POSES = {
-    'debout':    dict(bg=(-10, -5), bd=(10, 5), jg=(-5, -3), jd=(5, 3)),
-    'vr':        dict(bg=(-58, -160), bd=(58, 160), jg=(-6, -3), jd=(6, 3)),
-    'vr2':       dict(bg=(-75, -140), bd=(42, 172), jg=(-6, -3), jd=(6, 3)),
-    'vr3':       dict(bg=(-45, -175), bd=(70, 145), jg=(-6, -3), jd=(6, 3)),
-    'tete':      dict(bg=(-10, -5), bd=(150, -105), jg=(-5, -3), jd=(5, 3)),
-    'lache':     dict(bg=(-10, -5), bd=(40, 20), jg=(-5, -3), jd=(5, 3)),
-    'tel':       dict(bg=(-8, -4), bd=(35, 168), jg=(-5, -3), jd=(5, 3)),
-    'etire':     dict(bg=(-172, -178), bd=(172, 178), jg=(-8, -4), jd=(8, 4)),
-    'etire2':    dict(bg=(-150, -160), bd=(150, 160), jg=(-8, -4), jd=(8, 4)),
-    'poings':    dict(bg=(-25, -150), bd=(25, 150), jg=(-7, -4), jd=(7, 4)),
+    'debout':    dict(bg=(-4, -2), bd=(4, 2), jg=(0, 0), jd=(0, 0)),
+    'swing1':    dict(bg=(-150, -172), bd=(30, 60), jg=(-2, 0), jd=(2, 0)),
+    'swing2':    dict(bg=(-100, -150), bd=(95, 100), jg=(-2, 0), jd=(2, 0)),
+    'swing3':    dict(bg=(-60, -175), bd=(70, 150), jg=(-2, 0), jd=(2, 0)),
+    'vr':        dict(bg=(-44, -172), bd=(44, 172), jg=(0, 0), jd=(0, 0)),
+    'vr2':       dict(bg=(-52, -165), bd=(38, 176), jg=(0, 0), jd=(0, 0)),
+    'vr3':       dict(bg=(-38, -178), bd=(50, 166), jg=(0, 0), jd=(0, 0)),
+    'bras':      dict(bg=(-4, -2), bd=(80, 88), jg=(0, 0), jd=(0, 0)),
+    'tete':      dict(bg=(-4, -2), bd=(125, -150), jg=(0, 0), jd=(0, 0)),
+    'deux':      dict(bg=(-125, 150), bd=(125, -150), jg=(0, 0), jd=(0, 0)),
+    'lache':     dict(bg=(-4, -2), bd=(40, 20), jg=(0, 0), jd=(0, 0)),
+    'tel':       dict(bg=(-4, -2), bd=(35, 168), jg=(0, 0), jd=(0, 0)),
+    'etire':     dict(bg=(-172, -178), bd=(172, 178), jg=(-4, -2), jd=(4, 2)),
+    'etire2':    dict(bg=(-150, -160), bd=(150, 160), jg=(-4, -2), jd=(4, 2)),
+    'poings':    dict(bg=(-25, -150), bd=(25, 150), jg=(-3, -2), jd=(3, 2)),
+    'curl':      dict(bg=(-6, -170), bd=(6, 170), jg=(0, 0), jd=(0, 0)),
+    'curl0':     dict(bg=(-6, -10), bd=(6, 10), jg=(0, 0), jd=(0, 0)),
 }
 
 
@@ -137,8 +144,9 @@ def direc(a):
 def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0,
              lueur=0.18, tete_r=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
-    LJ, LT, LB = 150 * k, 200 * k, 112 * k
-    ep = 40 * k * larg
+    LJ, LT, LB = 202 * k, 255 * k, 172 * k
+    ep_t, ep_j, ep_b = 62 * k * larg, 44 * k * (0.6 + 0.4 * larg), 38 * k * (0.5 + 0.5 * larg)
+    ep = ep_t
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(math.radians(-rot))
@@ -146,58 +154,49 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
     cou = (0, hanche[1] - LT)
     segs = []
     for cote, (h1, h2) in (('g', pose['jg']), ('d', pose['jd'])):
-        dx = -9 * k if cote == 'g' else 9 * k
+        dx = (-1 if cote == 'g' else 1) * (ep_j / 2 + 1 * k)
         a = (hanche[0] + dx, hanche[1])
         d1 = direc(h1)
         b = (a[0] + d1[0] * LJ, a[1] + d1[1] * LJ)
         d2 = direc(h2)
         c = (b[0] + d2[0] * LJ, b[1] + d2[1] * LJ)
-        segs.append((a, b, c))
+        segs.append((a, b, c, ep_j))
     mains = []
     for cote, (h1, h2) in (('g', pose['bg']), ('d', pose['bd'])):
-        a = (cou[0] + (-14 if cote == 'g' else 14) * k * larg, cou[1] + 8 * k)
+        a = (cou[0] + (-1 if cote == 'g' else 1) * (ep_t / 2 + ep_b / 2 + 7 * k), cou[1] + 14 * k)
         d1 = direc(h1)
         b = (a[0] + d1[0] * LB, a[1] + d1[1] * LB)
         d2 = direc(h2)
         c = (b[0] + d2[0] * LB, b[1] + d2[1] * LB)
-        segs.append((a, b, c))
+        segs.append((a, b, c, ep_b))
         mains.append(c)
+    segs.append(((0, cou[1] + ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), ep_t))
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
 
-    def trace():
-        for a, b, c in segs:
+    def trace(plus=0.0, src=None):
+        for a, b, c, w in segs:
             ctx.move_to(*a)
             ctx.line_to(*b)
             ctx.line_to(*c)
-        ctx.move_to(*cou)
-        ctx.line_to(*hanche)
+            ctx.set_line_width(w + plus)
+            ctx.set_source(src) if not isinstance(src, tuple) else ctx.set_source_rgba(*src)
+            ctx.stroke()
 
-    tete = (cou[0], cou[1] - (tete_r or 50 * k) - 6 * k)
-    tr = tete_r or 50 * k
-    # lueur
-    ctx.set_source_rgba(0.7, 0.8, 1, lueur)
-    ctx.set_line_width(ep + 50 * k)
-    trace()
-    ctx.stroke()
-    ctx.set_line_width(ep + 26 * k)
-    ctx.set_source_rgba(0.7, 0.8, 1, lueur * 0.9)
-    trace()
-    ctx.stroke()
-    # contour puis blanc
-    ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(ep + 10 * k)
-    trace()
-    ctx.stroke()
+    tr = tete_r or 57 * k
+    tete = (cou[0], cou[1] - tr - 20 * k)
+    trace(46 * k, (0.7, 0.8, 1, lueur * 0.6))
+    trace(22 * k, (0.7, 0.8, 1, lueur * 0.9))
+    halo(ctx, tete[0], tete[1], tr * 1.8, (0.7, 0.8, 1), lueur * 1.2)
+    trace(10 * k, (*ENCRE, 1))
     ctx.arc(*tete, tr + 5 * k, 0, 2 * math.pi)
+    ctx.set_source_rgb(*ENCRE)
     ctx.fill()
     g = cairo.LinearGradient(0, tete[1], 0, 0)
     g.add_color_stop_rgb(0, 1, 1, 1)
     g.add_color_stop_rgb(1, *hexa('#d9def6'))
+    trace(0, g)
     ctx.set_source(g)
-    ctx.set_line_width(ep)
-    trace()
-    ctx.stroke()
     ctx.arc(*tete, tr, 0, 2 * math.pi)
     ctx.fill()
     if casque:
@@ -206,7 +205,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         for m in mains:
             ctx.set_line_width(9 * k)
             ctx.set_source_rgb(*ENCRE)
-            ctx.arc(m[0], m[1] - 22 * k, 22 * k, 0, 2 * math.pi)
+            ctx.arc(m[0], m[1] + (-24 if m[1] < cou[1] + 300 * k else 24) * k, 24 * k, 0, 2 * math.pi)
             ctx.stroke_preserve()
             ctx.set_source_rgb(*hexa('#e9ecf8'))
             ctx.set_line_width(5 * k)
@@ -338,7 +337,7 @@ def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0
 
 
 # ------------------------------------------------------------------ bulles, cartes, cartons
-def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=46):
+def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=54):
     s, al = pop(f, a, b)
     if al <= 0:
         return
@@ -682,108 +681,151 @@ def tapis(ctx, cx, cy, rx, ry):
 
 
 def couverture(ctx, monte, f):
-    """Couverture du lit de la chambre 1. monte=1 : elle cache tout ; 0 : tombée sur les jambes."""
-    haut = 1180 - (175 + 120 * monte)
-    on = lambda x: 10 * math.sin(x / 45 + f / 9) * (1 - monte)
-    hb = 150 * monte
-    ctx.move_to(500, 1200)
-    ctx.line_to(500, haut + 40)
-    ctx.curve_to(540, haut, 560, haut - hb, 650, haut - hb + on(650))
-    ctx.curve_to(740, haut - hb, 740, haut - hb * 0.45 + on(770), 770, haut - hb * 0.45 + on(770))
-    ctx.curve_to(800, haut - hb * 0.45, 800, haut - hb, 890, haut - hb + on(890))
-    ctx.curve_to(980, haut - hb, 1020, haut - 10 + on(1050), 1120, haut + on(1100))
-    ctx.line_to(1120, 1200)
+    """Couverture du lit (chambre 1). monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes.
+    Elle bouge en permanence (le couple remue dessous)."""
+    w1 = math.sin(f / 6.0) * 14 + math.sin(f / 2.7) * 5
+    w2 = math.sin(f / 5.0 + 1.7) * 12 + math.sin(f / 3.1) * 5
+    dx = math.sin(f / 8.0) * 10
+    yb = 1060 + (1 - monte) * 0  # bas visible de la couverture sous le liseré
+    if monte > 0.02:
+        p1 = (735 + dx, 832 + w1 + (1 - monte) * 130)
+        p2 = (975 + dx * 0.7, 907 + w2 + (1 - monte) * 60)
+        v = (862 + dx, 937 + (w1 + w2) / 2 + (1 - monte) * 30)
+    else:
+        p1 = (735, 962 + w1 * 0.3)
+        p2 = (975, 967 + w2 * 0.3)
+        v = (862, 975)
+    ctx.move_to(562, 1175)
+    ctx.curve_to(560, 1040, 600, p1[1] + 20, p1[0] - 80, p1[1] + 8)
+    ctx.curve_to(p1[0] - 30, p1[1] - 4, p1[0] + 40, p1[1] - 4, p1[0] + 70, p1[1] + 25)
+    ctx.curve_to(v[0] - 30, v[1], v[0] + 20, v[1], p2[0] - 70, p2[1] + 15)
+    ctx.curve_to(p2[0] - 30, p2[1] - 4, p2[0] + 50, p2[1] - 6, 1085, p2[1] + 60)
+    ctx.line_to(1085, 1175)
     ctx.close_path()
-    g = cairo.LinearGradient(0, haut - 100, 0, 1200)
-    g.add_color_stop_rgb(0, *hexa('#8070dc'))
-    g.add_color_stop_rgb(1, *hexa('#4a3d9e'))
+    g = cairo.LinearGradient(0, 820, 0, 1175)
+    g.add_color_stop_rgb(0, *hexa('#7d6fd6'))
+    g.add_color_stop_rgb(1, *hexa('#4e44a4'))
     ctx.set_source(g)
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(7)
+    ctx.set_line_width(6)
     ctx.stroke()
-    # liseré clair
-    ctx.set_source_rgba(1, 1, 1, 0.25)
+    ctx.set_source_rgba(1, 1, 1, 0.3)
     ctx.set_line_width(4)
-    ctx.move_to(510, 1110)
-    ctx.curve_to(700, 1125, 900, 1100, 1080, 1115)
+    ctx.move_to(568, 1160)
+    ctx.line_to(1080, 1160)
     ctx.stroke()
+
+
+def lampe_tombee(ctx, f):
+    """Lampe de chevet : posée sur la table, renversée par le bras vers 18-30, puis par terre sous le lit."""
+    t = ease(prog(f, 18, 30))
+    x = 486 + (600 - 486) * t
+    y = 1065 + (1285 - 1065) * (t ** 1.6)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(-math.pi / 2 * t * 1.0 * -1)
+    ctx.scale(1, -1 if t > 0.5 else 1) if False else None
+    halo(ctx, 0, -95, 150, (1, 0.9, 0.7), 0.3)
+    ctx.set_source_rgb(*hexa('#c8cde3'))
+    ctx.rectangle(-4, -70, 8, 70)
+    ctx.fill()
+    ctx.move_to(-36, -70)
+    ctx.line_to(36, -70)
+    ctx.line_to(26, -125)
+    ctx.line_to(-26, -125)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#f6f0dc'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(4)
+    ctx.stroke()
+    ctx.arc(0, 0, 12, 0, 2 * math.pi)
+    ctx.set_source_rgb(*hexa('#c8cde3'))
+    ctx.fill()
+    ctx.restore()
 
 
 # ------------------------------------------------------------------ scène 1 : la chambre (0-300)
-S1 = [(0, 'vr'), (12, 'vr2'), (24, 'vr3'), (36, 'vr'), (50, 'vr2'), (62, 'vr'), (90, 'vr3'), (104, 'vr'),
-      (118, 'vr2'), (130, 'vr'), (142, 'tete'), (165, 'lache'), (180, 'debout'), (236, 'debout'),
-      (242, 'tete'), (250, 'lache'), (262, 'debout')]
+S1 = [(0, 'swing1'), (10, 'swing2'), (20, 'swing3'), (30, 'vr'), (44, 'vr2'), (58, 'vr'), (74, 'vr3'),
+      (90, 'vr'), (106, 'vr2'), (122, 'vr'), (132, 'bras'), (144, 'tete'), (156, 'tete'), (164, 'lache'),
+      (174, 'debout'), (232, 'debout'), (238, 'deux'), (246, 'deux'), (254, 'debout')]
 
 
 def scene1(ctx, f):
     sol_et_mur(ctx)
-    tableau(ctx, 30, 520, 120, 170)
-    fenetre_ville(ctx, 640, 470, 400, 260)
-    guirlande(ctx, f, 470, 1080, 420)
-    # lit
-    rrect(ctx, 480, 760, 660, 440, 28)
+    tableau(ctx, 30, 488, 128, 172)
+    fenetre_ville(ctx, 668, 495, 420, 293)
+    ctx.set_source_rgb(*hexa('#2a3a7c'))
+    rrect(ctx, 650, 470, 46, 330, 14)
+    ctx.fill()
+    guirlande(ctx, f, 675, 1080, 450)
+    # tête de lit + cadre
+    rrect(ctx, 555, 795, 560, 380, 28)
     ctx.set_source_rgb(*hexa('#25306a'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(7)
     ctx.stroke()
-    for bx in (620, 780, 940):
-        for by in (830, 900):
-            ctx.arc(bx, by, 5, 0, 2 * math.pi)
-            ctx.set_source_rgb(*hexa('#18205a'))
-            ctx.fill()
-    monte = 1 - ease(prog(f, 156, 163))
+    monte = 1 - ease(prog(f, 155, 160))
     if f >= 236:
-        monte = ease(prog(f, 238, 246))
+        monte = ease(prog(f, 240, 248))
     if monte < 0.98:
-        perso_couleur(ctx, 650, 1180, '#5e8b5a', '#b3502c', k=0.95, assis=True, sans_jambes=True)
-        perso_couleur(ctx, 890, 1180, '#c86a2c', '#5e3a28', k=0.95, assis=True, sans_jambes=True)
+        perso_couleur(ctx, 637, 1000, '#5e8b5a', '#b3502c', k=0.8, assis=True, sans_jambes=True)
+        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.8, assis=True, sans_jambes=True)
     couverture(ctx, monte, f)
-    rrect(ctx, 490, 1180, 640, 120, 10)
+    rrect(ctx, 560, 1170, 540, 150, 12)
     ctx.set_source_rgb(*hexa('#1e285e'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.stroke()
-    table_nuit(ctx, 330, 1060)
-    lampe_chevet(ctx, 405, 1060)
-    tapis(ctx, 230, 1480, 260, 70)
-    # cadeau
-    rrect(ctx, 20, 1420, 90, 80, 8)
+    ctx.rectangle(565, 1320, 22, 30)
+    ctx.fill()
+    table_nuit(ctx, 435, 1065, 102, 150)
+    lampe_tombee(ctx, f)
+    tapis(ctx, 315, 1440, 315, 68)
+    # cadeau couché
+    ctx.save()
+    ctx.translate(70, 1420)
+    ctx.rotate(-0.08)
+    rrect(ctx, -90, -35, 160, 70, 8)
     ctx.set_source_rgb(*hexa('#30408a'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(5)
     ctx.stroke()
     ctx.set_source_rgb(*hexa('#e7b548'))
-    ctx.rectangle(55, 1420, 16, 80)
+    ctx.rectangle(-30, -35, 16, 70)
     ctx.fill()
-    # casque qui tombe par terre
+    ctx.restore()
     pose = pose_a(S1, f)
-    casque = True if f < 142 else (1.0 - ease(prog(f, 142, 156)) if f < 242 else False)
-    if isinstance(casque, float) and casque <= 0.01:
-        casque = 0.0001
-    tete = (230, 1480 - 300 - 200 - 56)
-    tete_y = stickman(ctx, 230, 1480, pose, casque=casque if casque is not False else False,
-                      manettes=f < 165)
-    if f >= 242:
-        t = ease(prog(f, 242, 256))
-        cx, cy = 290 + 80 * t, 950 + (1560 - 950) * (t ** 2)
+    # casque : sur les yeux, remonté sur le front 144-156, retiré à deux mains 238-246
+    if f < 144:
+        casque = True
+    elif f < 238:
+        casque = max(0.0001, 1.0 - ease(prog(f, 144, 156)))
+    else:
+        casque = False
+    x = 300 + (205 - 300) * ease(prog(f, 160, 175)) + (325 - 205) * ease(prog(f, 250, 266))
+    stickman(ctx, x, 1428, pose, casque=casque, manettes=True)
+    if 238 <= f < 246:
+        casque_vr(ctx, x, 675 - 40 - 30 * ease(prog(f, 238, 246)), 57, 0.0001)
+    if f >= 246:
+        t = ease(prog(f, 246, 258))
+        cx, cy = x + (530 - x) * t, 620 + (1500 - 620) * (t ** 2)
         ctx.save()
         ctx.translate(cx, cy)
-        ctx.rotate(t * 2.6)
-        casque_vr(ctx, 0, 0, 50)
+        ctx.rotate(-0.35 * t)
+        casque_vr(ctx, 0, 0, 57)
         ctx.restore()
-    # bulles et réactions
-    bulle(ctx, 760, 520, ['BÉBÉ… ÇA VA ?'], f, 30, 82, (650, 900))
-    bulle(ctx, 300, 560, ['…OUAIS.', 'ÇA VA.'], f, 88, 140, (240, 800))
-    mot_flottant(ctx, '?', 300, 700, f, 142, 158, 80)
-    mot_flottant(ctx, '!', 380, 690, f, 157, 172, 100, hexa('#ffd84a'))
-    bulle(ctx, 760, 560, ['FRÈRE…', 'REMETS-LE.'], f, 172, 232, (890, 900))
-    mot_flottant(ctx, 'HA', 640, 860, f, 244, 268, 54)
-    mot_flottant(ctx, 'HA', 900, 820, f, 250, 274, 54)
-    bulle(ctx, 360, 440, ['…NOUVELLE PARTIE.'], f, 262, 300, (230, 700), pensee=True)
-    # flash quand il retire le casque
+    bulle(ctx, 368, 483, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
+    bulle(ctx, 764, 640, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 790))
+    mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
+    mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
+    bulle(ctx, 627, 567, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
+    mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
+    mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
+    bulle(ctx, 465, 438, ['…NOUVELLE PARTIE.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
         ctx.paint()
@@ -792,7 +834,7 @@ def scene1(ctx, f):
 # ------------------------------------------------------------------ scène 2 : la nuit, la routine (300-555)
 def fenetre_nuit(ctx, f):
     sol_et_mur(ctx, ('#0a1230', '#18245a'), ('#121b48', '#050920'), ysol=1330)
-    x, y, w, h = 130, 380, 820, 880
+    x, y, w, h = 120, 293, 855, 697
     rrect(ctx, x, y, w, h, 14)
     g = cairo.LinearGradient(0, y, 0, y + h)
     g.add_color_stop_rgb(0, *hexa('#0b1236'))
@@ -828,6 +870,17 @@ def fenetre_nuit(ctx, f):
         ctx.close_path()
         ctx.set_source_rgb(*hexa('#101a45'))
         ctx.fill()
+    # cascade au loin
+    for j in range(7):
+        xx = 730 + j * 16
+        ctx.set_source_rgba(0.55, 0.75, 1, 0.55 + 0.3 * math.sin(f / 3 + j))
+        ctx.rectangle(xx, y + 40, 9, h - 60)
+        ctx.fill()
+        for q in range(4):
+            yy = y + 40 + ((f * 9 + q * 170 + j * 37) % (h - 60))
+            ctx.set_source_rgba(1, 1, 1, 0.8)
+            ctx.rectangle(xx, yy, 9, 26)
+            ctx.fill()
     rrect(ctx, x, y, w, h, 14)
     ctx.set_source_rgb(*hexa('#2c3a7a'))
     ctx.set_line_width(22)
@@ -838,8 +891,7 @@ def fenetre_nuit(ctx, f):
     ctx.rectangle(x - 40, y + h, w + 80, 26)
     ctx.set_source_rgb(*hexa('#33428a'))
     ctx.fill()
-    lampe_chevet(ctx, 1010, 1330)
-    tapis(ctx, 540, 1640, 330, 80)
+    tapis(ctx, 608, 1343, 400, 70)
 
 
 def scene2(ctx, f):
@@ -855,20 +907,25 @@ def scene2(ctx, f):
     larg = 1.0 + 0.35 * ease(prog(f, 485, 515))
     if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
-        stickman(ctx, 540, 1640, pose, tel=f >= 322)
+        stickman(ctx, 537, 1405, pose, k=0.88, tel=f >= 322)
     elif f < 415:
         pose = pose_a([(390, 'debout'), (397, 'etire'), (404, 'etire2'), (410, 'etire')], f)
-        stickman(ctx, 540, 1640, pose)
+        stickman(ctx, 537, 1405, pose, k=0.88)
     elif f < 440:
         pose = pose_a([(415, 'debout'), (420, 'poings'), (426, 'debout'), (431, 'poings'), (436, 'debout')], f)
-        stickman(ctx, 540, 1640, pose)
+        stickman(ctx, 537, 1405, pose, k=0.88)
     elif f < 470:
         # pompes
-        rot = 66 + 7 * (0.5 - 0.5 * math.cos((f - 440) / 7.5 * math.pi))
-        flex = (rot - 66) / 7
-        pose = dict(bg=(rot - 180 + 40 * flex, rot - 180 - 40 * flex), bd=(rot - 180 + 40 * flex, rot - 180 - 40 * flex),
+        c = 0.5 - 0.5 * math.cos((f - 440) / 7.5 * math.pi)
+        rot = 70 + 8 * c
+        b = 35 + 50 * c
+        pose = dict(bg=(-rot + b, -rot - b * 0.8), bd=(-rot + b + 6, -rot - b * 0.8 + 6),
                     jg=(0, 0), jd=(0, 0))
-        stickman(ctx, 860, 1640, pose, rot=rot)
+        ctx.save()
+        ctx.translate(580, 0)
+        ctx.scale(-1, 1)
+        stickman(ctx, 300, 1335, pose, k=0.88, rot=rot)
+        ctx.restore()
     else:
         pose = pose_a([(470, 'debout'), (482, 'tel')], f)
         if f >= 485:
@@ -876,14 +933,14 @@ def scene2(ctx, f):
             a = (f - 485) / 6
             for j in range(2):
                 ctx.save()
-                ctx.translate(540, 1300 - j * 120)
+                ctx.translate(537, 1180 - j * 110)
                 ctx.scale(1, 0.25)
                 ctx.arc(0, 0, 230, a + j, a + j + 4.2)
                 ctx.restore()
                 ctx.set_source_rgba(0.75, 0.85, 1, 0.75)
                 ctx.set_line_width(6)
                 ctx.stroke()
-        stickman(ctx, 540, 1640, pose, k=k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
+        stickman(ctx, 537, 1405, pose, k=0.88 * k, larg=larg, tel=f >= 480, lueur=0.18 + 0.15 * prog(f, 485, 515))
     ctx.restore()
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=300)
     tailles = ['1m60', '1m63', '1m66', '1m68']
@@ -933,7 +990,7 @@ def scene3(ctx, f):
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(7)
     ctx.stroke()
-    perso_couleur(ctx, 930, 1110, '#8b7ac0', '#2b2438', k=0.85, assis=True, livre=True,
+    perso_couleur(ctx, 960, 985, '#8b7ac0', '#2b2438', k=0.85, assis=True, livre=True,
                   tete_penchee=0.08 * math.sin(f / 15))
     rrect(ctx, 700, 1100, 440, 140, 14)
     ctx.set_source_rgb(*hexa('#3e7a5c'))
@@ -944,14 +1001,14 @@ def scene3(ctx, f):
     lampe_chevet(ctx, 620, 1080)
     # l'ex à la porte
     entre = ease(prog(f, 572, 590))
-    perso_couleur(ctx, 40 + 110 * entre, 1440, '#4f7a52', '#b04a2a', k=0.95)
-    tapis(ctx, 500, 1520, 280, 70)
-    cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (600, 'debout'), (655, 'debout'),
+    perso_couleur(ctx, 10 + 116 * entre, 1400, '#4f7a52', '#b04a2a', k=1.3)
+    tapis(ctx, 494, 1400, 300, 66)
+    cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (610, 'vr2'), (630, 'vr'), (645, 'vr3'),
             (662, 'vr'), (676, 'vr2'), (690, 'vr3'), (704, 'vr')]
-    stickman(ctx, 500, 1520, pose_a(cles, f), k=1.1, larg=1.35, casque=True, manettes=True, lueur=0.3)
+    stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=330)
-    bulle(ctx, 330, 480, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 604, 658, (150, 900))
-    bulle(ctx, 560, 470, ['…OUAIS.', 'ÇA VA.'], f, 662, 712, (500, 800))
+    bulle(ctx, 315, 490, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
+    bulle(ctx, 488, 500, ['…OUAIS.', 'ÇA VA.'], f, 660, 705, (494, 600))
     mot_flottant(ctx, 'HA', 980, 760, f, 708, 730, 54)
     mot_flottant(ctx, '…', 150, 860, f, 712, 730, 70)
 
