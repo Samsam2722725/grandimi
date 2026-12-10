@@ -155,13 +155,6 @@ def decor_chambre(ctx, f):
     ctx.set_source_rgb(*hexa('#141b45'))
     ctx.rectangle(342, 880, 22, 28)
     ctx.fill()
-    # oreiller
-    rrect(ctx, 333, 688, 70, 40, 14)
-    ctx.set_source_rgb(*hexa('#dfe3f5'))
-    ctx.fill_preserve()
-    ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(3)
-    ctx.stroke()
     # table de nuit
     rrect(ctx, 244, 714, 72, 104, 6)
     ctx.set_source_rgb(*hexa('#2b3876'))
@@ -293,10 +286,34 @@ def bonhomme(ctx, d):
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(4.5)
     ctx.stroke()
-    for c in trous:
-        lisse(ctx, c['pts'])
-        ctx.set_source_rgb(*hexa('#1b2450'))
+    t, cq = d.get('tete'), d.get('casque')
+    if t and cq:
+        cx, cy, r = t
+        y0, y1 = cq[1], cq[3]
+        ym = (y0 + y1) / 2
+        hb = max(16, (y1 - y0) + 8)
+        # sangle
+        ctx.set_source_rgb(*hexa('#c7cde6'))
+        ctx.set_line_width(5)
+        ctx.arc(cx, cy, r - 2, math.pi * 1.15, math.pi * 1.85)
+        ctx.stroke()
+        rrect(ctx, cx - r - 4, ym - hb / 2, 2 * r + 8, hb, hb / 2.2)
+        ctx.set_source_rgb(*hexa('#eef1fb'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(3.5)
+        ctx.stroke()
+        rrect(ctx, cx - r + 3, ym - hb / 2 + 4, 2 * r - 6, hb - 8, (hb - 8) / 2.2)
+        g = cairo.LinearGradient(cx - r, 0, cx + r, 0)
+        g.add_color_stop_rgb(0, *hexa('#25305e'))
+        g.add_color_stop_rgb(0.5, *hexa('#4f6ac8'))
+        g.add_color_stop_rgb(1, *hexa('#25305e'))
+        ctx.set_source(g)
         ctx.fill()
+        for dx in (-r * 0.45, r * 0.45):
+            ctx.arc(cx + dx, ym, 3, 0, 2 * math.pi)
+            ctx.set_source_rgb(*hexa('#cfe0ff'))
+            ctx.fill()
 
 
 def petits(ctx, d):
@@ -330,19 +347,31 @@ def taille_qui_rentre(ctx, lignes, w, h, k):
 
 def bulle(ctx, x, y, w, h, qx, lignes, k, pensee=False):
     if pensee:
-        ctx.new_path()
-        n = max(6, int(w / 26))
+        rb = h / 2.6
+        n = max(5, int((w - 2 * rb) / (rb * 1.3)) + 1)
+        bosses = []
         for j in range(n):
-            px = x + 14 + (w - 28) * j / (n - 1)
-            for py in (y + 12, y + h - 12):
-                ctx.new_sub_path()
-                ctx.arc(px, py, 15, 0, 2 * math.pi)
-        rrect(ctx, x + 4, y + 8, w - 8, h - 16, 10)
+            px = x + rb + (w - 2 * rb) * j / (n - 1)
+            bosses += [(px, y + rb * 0.9), (px, y + h - rb * 0.9)]
+        bosses += [(x + rb * 0.8, y + h / 2), (x + w - rb * 0.8, y + h / 2)]
+        for px, py in bosses:
+            ctx.new_sub_path()
+            ctx.arc(px, py, rb, 0, 2 * math.pi)
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(7)
+        ctx.stroke_preserve()
         ctx.set_source_rgb(*hexa('#f4f5fb'))
         ctx.fill()
-        for rr, dx, dy in [(8, -10, 22), (5, -22, 40)]:
+        rrect(ctx, x + rb * 0.5, y + rb * 0.5, w - rb, h - rb, 6)
+        ctx.fill()
+        for rr, dx, dy in [(9, -10, 24), (5.5, -24, 44)]:
+            ctx.new_path()
             ctx.arc(qx + dx, y + h + dy, rr, 0, 2 * math.pi)
-            ctx.fill()
+            ctx.set_source_rgb(*hexa('#f4f5fb'))
+            ctx.fill_preserve()
+            ctx.set_source_rgb(*ENCRE)
+            ctx.set_line_width(3)
+            ctx.stroke()
     else:
         rrect(ctx, x, y, w, h, min(26, h / 2.4))
         ctx.move_to(qx - 10, y + h - 1)

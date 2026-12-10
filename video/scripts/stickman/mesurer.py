@@ -6,6 +6,8 @@ python mesurer.py ORIGINAL.mp4 SORTIE.json DEBUT FIN
 import json, subprocess, sys
 import cv2
 import numpy as np
+from skimage.morphology import skeletonize
+from scipy import ndimage as ndi
 
 SRC, OUT, A, B = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 XMAX = int(sys.argv[5]) if len(sys.argv) > 5 else 720
@@ -85,6 +87,40 @@ for i, im in images():
             x2, y2, w2, h2, a2 = st[k]
             if a2 > 40 and x2 > x - 170 and x2 + w2 < min(XMAX, x + w + 170) and y2 > y - 200 and y2 + h2 < y + h + 20:
                 corps[lab == k] = 255
+    # reconstruction propre : squelette épaissi (membres d'épaisseur constante) + tête ronde
+    tete, casque = None, None
+    propre = np.zeros_like(corps)
+    if corps.any():
+        plein = ndi.binary_fill_holes(corps > 0)
+        trous = plein & ~(corps > 0)
+        dist = cv2.distanceTransform(plein.astype(np.uint8), cv2.DIST_L2, 5)
+        ys, xs = np.where(plein)
+        haut = ys.min()
+        zone = dist.copy()
+        zone[haut + 110:] = 0
+        cy, cx = np.unravel_index(np.argmax(zone), zone.shape)
+        r = float(zone[cy, cx])
+        sans_tete = plein.copy()
+        if r > 16:
+            tete = [int(cx), int(cy), r]
+            cv2.circle(sans_tete.view(np.uint8), (int(cx), int(cy)), int(r + 6), 0, -1)
+            t = trous.copy()
+            t[:max(0, cy - int(r) - 10)] = False
+            t[cy + int(r) + 10:] = False
+            if t.sum() > 40:
+                yy, xx = np.where(t)
+                casque = [int(xx.min()), int(yy.min()), int(xx.max()), int(yy.max())]
+        sq = skeletonize(sans_tete)
+        larg = 13
+        propre = cv2.dilate(sq.astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * larg + 1, 2 * larg + 1)))
+        # petits objets (manettes, lampe) gardés tels quels
+        nbp, labp, stp, _ = cv2.connectedComponentsWithStats(sans_tete.astype(np.uint8))
+        for k in range(1, nbp):
+            if stp[k][4] < 1500:
+                propre[labp == k] = 255
+        if tete:
+            cv2.circle(propre, (tete[0], tete[1]), int(tete[2]), 255, -1)
+        propre = (cv2.GaussianBlur(propre, (0, 0), 2.5) > 127).astype(np.uint8) * 255
     # visière / zones sombres dans la tête = trous du contour
     b, g, r = cv2.split(im.astype(int))
     couv = ((b - g > 45) & (r > 58) & (b > 110)).astype(np.uint8) * 255
@@ -94,6 +130,11 @@ for i, im in images():
     for k in range(1, nb2):
         if st2[k][4] > 3000:
             cmask[lab2 == k] = 255
+    if cmask.any():
+        cmask = cv2.morphologyEx(cmask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+        ys2, xs2 = np.where(cmask > 0)
+        cmask[740:782, xs2.min():] = 255
+        cmask = (cv2.GaussianBlur(cmask, (0, 0), 5) > 127).astype(np.uint8) * 255
     petits = np.zeros_like(blanc)
     for k in range(1, nb):
         x2, y2, w2, h2, a2 = st[k]
@@ -106,7 +147,9 @@ for i, im in images():
         queues.append(int(x + cols.mean()) if len(cols) else int(x + w / 2))
     lum = float(gris.mean())
     res[i] = {
-        'corps': contours(corps, 30),
+        'corps': contours(propre, 30, 1.0),
+        'tete': tete,
+        'casque': casque,
         'couverture': contours(cmask, 2000, 2.0),
         'bulles': bb,
         'queues': queues,
