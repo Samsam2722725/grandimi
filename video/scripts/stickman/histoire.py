@@ -140,6 +140,14 @@ def rel(f, seuil=0.58):
 # ------------------------------------------------------------------ personnage articulé
 POSES = {
     'debout':    dict(bg=(-4, -2), bd=(4, 2), jg=(0, 0), jd=(0, 0)),
+    'c0':        dict(bg=(-150, -175), bd=(60, 160), jg=(-3, 0), jd=(3, 0)),
+    'c1':        dict(bg=(-60, -165), bd=(95, 92), jg=(-3, 0), jd=(3, 0)),
+    'c2':        dict(bg=(-50, -170), bd=(150, 175), jg=(-3, 0), jd=(3, 0)),
+    'c3':        dict(bg=(-55, -170), bd=(70, 40), jg=(-3, 0), jd=(3, 0)),
+    'c4':        dict(bg=(-60, -168), bd=(85, 60), jg=(-3, 0), jd=(3, 0)),
+    'c5':        dict(bg=(-160, -178), bd=(50, 165), jg=(-3, 0), jd=(3, 0)),
+    'c6':        dict(bg=(-95, -100), bd=(50, 165), jg=(-3, 0), jd=(3, 0)),
+    'c7':        dict(bg=(-40, -10), bd=(48, 168), jg=(-3, 0), jd=(3, 0)),
     'swing1':    dict(bg=(-150, -172), bd=(30, 60), jg=(-2, 0), jd=(2, 0)),
     'swing2':    dict(bg=(-100, -150), bd=(95, 100), jg=(-2, 0), jd=(2, 0)),
     'swing3':    dict(bg=(-60, -175), bd=(70, 150), jg=(-2, 0), jd=(2, 0)),
@@ -741,9 +749,10 @@ def tapis(ctx, cx, cy, rx, ry):
 def couverture(ctx, monte, f):
     """Couverture du lit (chambre 1). monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes.
     Elle bouge en permanence (le couple remue dessous)."""
-    w1 = math.sin(f / 3.2) * 38 + math.sin(f / 1.7) * 14
-    w2 = math.sin(f / 2.8 + 1.7) * 34 + math.sin(f / 1.9) * 12
-    dx = math.sin(f / 4.0) * 26
+    ph = f / 3.0
+    w1 = math.sin(ph) * 60 + math.sin(f / 1.6) * 16
+    w2 = -math.sin(ph) * 55 + math.sin(f / 1.8 + 1) * 16
+    dx = math.sin(f / 4.0) * 30
     yb = 1060 + (1 - monte) * 0  # bas visible de la couverture sous le liseré
     if monte > 0.02:
         p1 = (735 + dx, 832 + w1 + (1 - monte) * 130)
@@ -775,9 +784,21 @@ def couverture(ctx, monte, f):
     ctx.stroke()
 
 
+def mains_de(x, y, pose, k=1.0):
+    """Position des mains (mêmes formules que stickman, debout, larg=1)."""
+    LB = 172 * k
+    cou_y = y - 2 * 206 * k - 209 * k
+    out = []
+    for sg, (a1, a2) in ((-1, pose['bg']), (1, pose['bd'])):
+        ax, ay = x + sg * (31 * k + 16.5 * k - 2 * k), cou_y - 16 * k
+        d1, d2 = direc(a1), direc(a2)
+        out.append((ax + (d1[0] + d2[0]) * LB, ay + (d1[1] + d2[1]) * LB))
+    return out
+
+
 def lampe_tombee(ctx, f):
     """Lampe de chevet : posée sur la table, renversée par le bras vers 18-30, puis par terre sous le lit."""
-    t = ease(prog(f, 18, 30))
+    t = ease(prog(f, 16, 26))
     x = 486 + (600 - 486) * t
     y = 1065 + (1285 - 1065) * (t ** 1.6)
     ctx.save()
@@ -805,7 +826,7 @@ def lampe_tombee(ctx, f):
 
 
 # ------------------------------------------------------------------ scène 1 : la chambre (0-300)
-S1 = [(0, 'swing1'), (10, 'swing2'), (20, 'swing3'), (30, 'vr'), (44, 'vr2'), (58, 'vr'), (74, 'vr3'),
+S1 = [(0, 'c0'), (4, 'c1'), (8, 'c2'), (12, 'c3'), (16, 'c4'), (20, 'c5'), (24, 'c6'), (27, 'c7'), (31, 'vr'), (44, 'vr2'), (58, 'vr'), (74, 'vr3'),
       (90, 'vr'), (106, 'vr2'), (122, 'vr'), (132, 'bras'), (144, 'tete'), (156, 'tete'), (164, 'lache'),
       (174, 'debout'), (232, 'debout'), (238, 'deux'), (246, 'deux'), (254, 'debout')]
 
@@ -869,6 +890,29 @@ def scene1(ctx, f):
     y, kk = 1428, 1.0
     if False:
         x, y, kk, pose = r['x'], r['y'], r['k'], r['pose']
+    if f < 32:
+        # ondes sur le tapis sous ses pieds
+        for q in range(2):
+            u = ((f / 10 + q * 0.5) % 1)
+            ctx.save()
+            ctx.translate(x, y + 5)
+            ctx.scale(1, 0.22)
+            ctx.arc(0, 0, 80 + 260 * u, 0, 2 * math.pi)
+            ctx.restore()
+            ctx.set_source_rgba(0.75, 0.85, 1, 0.55 * (1 - u))
+            ctx.set_line_width(4)
+            ctx.stroke()
+        # traînées des coups de manette
+        for back in range(1, 5):
+            m0 = mains_de(x, y, pose_a(S1, f - back), kk)
+            m1 = mains_de(x, y, pose_a(S1, f - back + 1), kk)
+            for a_, b_ in zip(m0, m1):
+                if math.dist(a_, b_) > 25:
+                    ctx.move_to(*a_)
+                    ctx.line_to(*b_)
+                    ctx.set_source_rgba(0.85, 0.92, 1, 0.55 * (1 - back / 5))
+                    ctx.set_line_width(7)
+                    ctx.stroke()
     stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
     if 238 <= f < 246:
         casque_vr(ctx, x, 675 - 40 - 30 * ease(prog(f, 238, 246)), 57, 0.0001)
