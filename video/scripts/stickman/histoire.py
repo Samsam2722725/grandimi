@@ -952,14 +952,14 @@ def scene1(ctx, f):
         ctx.rotate(-0.35 * t)
         casque_vr(ctx, 0, 0, 57)
         ctx.restore()
-    bulle(ctx, 368, 483, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
+    bulle(ctx, 368, 483, ['CHÉRI… ÇA VA ?'], f, 28, 80, (300, 575))
     bulle(ctx, 764, 640, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 790))
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
     bulle(ctx, 627, 567, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
     mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
     mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
-    bulle(ctx, 465, 438, ['…NOUVELLE PARTIE.'], f, 264, 300, (330, 590), pensee=True)
+    bulle(ctx, 465, 438, ['…NOUVEAU DÉPART.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
         ctx.paint()
@@ -1163,10 +1163,10 @@ def scene2(ctx, f):
     carte_taille(ctx, 450, 400, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
     notif(ctx, f, 366, 390)
     carton(ctx, 'SEMAINE 2', f, 390, 415, y=300)
-    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'POSTURE DROITE'], [397, 404, 10 ** 6], f, 393, 413)
+    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'NUTRITION'], [397, 404, 10 ** 6], f, 393, 413)
     carton(ctx, 'MOIS 2', f, 415, 440, y=300)
     carton(ctx, 'MOIS 5', f, 440, 470, y=200)
-    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'POSTURE DROITE'], [447, 452, 457], f, 444, 468)
+    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'NUTRITION'], [447, 452, 457], f, 444, 468)
     if f >= 482:
         cm = 68 + int(round(12 * ease(prog(f, 485, 512))))
         carte_taille(ctx, 430, 380, f'1m{cm}', f, 482, 553, doree=f >= 512)
@@ -1231,7 +1231,7 @@ def scene3(ctx, f):
         stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=330)
     bulle(ctx, 315, 490, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
-    bulle(ctx, 488, 500, ['…OUAIS.', 'ÇA VA.'], f, 660, 705, (494, 600))
+    bulle(ctx, 488, 500, ['…OUAIS.', 'MOI ÇA VA.'], f, 660, 705, (494, 600))
     mot_flottant(ctx, 'HA', 980, 760, f, 708, 730, 54)
     mot_flottant(ctx, '…', 150, 860, f, 712, 730, 70)
 
@@ -1247,11 +1247,11 @@ def scene4(ctx, f):
     texte(ctx, ['GRANDIMI'], 600, 757, 64, (1, 1, 1), esp=0.2)
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
-    l1, l2 = 'OUVRE LES YEUX.', 'PUIS GRANDIS.'
+    l1, l2 = 'OUVRE LES YEUX.', 'ATTEINS TA TAILLE MAX.'
     n1 = int(clamp((f - 735) / 1.6, 0, len(l1)))
     n2 = int(clamp((f - 735 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
     texte(ctx, [l1], 540, 930, 62, (0.72, 0.76, 0.92), esp=0.12, n_car=n1, ombre=True)
-    texte(ctx, [l2], 540, 1030, 74, (1, 1, 1), esp=0.12, n_car=n2, ombre=True)
+    texte(ctx, [l2], 540, 1030, 60, (1, 1, 1), esp=0.12, n_car=n2, ombre=True)
     s, al2 = pop(f, 800, 10 ** 6, 6)
     if al2 > 0:
         w = largeur_texte(ctx, 'grandimi.com', 46, 0.04) + 70
