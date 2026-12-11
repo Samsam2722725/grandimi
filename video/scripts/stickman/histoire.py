@@ -449,7 +449,7 @@ def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0
     ctx.set_line_width(5 * k)
     ctx.stroke()
     ctx.arc(0, 4 * k, 42 * k, 0, 2 * math.pi)
-    ctx.set_source_rgb(*hexa('#c9cde2'))
+    ctx.set_source_rgb(*hexa('#9da3c4'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.stroke()
@@ -816,8 +816,8 @@ def couverture(ctx, monte, f):
     w2 = (-math.sin(f / 4.0) * 30 + math.sin(f / 8.0 + 1) * 10) * amp
     haut = [(566, 960), (590, 885), (650, 845), (728, 832 + w1), (800, 868 + w1 * 0.6), (858, 941 + (w1 + w2) * 0.3),
             (905, 915 + w2 * 0.6), (952, 903 + w2), (1030, 925 + w2 * 0.5), (1092, 990)]
-    plat = [(566, 1000), (600, 975), (650, 968), (728, 965 + w1 * 0.15), (800, 970), (858, 975),
-            (905, 968), (952, 966 + w2 * 0.15), (1030, 970), (1092, 985)]
+    plat = [(566, 985), (600, 950), (650, 935), (728, 925 + w1 * 0.25), (800, 948 + w1 * 0.15), (858, 962),
+            (905, 940 + w2 * 0.15), (952, 928 + w2 * 0.25), (1030, 945), (1092, 975)]
     pts = [(a[0], b[1] + (a[1] - b[1]) * monte) for a, b in zip(haut, plat)]
     # oreiller qui dépasse à gauche
     ctx.save()
@@ -859,7 +859,7 @@ def couverture(ctx, monte, f):
     for x_, y_ in reversed(chemin_lisse_dep):
         ctx.line_to(x_, y_ + 18)
     ctx.close_path()
-    ctx.set_source_rgb(*hexa('#eef0fb'))
+    ctx.set_source_rgb(*hexa('#c9c2f2'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(5)
@@ -1024,8 +1024,8 @@ def scene1(ctx, f):
     if f >= 236:
         monte = ease(prog(f, 240, 248))
     if monte < 0.98:
-        perso_couleur(ctx, 637, 1000, '#5e8b5a', '#b3502c', k=0.9, assis=True, sans_jambes=True)
-        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.9, assis=True, sans_jambes=True, court=True)
+        perso_couleur(ctx, 650, 1020, '#5e8b5a', '#9a4a2c', k=1.0, assis=True, sans_jambes=True)
+        perso_couleur(ctx, 900, 1020, '#b8642c', '#3e2a22', k=1.0, assis=True, sans_jambes=True, court=True)
     couverture(ctx, monte, f)
     rrect(ctx, 560, 1170, 540, 150, 12)
     ctx.set_source_rgb(*hexa('#1e285e'))
@@ -1311,7 +1311,7 @@ def scene2(ctx, f):
     # il grandit petit à petit à chaque étape, puis d'un coup à la révélation
     kb = 1.0 + 0.03 * ease(prog(f, 390, 400)) + 0.03 * ease(prog(f, 415, 425)) + 0.03 * ease(prog(f, 440, 450))
     k = kb + 0.09 * ease(prog(f, 485, 512))
-    larg = 1.0 + 0.3 * ease(prog(f, 485, 512))
+    larg = 1.0 + 0.6 * ease(prog(f, 485, 512))
     givre = False          # visage flouté jusqu'au résultat final
     if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
@@ -1438,7 +1438,7 @@ def scene3(ctx, f):
     cles = [(555, 'vr'), (568, 'vr2'), (580, 'vr3'), (592, 'vr'), (610, 'vr2'), (630, 'vr'), (645, 'vr3'),
             (662, 'vr'), (676, 'vr2'), (690, 'vr3'), (704, 'vr')]
     if True:
-        stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.35, casque=True, manettes=True, lueur=0.3)
+        stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.6, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=360)
     bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
     bulle(ctx, 488, 373, ['…OUAIS.', 'MOI ÇA VA.'], f, 660, 705, (494, 600))
