@@ -1310,7 +1310,7 @@ def scene1(ctx, f):
     bulle(ctx, 606, 482, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
     mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
     mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
-    bulle(ctx, 465, 392, ['…IL EST PLUS', 'GRAND QUE MOI.'], f, 264, 300, (330, 590), pensee=True)
+    bulle(ctx, 465, 392, ['…NOUVELLE GAME.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
         ctx.paint()
