@@ -204,7 +204,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
     ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.6 + 0.4 * larg), 33 * k * (0.5 + 0.5 * larg)
     ep = ep_t
     fr = FRAME[0]
-    pose = {kk: (a + 2.5 * math.sin(fr / 6.5 + i * 1.7), b + 3.5 * math.sin(fr / 5.3 + i * 2.3))
+    pose = {kk: (a + 1.2 * math.sin(fr / 13 + i * 1.7), b + 1.6 * math.sin(fr / 11 + i * 2.3))
             for i, (kk, (a, b)) in enumerate(pose.items())}
     souffle = 1 + 0.012 * math.sin(fr / 9)
     ctx.save()
@@ -344,7 +344,8 @@ def casque_vr(ctx, cx, cy, r, montee=1.0):
         ctx.fill()
 
 
-def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0, livre=False, sans_jambes=False):
+def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0, livre=False, sans_jambes=False,
+                  court=False):
     """Personnage secondaire (vêtements de couleur, visage gris clair)."""
     ctx.save()
     ctx.translate(x, y)
@@ -408,14 +409,21 @@ def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0
     ctx.save()
     ctx.translate(hx, hy)
     ctx.rotate(tete_penchee)
-    ctx.arc(0, -4 * k, 56 * k, math.pi * 0.95, math.pi * 2.05)
-    ctx.line_to(56 * k, 60 * k)
-    ctx.line_to(36 * k, 60 * k)
-    ctx.line_to(36 * k, 0)
-    ctx.line_to(-36 * k, 0)
-    ctx.line_to(-36 * k, 60 * k)
-    ctx.line_to(-56 * k, 60 * k)
-    ctx.close_path()
+    if court:
+        # cheveux courts (garçon)
+        ctx.arc(0, 4 * k, 50 * k, math.pi * 0.92, math.pi * 2.08)
+        ctx.line_to(47 * k, -6 * k)
+        ctx.curve_to(20 * k, -22 * k, -20 * k, -22 * k, -47 * k, -6 * k)
+        ctx.close_path()
+    else:
+        ctx.arc(0, -4 * k, 56 * k, math.pi * 0.95, math.pi * 2.05)
+        ctx.line_to(56 * k, 60 * k)
+        ctx.line_to(36 * k, 60 * k)
+        ctx.line_to(36 * k, 0)
+        ctx.line_to(-36 * k, 0)
+        ctx.line_to(-36 * k, 60 * k)
+        ctx.line_to(-56 * k, 60 * k)
+        ctx.close_path()
     ctx.set_source_rgb(*hexa(cheveux))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
@@ -777,10 +785,10 @@ def tapis(ctx, cx, cy, rx, ry):
 def couverture(ctx, monte, f):
     """Couverture du lit (chambre 1). monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes.
     Elle bouge en permanence (le couple remue dessous)."""
-    ph = f / 3.0
-    w1 = math.sin(ph) * 60 + math.sin(f / 1.6) * 16
-    w2 = -math.sin(ph) * 55 + math.sin(f / 1.8 + 1) * 16
-    dx = math.sin(f / 4.0) * 30
+    ph = f / 5.0
+    w1 = math.sin(ph) * 55 + math.sin(f / 8.5) * 10
+    w2 = -math.sin(ph) * 50 + math.sin(f / 9.5 + 1) * 10
+    dx = math.sin(f / 7.0) * 24
     yb = 1060 + (1 - monte) * 0  # bas visible de la couverture sous le liseré
     if monte > 0.02:
         p1 = (735 + dx, 832 + w1 + (1 - monte) * 130)
@@ -822,6 +830,77 @@ def mains_de(x, y, pose, k=1.0):
         d1, d2 = direc(a1), direc(a2)
         out.append((ax + (d1[0] + d2[0]) * LB, ay + (d1[1] + d2[1]) * LB))
     return out
+
+
+def details_sol(ctx, f):
+    """Parquet, objets qui traînent par terre (chambre 1)."""
+    ysol = 1180
+    # lames de parquet (lignes horizontales de plus en plus espacées)
+    yy, pas = ysol + 30, 34
+    j = 0
+    while yy < H:
+        ctx.set_source_rgba(0.16, 0.22, 0.45, 0.45)
+        ctx.set_line_width(2)
+        ctx.move_to(0, yy)
+        ctx.line_to(W, yy)
+        ctx.stroke()
+        off = 140 if j % 2 else 0
+        for x0 in range(off, W, 300):
+            ctx.move_to(x0, yy)
+            ctx.line_to(x0, yy + pas)
+            ctx.stroke()
+        yy += pas
+        pas *= 1.18
+        j += 1
+    # câble du casque qui traîne
+    ctx.move_to(480, 1215)
+    ctx.curve_to(470, 1330, 330, 1340, 380, 1560)
+    ctx.curve_to(420, 1700, 620, 1620, 700, 1740)
+    ctx.set_source_rgba(0.05, 0.06, 0.15, 0.9)
+    ctx.set_line_width(6)
+    ctx.stroke()
+    # baskets
+    for bx, by, a in ((830, 1560, -0.15), (930, 1590, 0.2)):
+        ctx.save()
+        ctx.translate(bx, by)
+        ctx.rotate(a)
+        rrect(ctx, -55, -22, 110, 40, 18)
+        ctx.set_source_rgb(*hexa('#e9ecf8'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(5)
+        ctx.stroke()
+        ctx.rectangle(-55, 8, 110, 10)
+        ctx.set_source_rgb(*hexa('#d0473a'))
+        ctx.fill()
+        for q in range(3):
+            ctx.move_to(-20 + q * 14, -18)
+            ctx.line_to(-14 + q * 14, -4)
+            ctx.set_source_rgb(*ENCRE)
+            ctx.set_line_width(3)
+            ctx.stroke()
+        ctx.restore()
+    # boîte de jeu et chaussette
+    ctx.save()
+    ctx.translate(140, 1660)
+    ctx.rotate(0.25)
+    rrect(ctx, -60, -40, 120, 80, 6)
+    ctx.set_source_rgb(*hexa('#3b2f7a'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    rrect(ctx, -44, -26, 88, 30, 4)
+    ctx.set_source_rgb(*hexa('#7f6ae0'))
+    ctx.fill()
+    ctx.restore()
+    ctx.move_to(990, 1700)
+    ctx.curve_to(1010, 1660, 1040, 1665, 1050, 1700)
+    ctx.line_to(1070, 1725)
+    ctx.set_source_rgb(*hexa('#9aa6d8'))
+    ctx.set_line_width(22)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke()
 
 
 def lampe_tombee(ctx, f):
@@ -879,7 +958,7 @@ def scene1(ctx, f):
         monte = ease(prog(f, 240, 248))
     if monte < 0.98:
         perso_couleur(ctx, 637, 1000, '#5e8b5a', '#b3502c', k=0.8, assis=True, sans_jambes=True)
-        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.8, assis=True, sans_jambes=True)
+        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.8, assis=True, sans_jambes=True, court=True)
     couverture(ctx, monte, f)
     rrect(ctx, 560, 1170, 540, 150, 12)
     ctx.set_source_rgb(*hexa('#1e285e'))
@@ -890,6 +969,7 @@ def scene1(ctx, f):
     ctx.fill()
     table_nuit(ctx, 435, 1065, 102, 150)
     lampe_tombee(ctx, f)
+    details_sol(ctx, f)
     tapis(ctx, 315, 1440, 315, 68)
     # cadeau couché
     ctx.save()
@@ -916,6 +996,9 @@ def scene1(ctx, f):
     x = 300 + (205 - 300) * ease(prog(f, 160, 175)) + (325 - 205) * ease(prog(f, 250, 266))
     r = rel(f)
     y, kk = 1428, 1.0
+    if 31 <= f < 132:
+        # il joue en rythme : petit rebond sur chaque temps
+        y -= 14 * abs(math.sin((f - 31) * math.pi / 15))
     if False:
         x, y, kk, pose = r['x'], r['y'], r['k'], r['pose']
     if f < 32:
@@ -959,7 +1042,7 @@ def scene1(ctx, f):
     bulle(ctx, 606, 482, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
     mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
     mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
-    bulle(ctx, 465, 392, ['…NOUVEAU DÉPART.'], f, 264, 300, (330, 590), pensee=True)
+    bulle(ctx, 465, 392, ['…JE DOIS GRANDIR.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
         ctx.paint()
