@@ -621,14 +621,25 @@ def _bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee, taille):
     ctx.restore()
 
 
-def mot_flottant(ctx, txt, x, y, f, a, b, taille=56, couleur=(1, 1, 1)):
+def mot_flottant(ctx, txt, x, y, f, a, b, taille=56, couleur=(1, 1, 1), etiquette=False):
     s, al = pop(f, a, b, 4)
     if al <= 0:
         return
     ctx.save()
     ctx.translate(x, y - 10 * (f - a) / max(1, b - a))
     ctx.scale(s, s)
-    texte(ctx, [txt], 0, 0, taille, couleur, al, ombre=True)
+    if etiquette:
+        global POLICE
+        anc = POLICE
+        POLICE = 'Kdam Thmor Pro'
+        w = largeur_texte(ctx, txt, taille, 0.06) + 22
+        rrect(ctx, -w / 2, -taille * 0.62, w, taille * 1.2, 6)
+        ctx.set_source_rgba(0.05, 0.06, 0.12, 0.85 * al)
+        ctx.fill()
+        texte(ctx, [txt], 0, 0, taille, couleur, al, esp=0.06)
+        POLICE = anc
+    else:
+        texte(ctx, [txt], 0, 0, taille, couleur, al, ombre=True)
     ctx.restore()
 
 
@@ -899,7 +910,7 @@ def tapis(ctx, cx, cy, rx, ry):
     ctx.restore()
     ctx.set_source_rgba(*hexa('#1a2560'), 0.75)
     ctx.fill_preserve()
-    ctx.set_dash([18, 14])
+    ctx.set_dash([18, 14], -FRAME[0] * 1.6)
     ctx.set_line_width(4)
     ctx.set_source_rgba(*hexa('#aab4e0'), 0.7)
     ctx.stroke()
@@ -1373,8 +1384,8 @@ def scene1(ctx, f):
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
     bulle(ctx, 606, 482, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
-    mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
-    mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
+    mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 40, etiquette=True)
+    mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 40, etiquette=True)
     bulle(ctx, 465, 392, ['…NOUVELLE GAME.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
@@ -1637,6 +1648,27 @@ def scene2(ctx, f):
     if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
         an = prog(f, 304, 362) if 304 <= f < 366 else None
+        if an is not None:
+            # silhouette de sa taille future (1m85) qui se dessine derrière lui
+            kg = k * (1 + 0.135 * ease(clamp(an * 1.6)))
+            ctx.push_group()
+            stickman(ctx, 537, 1440, pose, k=kg, lueur=0.5)
+            ctx.pop_group_to_source()
+            ctx.paint_with_alpha(0.22 * clamp(an * 4))
+            yt = 1440 - (621 + 16 + 62 + 104) * kg
+            a_ = clamp(an * 3 - 0.6)
+            ctx.set_dash([16, 10], -f * 2)
+            ctx.move_to(537 - 230, yt); ctx.line_to(537 + 230, yt)
+            ctx.set_source_rgba(1, 0.69, 0.18, 0.9 * a_); ctx.set_line_width(5); ctx.stroke()
+            ctx.set_dash([])
+            texte(ctx, ['1M85'], 537 - 300, yt + 2, 40, hexa('#ffb02e'), a_ * clamp((342 - f) / 4), esp=0.05, ombre=True)
+            # chevrons qui montent le long du corps
+            for j in range(5):
+                u = ((f / 14) + j / 5) % 1
+                cy_ = 1400 - u * (1400 - yt)
+                for sx in (-1, 1):
+                    ctx.move_to(537 + sx * 200 - 22, cy_ + 14); ctx.line_to(537 + sx * 200, cy_ - 8); ctx.line_to(537 + sx * 200 + 22, cy_ + 14)
+                ctx.set_source_rgba(0.6, 0.85, 1, 0.8 * math.sin(u * math.pi) * clamp(an * 4)); ctx.set_line_width(6); ctx.stroke()
         stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre, analyse=an)
         hud = None
         if an is not None:
@@ -1866,10 +1898,10 @@ def scene3(ctx, f):
     if True:
         stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.6, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=360)
-    bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ON EST TOUJOURS', 'ENSEMBLE ?'], f, 600, 654, (180, 620))
-    bulle(ctx, 488, 373, ['OUAIS. J\'AI FULL VIE,', 'T\'INQUIÈTE.'], f, 660, 705, (494, 600))
-    mot_flottant(ctx, 'HA', 980, 760, f, 708, 730, 54)
-    mot_flottant(ctx, '…', 150, 860, f, 712, 730, 70)
+    bulle(ctx, 300, 410, ['TU ME MANQUES…', 'ON EST TOUJOURS', 'ENSEMBLE ?'], f, 600, 654, (150, 640), taille=36)
+    bulle(ctx, 494, 400, ['OUAIS. J\'AI FULL VIE,', 'T\'INQUIÈTE.'], f, 660, 705, (494, 600), taille=38)
+    mot_flottant(ctx, 'HA', 900, 700, f, 700, 730, 40, etiquette=True)
+    mot_flottant(ctx, '...', 128, 640, f, 708, 730, 34, etiquette=True)
     if 640 <= f < 725:
         # larme qui coule sur la joue de l'ex
         u = ((f - 640) % 30) / 30
@@ -1893,22 +1925,29 @@ def scene4(ctx, f):
     ctx.push_group()
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
+    global POLICE
+    anc = POLICE
+    POLICE = 'Kdam Thmor Pro'
+    # nom en haut, comme l'original : petite icône + nom
+    a0 = ease(prog(f, 738, 748))
+    if a0 > 0:
+        ctx.push_group()
+        icone_grandimi(ctx, 322, 718, 46)
+        ctx.pop_group_to_source()
+        ctx.paint_with_alpha(a0)
+        texte(ctx, ['GRANDIMI.COM'], 560, 742, 38, (0.9, 0.92, 1), a0, esp=0.14)
     l1, l2 = 'OUVRE LES YEUX.', 'ATTEINS TA TAILLE MAX.'
-    n1 = int(clamp((f - 735) / 1.6, 0, len(l1)))
-    n2 = int(clamp((f - 735 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
-    texte(ctx, [l1], 540, 878, 40, (0.72, 0.76, 0.92), esp=0.12, n_car=n1, ombre=True)
-    texte(ctx, [l2], 540, 963, 46, (1, 1, 1), esp=0.12, n_car=n2, ombre=True)
-    s, al2 = pop(f, 800, 10 ** 6, 6)
-    if al2 > 0:
-        w = largeur_texte(ctx, 'grandimi.com', 46, 0.04) + 70
-        ctx.save()
-        ctx.translate(540, 1170)
-        ctx.scale(s, s)
-        rrect(ctx, -w / 2, -42, w, 84, 42)
-        ctx.set_source_rgba(*hexa('#ff5a1f'), al2)
-        ctx.fill()
-        texte(ctx, ['grandimi.com'], 0, 0, 46, (1, 1, 1), al2, esp=0.04)
-        ctx.restore()
+    n1 = int(clamp((f - 748) / 1.5, 0, len(l1)))
+    n2 = int(clamp((f - 748 - len(l1) * 1.5 - 5) / 1.5, 0, len(l2)))
+    texte(ctx, [l1], 540, 883, 42, (0.62, 0.68, 0.86), esp=0.14, n_car=n1)
+    if n2 > 0:
+        # ligne finale qui brille
+        br = 0.55 + 0.25 * math.sin(f / 4)
+        for r_, a_ in ((14, 0.10), (8, 0.18), (4, 0.3)):
+            for dx, dy in ((r_, 0), (-r_, 0), (0, r_), (0, -r_)):
+                texte(ctx, [l2], 540 + dx, 967 + dy, 52, (0.75, 0.85, 1), a_ * br, esp=0.12, n_car=n2)
+        texte(ctx, [l2], 540, 967, 52, (1, 1, 1), esp=0.12, n_car=n2)
+    POLICE = anc
 
 
 IMPACTS = [(17, 14), (157, 22), (252, 10), (512, 16)]   # (image, force)
