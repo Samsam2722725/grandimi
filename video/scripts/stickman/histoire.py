@@ -51,6 +51,7 @@ def ease_retour(t, c1=0.9):
 
 
 FRAME = [0]
+TETE_DX = [0.0]
 
 
 def prog(f, a, b):
@@ -258,6 +259,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
 
     tr = tete_r or 52 * k
     tete = (cou[0], cou[1] - tr - 62 * k)
+    tete = (tete[0] + TETE_DX[0], tete[1] + abs(TETE_DX[0]) * 0.3)
     trace(46 * k, (0.7, 0.8, 1, lueur * 0.6))
     trace(22 * k, (0.7, 0.8, 1, lueur * 0.9))
     halo(ctx, tete[0], tete[1], tr * 1.8, (0.7, 0.8, 1), lueur * 1.2)
@@ -813,8 +815,9 @@ def chemin_lisse(ctx, pts):
 def couverture(ctx, monte, f):
     """Couverture du lit (chambre 1) : grosse forme lisse à deux bosses, comme l'original.
     monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes. Elle respire en douceur."""
-    w1 = math.sin(f / 5.0) * 34 + math.sin(f / 9.0) * 8
-    w2 = -math.sin(f / 5.0) * 30 + math.sin(f / 10.0 + 1) * 8
+    amp = 2.3 + 1.2 * math.sin(math.pi * clamp((f - 84) / 48, 0, 1))
+    w1 = (math.sin(f / 4.0) * 34 + math.sin(f / 7.0) * 10) * amp
+    w2 = (-math.sin(f / 4.0) * 30 + math.sin(f / 8.0 + 1) * 10) * amp
     haut = [(566, 960), (590, 885), (650, 845), (728, 832 + w1), (800, 868 + w1 * 0.6), (858, 941 + (w1 + w2) * 0.3),
             (905, 915 + w2 * 0.6), (952, 903 + w2), (1030, 925 + w2 * 0.5), (1092, 990)]
     plat = [(566, 1000), (600, 975), (650, 968), (728, 965 + w1 * 0.15), (800, 970), (858, 975),
@@ -842,6 +845,32 @@ def couverture(ctx, monte, f):
     g.add_color_stop_rgb(1, *hexa('#4a3f9a'))
     ctx.set_source(g)
     ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(6)
+    ctx.stroke()
+    # drap blanc replié sur le haut de la couverture
+    ctx.save()
+    ctx.move_to(566, 1160)
+    ctx.line_to(*pts[0])
+    chemin_lisse(ctx, pts)
+    ctx.line_to(1092, 1160)
+    ctx.close_path()
+    ctx.clip()
+    chemin_lisse_dep = [(x_, y_ + 2) for x_, y_ in pts]
+    ctx.move_to(*chemin_lisse_dep[0])
+    chemin_lisse(ctx, chemin_lisse_dep)
+    for x_, y_ in reversed(chemin_lisse_dep):
+        ctx.line_to(x_, y_ + 46)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#eef0fb'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.restore()
+    ctx.move_to(566, 1160)
+    ctx.line_to(*pts[0])
+    chemin_lisse(ctx, pts)
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(6)
     ctx.stroke()
@@ -1063,7 +1092,9 @@ def scene1(ctx, f):
                     ctx.set_source_rgba(0.85, 0.92, 1, 0.22 * (1 - back / 5))
                     ctx.set_line_width(30 * (1 - back / 6))
                     ctx.stroke()
+    TETE_DX[0] = 16 * math.sin(f / 3.2) * (prog(f, 26, 32) - prog(f, 78, 84)) if 26 <= f < 84 else 0.0
     stickman(ctx, x, y, pose, k=kk, casque=casque, manettes=True)
+    TETE_DX[0] = 0.0
     if 238 <= f < 246:
         casque_vr(ctx, x, 675 - 40 - 30 * ease(prog(f, 238, 246)), 57, 0.0001)
     if f >= 246:
@@ -1075,7 +1106,8 @@ def scene1(ctx, f):
         casque_vr(ctx, 0, 0, 57)
         ctx.restore()
     bulle(ctx, 368, 433, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
-    bulle(ctx, 701, 548, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 760))
+    _dy = int(math.sin(f / 4.0) * 34 * 3.5 * 0.5)
+    bulle(ctx, 701 + _dy // 3, 548 + _dy, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 760 + _dy))
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
     bulle(ctx, 606, 482, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
@@ -1229,7 +1261,7 @@ def scene2(ctx, f):
     kb = 1.0 + 0.03 * ease(prog(f, 390, 400)) + 0.03 * ease(prog(f, 415, 425)) + 0.03 * ease(prog(f, 440, 450))
     k = kb + 0.09 * ease(prog(f, 485, 512))
     larg = 1.0 + 0.3 * ease(prog(f, 485, 512))
-    givre = f < 512          # visage flouté jusqu'au résultat final
+    givre = False          # visage flouté jusqu'au résultat final
     if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
         stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre)
@@ -1365,8 +1397,6 @@ def scene4(ctx, f):
     ctx.paint()
     al = ease(prog(f, 735, 745))
     ctx.push_group()
-    icone_grandimi(ctx, 345, 715, 56)
-    texte(ctx, ['GRANDIMI'], 575, 743, 40, (1, 1, 1), esp=0.18)
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
     l1, l2 = 'OUVRE LES YEUX.', 'ATTEINS TA TAILLE MAX.'
