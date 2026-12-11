@@ -202,7 +202,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
              lueur=0.18, tete_r=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
     LJ, LT, LB = 206 * k, 209 * k, 158 * k
-    ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.6 + 0.4 * larg), 33 * k * (0.5 + 0.5 * larg)
+    ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.85 + 0.15 * larg), 33 * k * (0.5 + 0.5 * larg)
     ep = ep_t
     fr = FRAME[0]
     pose = {kk: (a + 1.2 * math.sin(fr / 13 + i * 1.7), b + 1.6 * math.sin(fr / 11 + i * 2.3))
@@ -244,7 +244,19 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         segs.append((a, b, c, ep_b))
         mains.append(c)
         m_coude.append(b)
-    segs.append(((0, cou[1] + ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), ep_t))
+    if larg > 1.05:
+        # torse en V : épaules larges, taille fine
+        v = larg - 1
+        w_ep, w_ta = 62 * k * (1 + 1.25 * v), 62 * k * (1 + 0.1 * v)
+        y0, y1 = cou[1] + w_ep * 0.25, hanche[1] - w_ta * 0.3
+        n = 10
+        for j in range(n):
+            u0, u1 = j / n, (j + 1) / n
+            wj = w_ep + (w_ta - w_ep) * (u0 + u1) / 2
+            p0, p1 = (0, y0 + (y1 - y0) * u0), (0, y0 + (y1 - y0) * u1)
+            segs.append((p0, p1, p1, wj))
+    else:
+        segs.append(((0, cou[1] + ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), (0, hanche[1] - ep_t * 0.3), ep_t))
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
 
