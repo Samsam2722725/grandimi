@@ -557,7 +557,7 @@ def icone_grandimi(ctx, x, y, t):
     ctx.stroke()
 
 
-def carte_taille(ctx, cx, cy, valeur, f, a, b, doree=False):
+def carte_taille(ctx, cx, cy, valeur, f, a, b, doree=False, label='TAILLE :', sous=None):
     s, al = pop(f, a, b, 7)
     if al <= 0:
         return
@@ -574,13 +574,10 @@ def carte_taille(ctx, cx, cy, valeur, f, a, b, doree=False):
     ctx.set_source_rgb(*(hexa('#f4a93a') if doree else hexa('#3a4888')))
     ctx.set_line_width(5)
     ctx.stroke()
-    icone_grandimi(ctx, -w / 2 + 28, -h / 2 + 22, 42)
-    texte(ctx, ['GRANDIMI'], 20, -h / 2 + 44, 28, (0.88, 0.91, 1), esp=0.2)
-    ctx.set_source_rgba(1, 1, 1, 0.15)
-    ctx.rectangle(-w / 2 + 25, -h / 2 + 80, w - 50, 2)
-    ctx.fill()
-    texte(ctx, ['TAILLE :'], 0, -h / 2 + 112, 28, (0.62, 0.67, 0.85), esp=0.25)
-    texte(ctx, [valeur], 0, 52, 96, hexa('#ffb02e') if doree else (0.86, 0.88, 0.95), esp=0.03)
+    texte(ctx, [label], 0, -h / 2 + 62, 28, (0.62, 0.67, 0.85), esp=0.2)
+    if sous:
+        texte(ctx, [sous], 0, h / 2 - 26, 26, hexa('#ffd27a'), esp=0.2)
+    texte(ctx, [valeur], 0, 30, 96, hexa('#ffb02e') if doree else (0.86, 0.88, 0.95), esp=0.03)
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
     ctx.restore()
@@ -599,21 +596,20 @@ def notif(ctx, f, a, b):
     ctx.set_source_rgb(*hexa('#3a4888'))
     ctx.set_line_width(4)
     ctx.stroke()
-    icone_grandimi(ctx, x + 32, y + 40, 110)
     ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
     ctx.set_font_size(28)
     ctx.set_source_rgb(0.62, 0.67, 0.85)
-    ctx.move_to(x + 175, y + 58)
-    ctx.show_text('GRANDIMI')
+    ctx.move_to(x + 50, y + 58)
+    ctx.show_text('TON PROGRAMME')
     ctx.move_to(x + w - 150, y + 58)
     ctx.show_text('À L\'INSTANT')
     ctx.set_font_size(42)
     ctx.set_source_rgb(1, 1, 1)
-    ctx.move_to(x + 175, y + 112)
+    ctx.move_to(x + 50, y + 112)
     ctx.show_text('JOUR 1 : C\'EST PARTI.')
     ctx.set_source_rgb(*hexa('#ffb02e'))
-    ctx.move_to(x + 175, y + 160)
-    ctx.show_text('GRANDIS POUR TOI.')
+    ctx.move_to(x + 50, y + 160)
+    ctx.show_text('OBJECTIF : 1M85.')
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
 
@@ -1116,7 +1112,7 @@ def scene1(ctx, f):
     bulle(ctx, 606, 482, ['FRÈRE…', 'REMETS-LE.'], f, 174, 230, (870, 690))
     mot_flottant(ctx, 'HA', 700, 860, f, 246, 262, 54)
     mot_flottant(ctx, 'HA', 950, 830, f, 251, 266, 54)
-    bulle(ctx, 465, 392, ['…JE DOIS GRANDIR.'], f, 264, 300, (330, 590), pensee=True)
+    bulle(ctx, 465, 392, ['…IL EST PLUS', 'GRAND QUE MOI.'], f, 264, 300, (330, 590), pensee=True)
     if 156 <= f < 164:
         ctx.set_source_rgba(1, 1, 1, 0.35 * (1 - (f - 156) / 8))
         ctx.paint()
@@ -1247,6 +1243,58 @@ def fenetre_nuit(ctx, f):
     tapis(ctx, 540, 1450, 420, 70)
 
 
+def table(ctx):
+    ctx.set_source_rgb(*ENCRE)
+    rrect(ctx, 600, 1150, 420, 30, 10)
+    ctx.fill()
+    for px in (630, 970):
+        ctx.rectangle(px, 1175, 20, 265)
+        ctx.fill()
+    rrect(ctx, 604, 1154, 412, 20, 8)
+    ctx.set_source_rgb(*hexa('#6b5a9a'))
+    ctx.fill()
+    # assiette
+    ctx.save(); ctx.translate(780, 1140); ctx.scale(1, 0.32)
+    ctx.arc(0, 0, 105, 0, 2 * math.pi); ctx.restore()
+    ctx.set_source_rgb(*hexa('#eef0fb')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(5); ctx.stroke()
+    # oeufs
+    for ox in (735, 795):
+        ctx.save(); ctx.translate(ox, 1128); ctx.scale(1, 0.55)
+        ctx.arc(0, 0, 26, 0, 2 * math.pi); ctx.restore()
+        ctx.set_source_rgb(1, 1, 1); ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE); ctx.set_line_width(3); ctx.stroke()
+        ctx.arc(ox, 1128, 10, 0, 2 * math.pi); ctx.set_source_rgb(*hexa('#ffb02e')); ctx.fill()
+    # brocolis
+    for bx, by in ((840, 1120), (858, 1108), (872, 1122)):
+        ctx.arc(bx, by, 15, 0, 2 * math.pi); ctx.set_source_rgb(*hexa('#4f9a52')); ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE); ctx.set_line_width(3); ctx.stroke()
+    # verre de lait
+    ctx.move_to(915, 1060); ctx.line_to(965, 1060); ctx.line_to(958, 1150); ctx.line_to(922, 1150); ctx.close_path()
+    ctx.set_source_rgb(*hexa('#f6f7ff')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(5); ctx.stroke()
+
+
+def compteur(ctx, f, a, b, cm):
+    """Barre de progression vers le potentiel (garde l'attention jusqu'au bout)."""
+    al = clamp((f - a) / 5) * clamp((b - f) / 5)
+    if al <= 0:
+        return
+    ctx.push_group()
+    x, y, w = 190, 1590, 700
+    texte(ctx, [f'1M{cm}'], x + 40, y - 30, 36, (1, 1, 1), esp=0.05)
+    texte(ctx, ['1M85'], x + w - 40, y - 30, 36, hexa('#ffb02e'), esp=0.05)
+    rrect(ctx, x, y, w, 30, 15)
+    ctx.set_source_rgba(*hexa('#141b40'), 0.95); ctx.fill_preserve()
+    ctx.set_source_rgb(*hexa('#3a4888')); ctx.set_line_width(4); ctx.stroke()
+    rrect(ctx, x + 5, y + 5, max(20, (w - 10) * (cm - 63) / 22), 20, 10)
+    g = cairo.LinearGradient(x, 0, x + w, 0)
+    g.add_color_stop_rgb(0, *hexa('#7aa8ff')); g.add_color_stop_rgb(1, *hexa('#ffb02e'))
+    ctx.set_source(g); ctx.fill()
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(al)
+
+
 def scene2(ctx, f):
     t = f - 300
     # caméra : léger zoom avant au début, recul ensuite
@@ -1273,10 +1321,11 @@ def scene2(ctx, f):
         pose = pose_a([(390, 'debout'), (397, 'etire'), (403, 'etire2'), (409, 'etire'), (415, 'etire2')], f)
         stickman(ctx, 537, 1440, pose, k=k, givre=givre)
     elif f < 440:
-        # MOIS 2 : étirements latéraux
-        rot = 13 * math.sin((f - 415) / 12 * 2 * math.pi) * ease(prog(f, 415, 420))
-        pose = pose_a([(415, 'etire2'), (419, 'etire')], f)
-        stickman(ctx, 537, 1440, pose, k=k, rot=rot, givre=givre)
+        # MOIS 2 : il mange ce qu'il faut (table, assiette, verre de lait)
+        table(ctx)
+        u = 0.5 - 0.5 * math.cos((f - 415) / 10 * 2 * math.pi)
+        pose = dict(bg=(-8, -4), bd=(35 + 10 * u, 95 + 75 * u), jg=(-3, 0), jd=(3, 0))
+        stickman(ctx, 470, 1440, pose, k=k, givre=givre)
     elif f < 470:
         # MOIS 5 : suspendu à une barre de traction
         haut = 70 * ease(prog(f, 440, 446))
@@ -1316,17 +1365,21 @@ def scene2(ctx, f):
             halo(ctx, 537, 1440 - 790 * k, 220, (1, 1, 1), 0.9 * (1 - (f - 512) / 8))
     ctx.restore()
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=360)
-    tailles = ['1m60', '1m63', '1m66', '1m68']
-    carte_taille(ctx, 450, 400, tailles[min(3, max(0, (f - 342) // 4))], f, 342, 366)
+    pot = 63 + int(round(22 * ease(prog(f, 346, 360))))
+    carte_taille(ctx, 450, 400, f'1m{pot}', f, 342, 366, doree=f >= 360, label='17 ANS · 1M63',
+                 sous='TON POTENTIEL' if f >= 360 else 'ANALYSE…')
     notif(ctx, f, 366, 390)
     carton(ctx, 'SEMAINE 2', f, 390, 415, y=360)
-    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'NUTRITION'], [397, 404, 10 ** 6], f, 393, 413)
+    checklist(ctx, ['ÉTIREMENTS', 'NUTRITION', 'ROUTINE'], [397, 404, 10 ** 6], f, 393, 413)
+    cm = 63 + int(round(2 * ease(prog(f, 392, 402)) + 5 * ease(prog(f, 417, 427)) + 6 * ease(prog(f, 442, 452))))
+    compteur(ctx, f, 390, 470, cm)
     carton(ctx, 'MOIS 2', f, 415, 440, y=360)
     carton(ctx, 'MOIS 5', f, 440, 470, y=260)
-    checklist(ctx, ['ÉTIREMENTS', 'SOMMEIL 9H', 'NUTRITION'], [447, 452, 457], f, 444, 468)
+    checklist(ctx, ['ÉTIREMENTS', 'NUTRITION', 'ROUTINE'], [447, 452, 457], f, 444, 468)
     if f >= 482:
-        cm = 68 + int(round(12 * ease(prog(f, 485, 512))))
-        carte_taille(ctx, 430, 380, f'1m{cm}', f, 482, 553, doree=f >= 512)
+        cm = 76 + int(round(9 * ease(prog(f, 485, 512))))
+        carte_taille(ctx, 430, 380, f'1m{cm}', f, 482, 553, doree=f >= 512,
+                     sous='POTENTIEL ATTEINT' if f >= 512 else None)
         if f >= 512:
             for j in range(6):
                 ang = j * 1.05 + (f - 512) / 10
@@ -1402,7 +1455,7 @@ def scene4(ctx, f):
     ctx.push_group()
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
-    l1, l2 = 'OUVRE LES YEUX.', 'ATTEINS TA TAILLE MAX.'
+    l1, l2 = 'ET TOI ?', 'TU PEUX GRANDIR DE COMBIEN ?'
     n1 = int(clamp((f - 735) / 1.6, 0, len(l1)))
     n2 = int(clamp((f - 735 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
     texte(ctx, [l1], 540, 878, 40, (0.72, 0.76, 0.92), esp=0.12, n_car=n1, ombre=True)
