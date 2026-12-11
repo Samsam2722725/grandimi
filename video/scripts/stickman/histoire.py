@@ -986,7 +986,7 @@ def couverture(ctx, monte, f):
         pts += [(1050, yb + 4), (1092, yb + 8)]
     # oreiller qui dépasse à gauche
     ctx.save()
-    ctx.translate(560, 1000 - 40 * monte)
+    ctx.translate(615, 1010 - 30 * monte)
     ctx.scale(1.0, 0.6)
     ctx.arc(0, 0, 48, 0, 2 * math.pi)
     ctx.restore()
@@ -1998,7 +1998,7 @@ if APERCU:
     sys.exit()
 
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}',
-                      '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', OUT],
+                      '-r', str(FPS), '-i', '-', '-vf', 'eq=saturation=0.8:brightness=-0.015', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', OUT],
                      stdin=subprocess.PIPE)
 for f in range(TOTAL):
     p.stdin.write(image(f).tobytes())
