@@ -431,12 +431,12 @@ def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0
 
 
 # ------------------------------------------------------------------ bulles, cartes, cartons
-def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=44):
+def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=43):
     s, al = pop(f, a, b)
     if al <= 0:
         return
-    tw = max(largeur_texte(ctx, l, taille) for l in lignes)
-    w = tw + 140
+    tw = max(largeur_texte(ctx, l, taille, 0.03) for l in lignes)
+    w = tw + 150
     h = taille * 1.3 * len(lignes) + 56
     ctx.save()
     ctx.translate(cx, cy + h / 2)
@@ -479,7 +479,7 @@ def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=44):
         ctx.set_source_rgb(*ENCRE)
         ctx.set_line_width(10)
         ctx.stroke()
-    texte(ctx, lignes, cx, y + h / 2, taille, (0.1, 0.11, 0.2))
+    texte(ctx, lignes, cx, y + h / 2, taille, (0.1, 0.11, 0.2), esp=0.03)
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
     ctx.restore()
