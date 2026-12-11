@@ -52,6 +52,7 @@ def ease_retour(t, c1=0.9):
 
 FRAME = [0]
 TETE_DX = [0.0]
+COUV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'couverture_mesuree.json')))
 
 
 def prog(f, a, b):
@@ -831,6 +832,9 @@ def couverture(ctx, monte, f):
     plat = [(566, 985), (600, 950), (650, 935), (728, 925 + w1 * 0.25), (800, 948 + w1 * 0.15), (858, 962),
             (905, 940 + w2 * 0.15), (952, 928 + w2 * 0.25), (1030, 945), (1092, 975)]
     pts = [(a[0], b[1] + (a[1] - b[1]) * monte) for a, b in zip(haut, plat)]
+    if f < len(COUV['y']):
+        # contour mesuré sur l'original, image par image (forme et mouvement identiques)
+        pts = [(566, COUV['y'][f][0])] + list(zip(COUV['xs'][1:-1], COUV['y'][f][1:-1])) + [(1092, COUV['y'][f][-1])]
     # oreiller qui dépasse à gauche
     ctx.save()
     ctx.translate(560, 1000 - 40 * monte)
@@ -1032,10 +1036,10 @@ def scene1(ctx, f):
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(7)
     ctx.stroke()
-    monte = 1 - ease(prog(f, 155, 160))
-    if f >= 236:
-        monte = ease(prog(f, 240, 248))
-    if monte < 0.98:
+    monte = 1 - ease(prog(f, 160, 172))
+    if f >= 230:
+        monte = ease(prog(f, 230, 242))
+    if 167 <= f < 236:
         perso_couleur(ctx, 650, 1020, '#5e8b5a', '#9a4a2c', k=1.0, assis=True, sans_jambes=True)
         perso_couleur(ctx, 900, 1020, '#b8642c', '#3e2a22', k=1.0, assis=True, sans_jambes=True, court=True)
     couverture(ctx, monte, f)
@@ -1117,7 +1121,7 @@ def scene1(ctx, f):
         casque_vr(ctx, 0, 0, 57)
         ctx.restore()
     bulle(ctx, 368, 433, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
-    _dy = int(math.sin(f / 4.0) * 34 * 3.5 * 0.5)
+    _dy = 0
     bulle(ctx, 701 + _dy // 3, 548 + _dy, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 760 + _dy))
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
