@@ -1236,19 +1236,63 @@ def scene1(ctx, f):
     lampe_tombee(ctx, f)
     details_sol(ctx, f)
     tapis(ctx, 315, 1440, 315, 68)
-    # cadeau couché
+    # cadeau : boîte en volume, papier à pois, ruban et nœud
     ctx.save()
     ctx.translate(70, 1420)
     ctx.rotate(-0.08)
-    rrect(ctx, -90, -35, 160, 70, 8)
-    ctx.set_source_rgb(*hexa('#30408a'))
+    def poly(pts, coul, lw=5):
+        ctx.move_to(*pts[0])
+        for q in pts[1:]:
+            ctx.line_to(*q)
+        ctx.close_path()
+        ctx.set_source_rgb(*hexa(coul))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(lw)
+        ctx.stroke()
+    face = [(-90, -20), (60, -20), (60, 38), (-90, 38)]
+    dessus = [(-90, -20), (-62, -44), (88, -44), (60, -20)]
+    cote = [(60, -20), (88, -44), (88, 14), (60, 38)]
+    poly(face, '#34479a')
+    poly(dessus, '#4a5fc0')
+    poly(cote, '#25346f')
+    # pois sur le papier
+    ctx.save()
+    ctx.move_to(*face[0]); [ctx.line_to(*q) for q in face[1:]]; ctx.close_path(); ctx.clip()
+    for px in range(-84, 60, 22):
+        for py in (-6, 20):
+            ctx.new_sub_path()
+            ctx.arc(px + (11 if py > 0 else 0), py, 4, 0, 2 * math.pi)
+    ctx.set_source_rgba(0.75, 0.82, 1, 0.45)
+    ctx.fill()
+    ctx.restore()
+    # ruban vertical (face + dessus) et horizontal (côté)
+    poly([(-22, -20), (-8, -20), (-8, 38), (-22, 38)], '#f2c14e', 3)
+    poly([(-22, -20), (6, -44), (20, -44), (-8, -20)], '#f2c14e', 3)
+    poly([(60, 4), (88, -20), (88, -10), (60, 14)], '#f2c14e', 3)
+    # nœud sur le dessus
+    for sx in (-1, 1):
+        ctx.move_to(-1, -33)
+        ctx.curve_to(-1 + sx * 30, -62, -1 + sx * 42, -36, -1, -33)
+        ctx.set_source_rgb(*hexa('#f2c14e'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(3)
+        ctx.stroke()
+    for sx in (-1, 1):
+        ctx.move_to(-1, -33)
+        ctx.curve_to(-1 + sx * 8, -24, -1 + sx * 16, -18, -1 + sx * 22, -16)
+        ctx.set_source_rgb(*hexa('#d9a23a'))
+        ctx.set_line_width(5)
+        ctx.stroke()
+    ctx.arc(-1, -33, 7, 0, 2 * math.pi)
+    ctx.set_source_rgb(*hexa('#ffd86e'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(5)
+    ctx.set_line_width(3)
     ctx.stroke()
-    ctx.set_source_rgb(*hexa('#e7b548'))
-    ctx.rectangle(-30, -35, 16, 70)
-    ctx.fill()
+    # étiquette
+    poly([(30, 10), (50, 4), (54, 22), (34, 28)], '#eef0fb', 2.5)
     ctx.restore()
     pose = pose_a(S1, f)
     # casque : sur les yeux, remonté sur le front 144-156, retiré à deux mains 238-246
