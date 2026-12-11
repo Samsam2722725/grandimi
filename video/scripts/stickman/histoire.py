@@ -14,7 +14,7 @@ APERCU = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.a
 W, H, FPS = 1080, 1920, 30
 TOTAL = 840
 ENCRE = (0.04, 0.05, 0.12)
-POLICE = 'Quantico'
+POLICE = 'Oxanium'
 
 
 # ------------------------------------------------------------------ outils
