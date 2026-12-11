@@ -200,7 +200,7 @@ def direc(a):
 
 
 def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0, givre=False,
-             lueur=0.18, tete_r=None):
+             lueur=0.18, tete_r=None, analyse=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
     LJ, LT, LB = 206 * k, 209 * k, 158 * k
     ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.85 + 0.15 * larg), 33 * k * (0.5 + 0.5 * larg)
@@ -306,6 +306,8 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         ctx.set_source_rgb(*ENCRE)
         ctx.set_line_width(4 * k)
         ctx.stroke()
+    if analyse is not None:
+        tete_analyse(ctx, tete, tr, k, analyse)
     if casque:
         casque_vr(ctx, tete[0], tete[1] + 4 * k, tr, casque if isinstance(casque, float) else 1.0)
     if manettes:
@@ -328,6 +330,57 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         halo(ctx, m[0] + 3 * k, m[1] - 34 * k, 70 * k, (0.55, 0.7, 1), 0.35)
     ctx.restore()
     return tete
+
+
+def tete_analyse(ctx, tete, tr, k, t):
+    """Tête bleue qui « scanne » sa croissance : règle, barres qui montent, ligne de scan."""
+    ctx.save()
+    ctx.arc(*tete, tr, 0, 2 * math.pi)
+    ctx.clip()
+    g = cairo.RadialGradient(tete[0], tete[1] - tr * 0.3, 2, tete[0], tete[1], tr)
+    g.add_color_stop_rgb(0, *hexa('#cfe2ff'))
+    g.add_color_stop_rgb(1, *hexa('#6f9bf0'))
+    ctx.set_source(g)
+    ctx.paint()
+    # règle graduée à gauche
+    for j in range(12):
+        yy = tete[1] + tr - j * tr / 6
+        ctx.move_to(tete[0] - tr * 0.75, yy)
+        ctx.line_to(tete[0] - tr * (0.58 if j % 3 else 0.45), yy)
+    ctx.set_source_rgba(0.1, 0.2, 0.5, 0.8)
+    ctx.set_line_width(2.2 * k)
+    ctx.stroke()
+    # barres de croissance qui montent
+    for j in range(4):
+        h = tr * (0.35 + 0.25 * j) * clamp(t * 1.6 - j * 0.18)
+        x0 = tete[0] - tr * 0.3 + j * tr * 0.26
+        ctx.rectangle(x0, tete[1] + tr * 0.62 - h, tr * 0.17, h)
+    ctx.set_source_rgba(0.12, 0.27, 0.65, 0.85)
+    ctx.fill()
+    # flèche vers le haut
+    a = clamp(t * 2 - 0.8)
+    if a > 0:
+        ctx.move_to(tete[0] + tr * 0.55, tete[1] - tr * 0.55)
+        ctx.line_to(tete[0] + tr * 0.35, tete[1] - tr * 0.3)
+        ctx.line_to(tete[0] + tr * 0.75, tete[1] - tr * 0.3)
+        ctx.close_path()
+        ctx.set_source_rgba(1, 0.69, 0.18, a)
+        ctx.fill()
+    # ligne de scan qui monte et descend
+    ys = tete[1] + tr * math.cos(t * 2 * math.pi * 2.2)
+    gl = cairo.LinearGradient(0, ys - 14 * k, 0, ys + 14 * k)
+    gl.add_color_stop_rgba(0, 1, 1, 1, 0)
+    gl.add_color_stop_rgba(0.5, 1, 1, 1, 0.9)
+    gl.add_color_stop_rgba(1, 1, 1, 1, 0)
+    ctx.set_source(gl)
+    ctx.rectangle(tete[0] - tr, ys - 14 * k, 2 * tr, 28 * k)
+    ctx.fill()
+    ctx.restore()
+    halo(ctx, tete[0], tete[1], tr * 2.2, (0.4, 0.6, 1), 0.35)
+    ctx.arc(*tete, tr, 0, 2 * math.pi)
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(5 * k)
+    ctx.stroke()
 
 
 def casque_vr(ctx, cx, cy, r, montee=1.0):
@@ -821,6 +874,55 @@ def chemin_lisse(ctx, pts):
                      p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, *p2)
 
 
+def couple_lit(ctx):
+    """Le couple assis dans le lit, mesuré sur l'original : 3 gélules (bras, torse, bras) + tête ovale."""
+    def gelule(x, y0, y1, w, coul):
+        rrect(ctx, x - w / 2, y0, w, y1 - y0, w / 2)
+        ctx.set_source_rgb(*hexa(coul))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(5)
+        ctx.stroke()
+
+    for cx, haut, cheveux, fille in ((637, '#6f9a6c', '#b4552a', True), (896, '#c8783c', '#6a3e22', False)):
+        hy = 812
+        if fille:
+            # cheveux longs derrière
+            rrect(ctx, cx - 50, hy - 50, 100, 115, 44)
+            ctx.set_source_rgb(*hexa(cheveux))
+            ctx.fill_preserve()
+            ctx.set_source_rgb(*ENCRE)
+            ctx.set_line_width(5)
+            ctx.stroke()
+        gelule(cx - 48, 868, 1000, 42, haut)
+        gelule(cx + 48, 868, 1000, 42, haut)
+        gelule(cx, 858, 1000, 44, haut)
+        # tête ovale claire
+        ctx.save()
+        ctx.translate(cx, hy)
+        ctx.scale(1.0, 0.86)
+        ctx.arc(0, 0, 44, 0, 2 * math.pi)
+        ctx.restore()
+        ctx.set_source_rgb(*hexa('#c6cbe6'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(6)
+        ctx.stroke()
+        # calotte de cheveux sur le haut de la tête
+        ctx.save()
+        ctx.translate(cx, hy)
+        ctx.scale(1.0, 0.86)
+        ctx.arc(0, 0, 44, math.pi * 1.0, math.pi * 2.0)
+        ctx.restore()
+        ctx.curve_to(cx + 30, hy - 26, cx - 30, hy - 26, cx - 44, hy)
+        ctx.close_path()
+        ctx.set_source_rgb(*hexa(cheveux))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(5)
+        ctx.stroke()
+
+
 def couverture(ctx, monte, f):
     """Couverture du lit (chambre 1) : grosse forme lisse à deux bosses, comme l'original.
     monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes. Elle respire en douceur."""
@@ -1040,8 +1142,7 @@ def scene1(ctx, f):
     if f >= 230:
         monte = ease(prog(f, 230, 242))
     if 167 <= f < 236:
-        perso_couleur(ctx, 650, 1020, '#5e8b5a', '#9a4a2c', k=1.0, assis=True, sans_jambes=True)
-        perso_couleur(ctx, 900, 1020, '#b8642c', '#3e2a22', k=1.0, assis=True, sans_jambes=True, court=True)
+        couple_lit(ctx)
     couverture(ctx, monte, f)
     rrect(ctx, 560, 1170, 540, 150, 12)
     ctx.set_source_rgb(*hexa('#1e285e'))
@@ -1331,7 +1432,8 @@ def scene2(ctx, f):
     givre = False          # visage flouté jusqu'au résultat final
     if f < 390:
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
-        stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre)
+        an = prog(f, 304, 362) if 304 <= f < 366 else None
+        stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre, analyse=an)
     elif f < 415:
         # SEMAINE 2 : étirements bras en l'air
         pose = pose_a([(390, 'debout'), (397, 'etire'), (403, 'etire2'), (409, 'etire'), (415, 'etire2')], f)
@@ -1471,7 +1573,7 @@ def scene4(ctx, f):
     ctx.push_group()
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
-    l1, l2 = 'ET TOI ?', 'TU PEUX GRANDIR DE COMBIEN ?'
+    l1, l2 = 'OUVRE LES YEUX.', 'ATTEINS TA TAILLE MAX.'
     n1 = int(clamp((f - 735) / 1.6, 0, len(l1)))
     n2 = int(clamp((f - 735 - len(l1) * 1.6 - 6) / 1.6, 0, len(l2)))
     texte(ctx, [l1], 540, 878, 40, (0.72, 0.76, 0.92), esp=0.12, n_car=n1, ombre=True)
