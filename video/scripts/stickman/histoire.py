@@ -307,6 +307,29 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         ctx.set_line_width(4 * k)
         ctx.stroke()
     if analyse is not None:
+        # tout le corps passe au bleu et se fait scanner
+        ctx.push_group()
+        gb = cairo.LinearGradient(0, tete[1], 0, 0)
+        gb.add_color_stop_rgb(0, *hexa('#cfe2ff'))
+        gb.add_color_stop_rgb(1, *hexa('#6f9bf0'))
+        trace(0, gb)
+        ctx.set_operator(cairo.OPERATOR_ATOP)
+        haut_c = tete[1] - tr
+        for j in range(int(-haut_c // (40 * k))):
+            yy = -j * 40 * k
+            ctx.rectangle(-400 * k, yy - 1.5 * k, 800 * k, 3 * k)
+        ctx.set_source_rgba(0.15, 0.3, 0.7, 0.35)
+        ctx.fill()
+        ys_ = haut_c + (-haut_c) * (0.5 + 0.5 * math.cos(analyse * 2 * math.pi * 2.2))
+        gl = cairo.LinearGradient(0, ys_ - 30 * k, 0, ys_ + 30 * k)
+        gl.add_color_stop_rgba(0, 1, 1, 1, 0)
+        gl.add_color_stop_rgba(0.5, 1, 1, 1, 0.95)
+        gl.add_color_stop_rgba(1, 1, 1, 1, 0)
+        ctx.set_source(gl)
+        ctx.rectangle(-400 * k, ys_ - 30 * k, 800 * k, 60 * k)
+        ctx.fill()
+        ctx.pop_group_to_source()
+        ctx.paint()
         tete_analyse(ctx, tete, tr, k, analyse)
     if casque:
         casque_vr(ctx, tete[0], tete[1] + 4 * k, tr, casque if isinstance(casque, float) else 1.0)
@@ -936,7 +959,11 @@ def couverture(ctx, monte, f):
     pts = [(a[0], b[1] + (a[1] - b[1]) * monte) for a, b in zip(haut, plat)]
     if f < len(COUV['y']):
         # contour mesuré sur l'original, image par image (forme et mouvement identiques)
-        pts = [(566, COUV['y'][f][0])] + list(zip(COUV['xs'][1:-1], COUV['y'][f][1:-1])) + [(1092, COUV['y'][f][-1])]
+        ys = COUV['y'][f]
+        pts = [(566, ys[0])] + list(zip(COUV['xs'][1:-3], ys[1:-3]))
+        # bord droit : prolongé à plat (la mesure y est bruitée par le bord de l'image)
+        yb = ys[-4]
+        pts += [(1050, yb + 4), (1092, yb + 8)]
     # oreiller qui dépasse à gauche
     ctx.save()
     ctx.translate(560, 1000 - 40 * monte)
