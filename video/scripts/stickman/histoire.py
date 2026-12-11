@@ -1882,10 +1882,22 @@ def scene3(ctx, f):
     if True:
         stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.6, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=360)
-    bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ON EST BIEN ?'], f, 600, 654, (180, 620))
+    bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ÇA VA, NOUS ?'], f, 600, 654, (180, 620))
     bulle(ctx, 488, 373, ['…OUAIS.', 'MOI ÇA VA.'], f, 660, 705, (494, 600))
     mot_flottant(ctx, 'HA', 980, 760, f, 708, 730, 54)
     mot_flottant(ctx, '…', 150, 860, f, 712, 730, 70)
+    if 640 <= f < 725:
+        # larme qui coule sur la joue de l'ex
+        u = ((f - 640) % 30) / 30
+        lx, ly = 130, 735 + 30 * u
+        ctx.move_to(lx, ly - 14)
+        ctx.curve_to(lx + 9, ly - 2, lx + 9, ly + 8, lx, ly + 8)
+        ctx.curve_to(lx - 9, ly + 8, lx - 9, ly - 2, lx, ly - 14)
+        ctx.set_source_rgba(*hexa('#8fd0ff'), 1 - u * 0.6)
+        ctx.fill_preserve()
+        ctx.set_source_rgba(*ENCRE, 1 - u * 0.6)
+        ctx.set_line_width(3)
+        ctx.stroke()
 
 
 # ------------------------------------------------------------------ scène 4 : fin (725-840)
