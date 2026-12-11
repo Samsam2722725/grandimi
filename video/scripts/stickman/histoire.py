@@ -154,8 +154,8 @@ POSES = {
     'c0':        dict(bg=(-150, -175), bd=(60, 160), jg=(-3, 0), jd=(3, 0)),
     'c1':        dict(bg=(-60, -165), bd=(95, 92), jg=(-3, 0), jd=(3, 0)),
     'c2':        dict(bg=(-50, -170), bd=(150, 175), jg=(-3, 0), jd=(3, 0)),
-    'c3':        dict(bg=(-55, -170), bd=(70, 40), jg=(-3, 0), jd=(3, 0)),
-    'c4':        dict(bg=(-60, -168), bd=(85, 60), jg=(-3, 0), jd=(3, 0)),
+    'c3':        dict(bg=(-55, -170), bd=(135, 120), jg=(-3, 0), jd=(3, 0)),
+    'c4':        dict(bg=(-60, -168), bd=(92, -8), jg=(-3, 0), jd=(3, 0)),
     'c5':        dict(bg=(-160, -178), bd=(50, 165), jg=(-3, 0), jd=(3, 0)),
     'c6':        dict(bg=(-95, -100), bd=(50, 165), jg=(-3, 0), jd=(3, 0)),
     'c7':        dict(bg=(-40, -10), bd=(48, 168), jg=(-3, 0), jd=(3, 0)),
@@ -200,7 +200,7 @@ def direc(a):
 def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=False, larg=1.0, givre=False,
              lueur=0.18, tete_r=None):
     """x, y : point entre les pieds. rot : rotation de tout le corps autour des pieds (degrés)."""
-    LJ, LT, LB = 206 * k, 209 * k, 172 * k
+    LJ, LT, LB = 206 * k, 209 * k, 158 * k
     ep_t, ep_j, ep_b = 62 * k * larg, 38 * k * (0.6 + 0.4 * larg), 33 * k * (0.5 + 0.5 * larg)
     ep = ep_t
     fr = FRAME[0]
@@ -861,7 +861,7 @@ def couverture(ctx, monte, f):
 
 def mains_de(x, y, pose, k=1.0):
     """Position des mains (mêmes formules que stickman, debout, larg=1)."""
-    LB = 172 * k
+    LB = 158 * k
     cou_y = y - 2 * 206 * k - 209 * k
     out = []
     for sg, (a1, a2) in ((-1, pose['bg']), (1, pose['bd'])):
@@ -1140,7 +1140,7 @@ def _haltere(ctx, x, y):
 def stickman_mains(ctx, x, y, pose, k=1.0, **kw):
     """Dessine le personnage et renvoie la position de ses mains (pose debout, sans rotation)."""
     stickman(ctx, x, y, pose, k=k, **kw)
-    LB, LJ, LT = 172 * k, 206 * k, 209 * k
+    LB, LJ, LT = 158 * k, 206 * k, 209 * k
     cou_y = y - 2 * LJ - LT
     out = []
     for sg, (a1, a2) in ((-1, pose['bg']), (1, pose['bd'])):
@@ -1247,7 +1247,7 @@ def scene2(ctx, f):
         haut = 70 * ease(prog(f, 440, 446))
         rot = 3 * math.sin((f - 440) / 9 * 2 * math.pi)
         pose = dict(bg=(-176, -179), bd=(176, 179), jg=(-2, 0), jd=(2, 0))
-        LB = 172 * k
+        LB = 158 * k
         yb = 1440 - haut - (2 * 206 + 209) * k - 16 * k - 2 * LB * 0.998
         ctx.set_source_rgb(*ENCRE)
         rrect(ctx, 300, yb - 14, 480, 28, 12)
