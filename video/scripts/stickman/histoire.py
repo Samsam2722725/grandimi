@@ -318,7 +318,7 @@ def stickman(ctx, x, y, pose, k=1.0, rot=0.0, casque=False, manettes=False, tel=
         for j in range(int(-haut_c // (40 * k))):
             yy = -j * 40 * k
             ctx.rectangle(-400 * k, yy - 1.5 * k, 800 * k, 3 * k)
-        ctx.set_source_rgba(0.15, 0.3, 0.7, 0.35)
+        ctx.set_source_rgba(0.15, 0.3, 0.7, 0.18)
         ctx.fill()
         ys_ = haut_c + (-haut_c) * (0.5 + 0.5 * math.cos(analyse * 2 * math.pi * 2.2))
         gl = cairo.LinearGradient(0, ys_ - 30 * k, 0, ys_ + 30 * k)
@@ -1071,47 +1071,101 @@ def details_sol(ctx, f):
     ctx.set_source_rgba(0.05, 0.06, 0.15, 0.9)
     ctx.set_line_width(6)
     ctx.stroke()
-    # baskets
-    for bx, by, a in ((830, 1560, -0.15), (930, 1590, 0.2)):
+    # baskets (profil : semelle, empeigne, lacets, bande)
+    for bx, by, a, sens in ((830, 1560, -0.12, 1), (945, 1592, 0.18, -1)):
         ctx.save()
         ctx.translate(bx, by)
         ctx.rotate(a)
-        rrect(ctx, -55, -22, 110, 40, 18)
-        ctx.set_source_rgb(*hexa('#e9ecf8'))
+        ctx.scale(sens, 1)
+        # empeigne
+        ctx.move_to(-62, 14)
+        ctx.line_to(-62, -14)
+        ctx.curve_to(-60, -30, -40, -34, -24, -30)
+        ctx.line_to(4, -18)
+        ctx.curve_to(30, -14, 58, -8, 64, 6)
+        ctx.line_to(64, 14)
+        ctx.close_path()
+        ctx.set_source_rgb(*hexa('#eef0fb'))
         ctx.fill_preserve()
         ctx.set_source_rgb(*ENCRE)
         ctx.set_line_width(5)
         ctx.stroke()
-        ctx.rectangle(-55, 8, 110, 10)
+        # col rembourré
+        ctx.arc(-44, -24, 12, math.pi, 2 * math.pi)
         ctx.set_source_rgb(*hexa('#d0473a'))
         ctx.fill()
-        for q in range(3):
-            ctx.move_to(-20 + q * 14, -18)
-            ctx.line_to(-14 + q * 14, -4)
-            ctx.set_source_rgb(*ENCRE)
-            ctx.set_line_width(3)
-            ctx.stroke()
+        # bande latérale
+        ctx.move_to(-38, 2)
+        ctx.curve_to(-14, -4, 14, -8, 40, -2)
+        ctx.set_source_rgb(*hexa('#d0473a'))
+        ctx.set_line_width(7)
+        ctx.stroke()
+        # lacets
+        for q in range(4):
+            ctx.move_to(-20 + q * 9, -30 + q * 3)
+            ctx.line_to(-12 + q * 9, -20 + q * 3)
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(3)
+        ctx.stroke()
+        # semelle
+        rrect(ctx, -66, 12, 134, 14, 7)
+        ctx.set_source_rgb(*hexa('#f8f8f8'))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(4)
+        ctx.stroke()
+        for q in range(6):
+            ctx.move_to(-56 + q * 22, 20)
+            ctx.line_to(-48 + q * 22, 20)
+        ctx.set_source_rgba(0.3, 0.32, 0.5, 0.7)
+        ctx.set_line_width(2)
+        ctx.stroke()
         ctx.restore()
-    # boîte de jeu et chaussette
+    # boîte de jeu (jaquette illustrée)
     ctx.save()
     ctx.translate(140, 1660)
     ctx.rotate(0.25)
-    rrect(ctx, -60, -40, 120, 80, 6)
-    ctx.set_source_rgb(*hexa('#3b2f7a'))
+    rrect(ctx, -62, -44, 124, 88, 7)
+    ctx.set_source_rgb(*hexa('#1d1a3e'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(5)
     ctx.stroke()
-    rrect(ctx, -44, -26, 88, 30, 4)
-    ctx.set_source_rgb(*hexa('#7f6ae0'))
+    ctx.rectangle(-52, -34, 104, 56)
+    g = cairo.LinearGradient(0, -34, 0, 22)
+    g.add_color_stop_rgb(0, *hexa('#ff7a59'))
+    g.add_color_stop_rgb(1, *hexa('#6c4ad8'))
+    ctx.set_source(g)
+    ctx.fill()
+    ctx.move_to(-52, 22); ctx.line_to(-24, -6); ctx.line_to(-6, 10); ctx.line_to(18, -16); ctx.line_to(52, 22)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#2a1f5c'))
+    ctx.fill()
+    ctx.arc(24, -22, 7, 0, 2 * math.pi)
+    ctx.set_source_rgb(*hexa('#ffe28a'))
+    ctx.fill()
+    ctx.rectangle(-52, 26, 70, 8)
+    ctx.set_source_rgb(*hexa('#e9ecf8'))
+    ctx.fill()
+    ctx.rectangle(36, 26, 16, 12)
+    ctx.set_source_rgb(*hexa('#ffb02e'))
     ctx.fill()
     ctx.restore()
+    # chaussette rayée
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.move_to(990, 1700)
     ctx.curve_to(1010, 1660, 1040, 1665, 1050, 1700)
     ctx.line_to(1070, 1725)
-    ctx.set_source_rgb(*hexa('#9aa6d8'))
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(30)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*hexa('#c9d0ee'))
     ctx.set_line_width(22)
-    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke()
+    for sx, sy in ((996, 1684), (1006, 1670)):
+        ctx.move_to(sx - 10, sy - 4); ctx.line_to(sx + 10, sy + 4)
+    ctx.set_source_rgb(*hexa('#d0473a'))
+    ctx.set_line_width(5)
     ctx.stroke()
 
 
@@ -1439,6 +1493,101 @@ def compteur(ctx, f, a, b, cm):
     ctx.paint_with_alpha(al)
 
 
+def hud_analyse(ctx, f, P):
+    """Interface d'analyse corporelle : points d'articulation, règle, étiquettes de mesure, progression."""
+    t = prog(f, 304, 342)
+    al = clamp((f - 304) / 5) * clamp((346 - f) / 4)
+    if al <= 0:
+        return
+    ctx.push_group()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    bleu = (0.55, 0.78, 1)
+    # points d'articulation avec anneaux qui pulsent
+    for j, n in enumerate(('tete', 'epaule', 'hanche', 'genou', 'pied')):
+        x, y = P[n]
+        if not (-50 < y < H + 50):
+            continue
+        apparu = clamp((f - 306 - j * 3) / 4)
+        if apparu <= 0:
+            continue
+        r = 10 + 4 * math.sin(f / 3 + j)
+        ctx.arc(x, y, r * apparu, 0, 2 * math.pi)
+        ctx.set_source_rgba(*bleu, 0.95)
+        ctx.fill()
+        u = ((f - j * 4) % 18) / 18
+        ctx.arc(x, y, 14 + 34 * u, 0, 2 * math.pi)
+        ctx.set_source_rgba(*bleu, 0.7 * (1 - u) * apparu)
+        ctx.set_line_width(3)
+        ctx.stroke()
+    # squelette en pointillés reliant les points
+    ctx.set_dash([10, 8], -f * 2)
+    pts = [P[n] for n in ('tete', 'epaule', 'hanche', 'genou', 'pied')]
+    ctx.move_to(*pts[0])
+    for q in pts[1:]:
+        ctx.line_to(*q)
+    ctx.set_source_rgba(*bleu, 0.6)
+    ctx.set_line_width(3)
+    ctx.stroke()
+    ctx.set_dash([])
+    # règle verticale à gauche du corps, graduée en cm
+    xr = P['epaule'][0] - 150 * P['echelle']
+    y_pied, y_tete = P['pied'][1], P['tete'][1]
+    ctx.move_to(xr, max(-20, y_tete)); ctx.line_to(xr, min(H + 20, y_pied))
+    ctx.set_source_rgba(*bleu, 0.8); ctx.set_line_width(3); ctx.stroke()
+    for cm in range(0, 165, 5):
+        yy = y_pied + (y_tete - y_pied) * cm / 163
+        if not (0 < yy < H):
+            continue
+        lg = 26 if cm % 20 == 0 else 12
+        ctx.move_to(xr, yy); ctx.line_to(xr + lg, yy)
+        ctx.set_line_width(2); ctx.stroke()
+        if cm % 20 == 0 and cm > 0:
+            texte(ctx, [str(cm)], xr - 30, yy + 8, 20, bleu, esp=0)
+    # curseur de mesure qui monte le long de la règle
+    yc = y_pied + (y_tete - y_pied) * min(1, t * 1.3)
+    if 0 < yc < H:
+        ctx.move_to(xr - 10, yc); ctx.line_to(P['epaule'][0] + 160 * P['echelle'], yc)
+        ctx.set_source_rgba(1, 1, 1, 0.8); ctx.set_line_width(2); ctx.stroke()
+    # étiquettes qui apparaissent l'une après l'autre
+    etiq = [('PLAQUES DE CROISSANCE', 'ACTIVES', 'genou', 312),
+            ('POSTURE', '+2,4 CM RÉCUPÉRABLES', 'hanche', 318),
+            ('ÂGE OSSEUX', '16,8 ANS', 'epaule', 324),
+            ('GÉNÉTIQUE', 'PARENTS 1M80 / 1M68', 'tete', 330)]
+    slots = [1250, 1050, 850, 650]
+    for (titre, val, n, t0), ys in zip(etiq, slots):
+        a = clamp((f - t0) / 5)
+        if a <= 0:
+            continue
+        px, py = P[n]
+        py = clamp(py, 120, H - 120)
+        bx, by = 650, ys
+        ctx.move_to(px + 20, py); ctx.line_to(bx - 40, by); ctx.line_to(bx, by)
+        ctx.set_source_rgba(*bleu, 0.85 * a); ctx.set_line_width(3); ctx.stroke()
+        w = 380
+        rrect(ctx, bx, by - 48, w * ease(a), 96, 14)
+        ctx.set_source_rgba(0.04, 0.08, 0.22, 0.88 * a); ctx.fill_preserve()
+        ctx.set_source_rgba(*bleu, a); ctx.set_line_width(3); ctx.stroke()
+        if a > 0.6:
+            ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            ctx.set_font_size(22); ctx.set_source_rgb(*bleu)
+            ctx.move_to(bx + 20, by - 12); ctx.show_text(titre)
+            ctx.set_font_size(30); ctx.set_source_rgb(1, 1, 1)
+            ctx.move_to(bx + 20, by + 28); ctx.show_text(val)
+    # bandeau de progression en haut
+    pc = int(100 * t)
+    rrect(ctx, 140, 470, 800, 16, 8)
+    ctx.set_source_rgba(0.04, 0.08, 0.22, 0.9); ctx.fill()
+    rrect(ctx, 140, 470, 800 * t, 16, 8)
+    ctx.set_source_rgb(*bleu); ctx.fill()
+    ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(26); ctx.set_source_rgb(*bleu)
+    ctx.move_to(140, 455); ctx.show_text('ANALYSE CORPORELLE')
+    txt = f'{pc} %'
+    ctx.move_to(940 - ctx.text_extents(txt).x_advance, 455); ctx.show_text(txt)
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(al)
+
+
 def scene2(ctx, f):
     t = f - 300
     # caméra : léger zoom avant au début, recul ensuite
@@ -1461,6 +1610,12 @@ def scene2(ctx, f):
         pose = pose_a([(300, 'debout'), (325, 'tel')], f)
         an = prog(f, 304, 362) if 304 <= f < 366 else None
         stickman(ctx, 537, 1440, pose, k=k, tel=f >= 322, givre=givre, analyse=an)
+        hud = None
+        if an is not None:
+            jt = {'tete': 1440 - (621 + 16 + 62 + 52) * k, 'epaule': 1440 - 621 * k, 'hanche': 1440 - 412 * k,
+                  'genou': 1440 - 206 * k, 'pied': 1440}
+            hud = {n: ctx.user_to_device(537, yy) for n, yy in jt.items()}
+            hud['echelle'] = ctx.user_to_device_distance(1, 0)[0]
     elif f < 415:
         # SEMAINE 2 : étirements bras en l'air
         pose = pose_a([(390, 'debout'), (397, 'etire'), (403, 'etire2'), (409, 'etire'), (415, 'etire2')], f)
@@ -1509,6 +1664,8 @@ def scene2(ctx, f):
             # révélation : éclair blanc sur le visage
             halo(ctx, 537, 1440 - 790 * k, 220, (1, 1, 1), 0.9 * (1 - (f - 512) / 8))
     ctx.restore()
+    if f < 390 and hud:
+        hud_analyse(ctx, f, hud)
     carton(ctx, 'CETTE NUIT-LÀ', f, 302, 345, y=360)
     pot = 63 + int(round(22 * ease(prog(f, 346, 360))))
     carte_taille(ctx, 450, 400, f'1m{pot}', f, 342, 366, doree=f >= 360, label='17 ANS · 1M63',
