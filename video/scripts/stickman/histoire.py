@@ -1740,6 +1740,115 @@ def scene2(ctx, f):
 
 
 # ------------------------------------------------------------------ scène 3 : un an plus tard (555-725)
+def canape_lecteur(ctx, f):
+    """Canapé détaillé (dossier à coussins, accoudoirs, assise, plaid) et la personne qui lit dessus."""
+    def forme(x, y, w, h, r, coul, lw=6):
+        rrect(ctx, x, y, w, h, r)
+        ctx.set_source_rgb(*hexa(coul))
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE)
+        ctx.set_line_width(lw)
+        ctx.stroke()
+    # dossier et coussins de dossier
+    forme(715, 930, 430, 200, 26, '#2f6b52')
+    forme(735, 950, 190, 150, 30, '#3e8564', 5)
+    forme(935, 950, 190, 150, 30, '#3e8564', 5)
+    for cx in (830, 1030):
+        ctx.move_to(cx - 50, 975); ctx.curve_to(cx - 10, 990, cx + 10, 990, cx + 50, 975)
+    ctx.set_source_rgba(0.1, 0.25, 0.18, 0.5); ctx.set_line_width(3); ctx.stroke()
+    # coussin déco à rayures
+    ctx.save(); ctx.translate(780, 1050); ctx.rotate(-0.2)
+    forme(-50, -45, 100, 90, 22, '#e7b548', 5)
+    for q in (-20, 0, 20):
+        ctx.move_to(-46, q); ctx.line_to(46, q)
+    ctx.set_source_rgba(0.75, 0.45, 0.15, 0.8); ctx.set_line_width(5); ctx.stroke()
+    ctx.restore()
+    # la personne qui lit
+    lecteur(ctx, 975, 1098, f)
+    # assise (deux coussins) et accoudoirs
+    forme(700, 1090, 460, 80, 20, '#3e8564')
+    ctx.move_to(930, 1094); ctx.line_to(930, 1166)
+    ctx.set_source_rgba(0.1, 0.25, 0.18, 0.6); ctx.set_line_width(4); ctx.stroke()
+    forme(700, 1150, 460, 100, 16, '#2f6b52')
+    forme(682, 1010, 62, 220, 28, '#357a5b')
+    # plaid qui pend sur le bord
+    ctx.move_to(1000, 1150); ctx.curve_to(1030, 1170, 1060, 1160, 1090, 1150)
+    ctx.line_to(1100, 1250); ctx.curve_to(1060, 1262, 1030, 1255, 1006, 1245); ctx.close_path()
+    ctx.set_source_rgb(*hexa('#8b7ac0')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(5); ctx.stroke()
+    for q in range(4):
+        ctx.move_to(1018 + q * 22, 1160); ctx.line_to(1022 + q * 22, 1250)
+    ctx.set_source_rgba(0.95, 0.9, 1, 0.45); ctx.set_line_width(4); ctx.stroke()
+    # pieds du canapé
+    for px in (720, 1130):
+        ctx.rectangle(px - 8, 1250, 16, 22)
+    ctx.set_source_rgb(*ENCRE); ctx.fill()
+
+
+def lecteur(ctx, x, y, f):
+    """Personne assise en tailleur qui lit : sweat à capuche, livre ouvert, chaussettes, chignon."""
+    k = 0.85
+    pen = 0.06 * math.sin(f / 15)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    # jambes en tailleur (jogging gris) + chaussettes
+    for sx in (-1, 1):
+        ctx.move_to(0, -6)
+        ctx.curve_to(sx * 75, -8, sx * 88, 30, -sx * 18, 28)
+        ctx.set_line_width(50 * k); ctx.set_source_rgb(*ENCRE); ctx.stroke_preserve()
+        ctx.set_line_width(42 * k); ctx.set_source_rgb(*hexa('#5b6390')); ctx.stroke()
+        ctx.arc(-sx * 22, 28, 17, 0, 2 * math.pi)
+        ctx.set_source_rgb(*hexa('#f1efe6')); ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE); ctx.set_line_width(4); ctx.stroke()
+    # torse en sweat (capuche dans le dos, cordons, poche ventrale)
+    ctx.save(); ctx.rotate(pen * 0.5)
+    rrect(ctx, -52, -175, 104, 165, 40)
+    ctx.set_source_rgb(*hexa('#8b7ac0')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(6); ctx.stroke()
+    ctx.move_to(-38, -165); ctx.curve_to(-30, -128, 30, -128, 38, -165)
+    ctx.set_source_rgb(*hexa('#7462ad')); ctx.set_line_width(14); ctx.stroke()
+    for sx in (-10, 10):
+        ctx.move_to(sx, -140); ctx.line_to(sx + sx * 0.2, -100)
+    ctx.set_source_rgb(*hexa('#f1efe6')); ctx.set_line_width(4); ctx.stroke()
+    rrect(ctx, -32, -70, 64, 34, 10)
+    ctx.set_source_rgba(0.3, 0.22, 0.55, 0.6); ctx.fill()
+    # livre ouvert tenu à deux mains
+    ctx.move_to(-62, -62); ctx.line_to(0, -52); ctx.line_to(62, -62); ctx.line_to(62, -8); ctx.line_to(0, 2); ctx.line_to(-62, -8)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#c0392b')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(5); ctx.stroke()
+    ctx.move_to(-56, -58); ctx.line_to(0, -48); ctx.line_to(56, -58); ctx.line_to(56, -14); ctx.line_to(0, -4); ctx.line_to(-56, -14)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#f6f1df')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(3); ctx.stroke()
+    ctx.move_to(0, -48); ctx.line_to(0, -4); ctx.stroke()
+    for q in range(4):
+        for sx in (-1, 1):
+            ctx.move_to(sx * 8, -40 + q * 9); ctx.line_to(sx * 46, -46 + q * 9)
+    ctx.set_source_rgba(0.4, 0.4, 0.5, 0.6); ctx.set_line_width(2); ctx.stroke()
+    # mains sur les bords du livre
+    for sx in (-1, 1):
+        ctx.arc(sx * 60, -34, 12, 0, 2 * math.pi)
+        ctx.set_source_rgb(*hexa('#c6cbe6')); ctx.fill_preserve()
+        ctx.set_source_rgb(*ENCRE); ctx.set_line_width(4); ctx.stroke()
+    # tête penchée sur le livre, chignon et mèche
+    ctx.translate(0, -215); ctx.rotate(pen + 0.12)
+    ctx.arc(0, -46, 20, 0, 2 * math.pi)
+    ctx.set_source_rgb(*hexa('#2b2438')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(4); ctx.stroke()
+    ctx.arc(0, 0, 42, 0, 2 * math.pi)
+    ctx.set_source_rgb(*hexa('#c6cbe6')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(6); ctx.stroke()
+    ctx.arc(0, 0, 42, math.pi * 1.02, math.pi * 1.98)
+    ctx.curve_to(26, -18, -10, -30, -42, -2)
+    ctx.close_path()
+    ctx.set_source_rgb(*hexa('#2b2438')); ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE); ctx.set_line_width(4); ctx.stroke()
+    ctx.restore()
+    ctx.restore()
+
+
 def scene3(ctx, f):
     sol_et_mur(ctx, ('#0c1436', '#202d62'))
     # porte
@@ -1755,20 +1864,7 @@ def scene3(ctx, f):
     tableau(ctx, 330, 600, 130, 170)
     fenetre_ville(ctx, 700, 520, 340, 240)
     guirlande(ctx, f, 640, 1080, 470)
-    # lit vert
-    rrect(ctx, 720, 930, 420, 270, 20)
-    ctx.set_source_rgb(*hexa('#2a356f'))
-    ctx.fill_preserve()
-    ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(7)
-    ctx.stroke()
-    perso_couleur(ctx, 960, 985, '#8b7ac0', '#2b2438', k=0.85, assis=True, livre=True,
-                  tete_penchee=0.08 * math.sin(f / 15))
-    rrect(ctx, 700, 1100, 440, 140, 14)
-    ctx.set_source_rgb(*hexa('#3e7a5c'))
-    ctx.fill_preserve()
-    ctx.set_source_rgb(*ENCRE)
-    ctx.stroke()
+    canape_lecteur(ctx, f)
     table_nuit(ctx, 560, 1080, 120, 140)
     lampe_chevet(ctx, 620, 1080)
     # l'ex à la porte
