@@ -320,28 +320,45 @@ def casque_vr(ctx, cx, cy, r, montee=1.0):
     cy = cy - (1 - montee) * r * 1.25
     if montee > 0.5:
         halo(ctx, cx, cy, r * 2.4, (0.35, 0.55, 1), 0.32 + 0.08 * math.sin(FRAME[0] / 3))
-    hb = r * 0.62
-    ctx.set_source_rgb(*hexa('#bfc6e3'))
-    ctx.set_line_width(r * 0.16)
-    ctx.arc(cx, cy + 2, r * 0.96, math.pi * 1.1, math.pi * 1.9)
+    hb = r * 0.66
+    # sangle autour de la tête et sangle du dessus
+    ctx.set_source_rgb(*hexa('#2a3260'))
+    ctx.set_line_width(r * 0.2)
+    ctx.arc(cx, cy + r * 0.05, r * 1.0, math.pi * 1.08, math.pi * 1.92)
     ctx.stroke()
-    rrect(ctx, cx - r * 1.05, cy - hb / 2, r * 2.1, hb, hb / 2.3)
-    ctx.set_source_rgb(*hexa('#f1f3fb'))
-    ctx.fill_preserve()
+    ctx.move_to(cx, cy - hb / 2)
+    ctx.line_to(cx, cy - r * 1.02)
+    ctx.set_line_width(r * 0.24)
     ctx.set_source_rgb(*ENCRE)
-    ctx.set_line_width(r * 0.1)
+    ctx.stroke_preserve()
+    ctx.set_line_width(r * 0.14)
+    ctx.set_source_rgb(*hexa('#3a4478'))
     ctx.stroke()
-    rrect(ctx, cx - r * 0.86, cy - hb / 2 + r * 0.1, r * 1.72, hb - r * 0.2, (hb - r * 0.2) / 2.3)
-    g = cairo.LinearGradient(cx - r, 0, cx + r, 0)
-    g.add_color_stop_rgb(0, *hexa('#1d2650'))
-    g.add_color_stop_rgb(0.5, *hexa('#5a78e0'))
-    g.add_color_stop_rgb(1, *hexa('#1d2650'))
+    # visière
+    rrect(ctx, cx - r * 1.08, cy - hb / 2, r * 2.16, hb, hb / 2.6)
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(r * 0.16)
+    ctx.stroke_preserve()
+    g = cairo.LinearGradient(0, cy - hb / 2, 0, cy + hb / 2)
+    g.add_color_stop_rgb(0, *hexa('#f4f6fc'))
+    g.add_color_stop_rgb(0.7, *hexa('#dfe3f2'))
+    g.add_color_stop_rgb(1, *hexa('#cfd6ee'))
     ctx.set_source(g)
     ctx.fill()
-    for dx in (-0.45, 0.45):
-        ctx.arc(cx + dx * r, cy, r * 0.07, 0, 2 * math.pi)
-        ctx.set_source_rgb(*hexa('#d7e5ff'))
-        ctx.fill()
+    # bande bleue lumineuse en bas de la visière
+    ctx.save()
+    rrect(ctx, cx - r * 1.08, cy - hb / 2, r * 2.16, hb, hb / 2.6)
+    ctx.clip()
+    ctx.rectangle(cx - r * 0.75, cy + hb * 0.22, r * 1.5, hb * 0.2)
+    ctx.set_source_rgb(*hexa('#7fb6ff'))
+    ctx.fill()
+    ctx.restore()
+    # deux points de chaque côté
+    for dx in (-0.78, 0.78):
+        for dy in (-0.17, 0.17):
+            ctx.arc(cx + dx * r, cy + dy * r, r * 0.09, 0, 2 * math.pi)
+            ctx.set_source_rgb(*hexa('#2a3260'))
+            ctx.fill()
 
 
 def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0, livre=False, sans_jambes=False,
@@ -782,41 +799,63 @@ def tapis(ctx, cx, cy, rx, ry):
     ctx.set_dash([])
 
 
+def chemin_lisse(ctx, pts):
+    """Courbe lisse (Catmull-Rom) passant par tous les points (prolonge le chemin en cours)."""
+    ctx.line_to(*pts[0])
+    for k in range(len(pts) - 1):
+        p0 = pts[max(0, k - 1)]
+        p1, p2 = pts[k], pts[k + 1]
+        p3 = pts[min(len(pts) - 1, k + 2)]
+        ctx.curve_to(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6,
+                     p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, *p2)
+
+
 def couverture(ctx, monte, f):
-    """Couverture du lit (chambre 1). monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes.
-    Elle bouge en permanence (le couple remue dessous)."""
-    ph = f / 5.0
-    w1 = math.sin(ph) * 55 + math.sin(f / 8.5) * 10
-    w2 = -math.sin(ph) * 50 + math.sin(f / 9.5 + 1) * 10
-    dx = math.sin(f / 7.0) * 24
-    yb = 1060 + (1 - monte) * 0  # bas visible de la couverture sous le liseré
-    if monte > 0.02:
-        p1 = (735 + dx, 832 + w1 + (1 - monte) * 130)
-        p2 = (975 + dx * 0.7, 907 + w2 + (1 - monte) * 60)
-        v = (862 + dx, 937 + (w1 + w2) / 2 + (1 - monte) * 30)
-    else:
-        p1 = (735 + dx * 0.4, 962 + w1 * 0.35)
-        p2 = (975 + dx * 0.4, 967 + w2 * 0.35)
-        v = (862, 980 + (w1 - w2) * 0.2)
-    ctx.move_to(562, 1175)
-    ctx.curve_to(560, 1040, 600, p1[1] + 20, p1[0] - 80, p1[1] + 8)
-    ctx.curve_to(p1[0] - 30, p1[1] - 4, p1[0] + 40, p1[1] - 4, p1[0] + 70, p1[1] + 25)
-    ctx.curve_to(v[0] - 30, v[1], v[0] + 20, v[1], p2[0] - 70, p2[1] + 15)
-    ctx.curve_to(p2[0] - 30, p2[1] - 4, p2[0] + 50, p2[1] - 6, 1085, p2[1] + 60)
-    ctx.line_to(1085, 1175)
+    """Couverture du lit (chambre 1) : grosse forme lisse à deux bosses, comme l'original.
+    monte=1 : elle cache le couple ; 0 : tombée sur leurs jambes. Elle respire en douceur."""
+    w1 = math.sin(f / 5.0) * 34 + math.sin(f / 9.0) * 8
+    w2 = -math.sin(f / 5.0) * 30 + math.sin(f / 10.0 + 1) * 8
+    haut = [(566, 960), (590, 885), (650, 845), (728, 832 + w1), (800, 868 + w1 * 0.6), (858, 941 + (w1 + w2) * 0.3),
+            (905, 915 + w2 * 0.6), (952, 903 + w2), (1030, 925 + w2 * 0.5), (1092, 990)]
+    plat = [(566, 1000), (600, 975), (650, 968), (728, 965 + w1 * 0.15), (800, 970), (858, 975),
+            (905, 968), (952, 966 + w2 * 0.15), (1030, 970), (1092, 985)]
+    pts = [(a[0], b[1] + (a[1] - b[1]) * monte) for a, b in zip(haut, plat)]
+    # oreiller qui dépasse à gauche
+    ctx.save()
+    ctx.translate(560, 1000 - 40 * monte)
+    ctx.scale(1.0, 0.6)
+    ctx.arc(0, 0, 48, 0, 2 * math.pi)
+    ctx.restore()
+    ctx.set_source_rgb(*hexa('#e9ecf8'))
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ENCRE)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.move_to(566, 1160)
+    ctx.line_to(*pts[0])
+    chemin_lisse(ctx, pts)
+    ctx.line_to(1092, 1160)
     ctx.close_path()
-    g = cairo.LinearGradient(0, 820, 0, 1175)
-    g.add_color_stop_rgb(0, *hexa('#7d6fd6'))
-    g.add_color_stop_rgb(1, *hexa('#4e44a4'))
+    g = cairo.LinearGradient(560, 820, 1090, 1160)
+    g.add_color_stop_rgb(0, *hexa('#7466c8'))
+    g.add_color_stop_rgb(0.6, *hexa('#5f53b4'))
+    g.add_color_stop_rgb(1, *hexa('#4a3f9a'))
     ctx.set_source(g)
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(6)
     ctx.stroke()
-    ctx.set_source_rgba(1, 1, 1, 0.3)
-    ctx.set_line_width(4)
-    ctx.move_to(568, 1160)
-    ctx.line_to(1080, 1160)
+    # pli doux en bas de la couverture
+    ctx.move_to(600, 1118)
+    ctx.curve_to(760, 1130, 900, 1112, 1085, 1124)
+    ctx.set_source_rgba(0.2, 0.15, 0.45, 0.45)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    # bord clair du matelas
+    ctx.move_to(566, 1160)
+    ctx.line_to(1092, 1160)
+    ctx.set_source_rgba(0.75, 0.72, 1, 0.55)
+    ctx.set_line_width(5)
     ctx.stroke()
 
 
