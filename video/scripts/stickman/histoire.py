@@ -76,11 +76,11 @@ def pop(f, a, b, n=6):
     return s, al
 
 
-def texte(ctx, lignes, cx, cy, taille, couleur, alpha=1.0, esp=0.1, n_car=None, ombre=False):
+def texte(ctx, lignes, cx, cy, taille, couleur, alpha=1.0, esp=0.1, n_car=None, ombre=False, interligne=1.2):
     ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
     ctx.set_font_size(taille)
-    h = taille * 1.2
-    y = cy - h * len(lignes) / 2 + h * 0.8
+    h = taille * interligne
+    y = cy - h * len(lignes) / 2 + taille * 0.36 + h * 0.5
     reste = n_car if n_car is not None else 10 ** 6
     for l in lignes:
         larg = sum(ctx.text_extents(c).x_advance for c in l) + esp * taille * (len(l) - 1)
@@ -153,6 +153,16 @@ def rel(f, seuil=0.58):
 # ------------------------------------------------------------------ personnage articulé
 POSES = {
     'debout':    dict(bg=(-4, -2), bd=(4, 2), jg=(0, 0), jd=(0, 0)),
+    'd0':        dict(bg=(-82, -160), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
+    'd1':        dict(bg=(-48, -42), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
+    'd2':        dict(bg=(-55, -125), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
+    'd3':        dict(bg=(-44, -172), bd=(122, 172), jg=(-3, 0), jd=(3, 0)),
+    'd4':        dict(bg=(-44, -172), bd=(88, 70), jg=(-3, 0), jd=(3, 0)),
+    'd5':        dict(bg=(-44, -172), bd=(68, -2), jg=(-3, 0), jd=(3, 0)),
+    'd6':        dict(bg=(-110, -176), bd=(50, 168), jg=(-3, 0), jd=(3, 0)),
+    'd7':        dict(bg=(-135, -178), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
+    'd8':        dict(bg=(-48, -40), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
+    'd9':        dict(bg=(-58, -130), bd=(44, 172), jg=(-3, 0), jd=(3, 0)),
     'c0':        dict(bg=(-150, -175), bd=(60, 160), jg=(-3, 0), jd=(3, 0)),
     'c1':        dict(bg=(-60, -165), bd=(95, 92), jg=(-3, 0), jd=(3, 0)),
     'c2':        dict(bg=(-50, -170), bd=(150, 175), jg=(-3, 0), jd=(3, 0)),
@@ -548,12 +558,22 @@ def perso_couleur(ctx, x, y, haut, cheveux, k=1.0, assis=False, tete_penchee=0.0
 
 # ------------------------------------------------------------------ bulles, cartes, cartons
 def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=43):
+    global POLICE
+    ancienne = POLICE
+    POLICE = 'Kdam Thmor Pro'
+    try:
+        _bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee, taille)
+    finally:
+        POLICE = ancienne
+
+
+def _bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee, taille):
     s, al = pop(f, a, b)
     if al <= 0:
         return
-    tw = max(largeur_texte(ctx, l, taille, 0.03) for l in lignes)
-    w = tw + 150
-    h = taille * 1.3 * len(lignes) + 56
+    tw = max(largeur_texte(ctx, l, taille, 0.11) for l in lignes)
+    w = tw + 122
+    h = taille * 1.3 * len(lignes) + 46
     ctx.save()
     ctx.translate(cx, cy + h / 2)
     ctx.scale(s, s)
@@ -595,7 +615,7 @@ def bulle(ctx, cx, cy, lignes, f, a, b, queue, pensee=False, taille=43):
         ctx.set_source_rgb(*ENCRE)
         ctx.set_line_width(10)
         ctx.stroke()
-    texte(ctx, lignes, cx, y + h / 2, taille, (0.1, 0.11, 0.2), esp=0.03)
+    texte(ctx, lignes, cx, y + h / 2, taille, (0.1, 0.11, 0.2), esp=0.11, interligne=1.3)
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
     ctx.restore()
@@ -690,7 +710,7 @@ def notif(ctx, f, a, b):
     ctx.set_source_rgb(0.62, 0.67, 0.85)
     ctx.move_to(x + 50, y + 58)
     ctx.show_text('TON PROGRAMME')
-    ctx.move_to(x + w - 150, y + 58)
+    ctx.move_to(x + w - 40 - ctx.text_extents('À L\'INSTANT').x_advance, y + 58)
     ctx.show_text('À L\'INSTANT')
     ctx.set_font_size(42)
     ctx.set_source_rgb(1, 1, 1)
@@ -1199,7 +1219,7 @@ def lampe_tombee(ctx, f):
 
 
 # ------------------------------------------------------------------ scène 1 : la chambre (0-300)
-S1 = [(0, 'c0'), (4, 'c1'), (8, 'c2'), (12, 'c3'), (16, 'c4'), (20, 'c5'), (24, 'c6'), (27, 'c7'), (31, 'vr'), (44, 'vr2'), (58, 'vr'), (74, 'vr3'),
+S1 = [(0, 'd0'), (3, 'd1'), (6, 'd2'), (9, 'd3'), (12, 'd4'), (16, 'd5'), (19, 'd6'), (22, 'd7'), (25, 'd8'), (28, 'd9'), (31, 'vr'), (44, 'vr2'), (58, 'vr'), (74, 'vr3'),
       (90, 'vr'), (106, 'vr2'), (122, 'vr'), (132, 'bras'), (144, 'tete'), (156, 'tete'), (164, 'lache'),
       (174, 'debout'), (232, 'debout'), (238, 'deux'), (246, 'deux'), (254, 'debout')]
 
@@ -1346,8 +1366,9 @@ def scene1(ctx, f):
         ctx.rotate(-0.35 * t)
         casque_vr(ctx, 0, 0, 57)
         ctx.restore()
-    bulle(ctx, 368, 433, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300, 575))
-    _dy = 0
+    _hx = 16 * math.sin(f / 3.2) * (prog(f, 26, 32) - prog(f, 78, 84)) if 26 <= f < 84 else 0.0
+    bulle(ctx, 368 + _hx * 0.6, 433 + abs(_hx) * 0.2, ['BÉBÉ… ÇA VA ?'], f, 28, 80, (300 + _hx, 575))
+    _dy = 7 * math.sin(f / 3.5)
     bulle(ctx, 701 + _dy // 3, 548 + _dy, ['…OUAIS.', 'ÇA VA.'], f, 84, 132, (870, 760 + _dy))
     mot_flottant(ctx, '?', 420, 640, f, 144, 156, 80)
     mot_flottant(ctx, '!', 420, 630, f, 156, 170, 100, hexa('#ffd84a'))
@@ -1845,8 +1866,8 @@ def scene3(ctx, f):
     if True:
         stickman(ctx, 494, 1398, pose_a(cles, f), k=1.0, larg=1.6, casque=True, manettes=True, lueur=0.3)
     carton(ctx, '1 AN PLUS TARD', f, 556, 600, y=360)
-    bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ÇA VA, NOUS ?'], f, 600, 654, (180, 620))
-    bulle(ctx, 488, 373, ['…OUAIS.', 'MOI ÇA VA.'], f, 660, 705, (494, 600))
+    bulle(ctx, 328, 426, ['TU ME MANQUES…', 'ON EST TOUJOURS', 'ENSEMBLE ?'], f, 600, 654, (180, 620))
+    bulle(ctx, 488, 373, ['OUAIS. J\'AI FULL VIE,', 'T\'INQUIÈTE.'], f, 660, 705, (494, 600))
     mot_flottant(ctx, 'HA', 980, 760, f, 708, 730, 54)
     mot_flottant(ctx, '…', 150, 860, f, 712, 730, 70)
     if 640 <= f < 725:
