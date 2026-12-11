@@ -848,8 +848,9 @@ def couverture(ctx, monte, f):
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(6)
     ctx.stroke()
-    # drap blanc replié sur le haut de la couverture
+    # drap blanc : seulement quand la couverture est descendue (comme l'original)
     ctx.save()
+    ctx.push_group()
     ctx.move_to(566, 1160)
     ctx.line_to(*pts[0])
     chemin_lisse(ctx, pts)
@@ -860,13 +861,15 @@ def couverture(ctx, monte, f):
     ctx.move_to(*chemin_lisse_dep[0])
     chemin_lisse(ctx, chemin_lisse_dep)
     for x_, y_ in reversed(chemin_lisse_dep):
-        ctx.line_to(x_, y_ + 46)
+        ctx.line_to(x_, y_ + 18)
     ctx.close_path()
     ctx.set_source_rgb(*hexa('#eef0fb'))
     ctx.fill_preserve()
     ctx.set_source_rgb(*ENCRE)
     ctx.set_line_width(5)
     ctx.stroke()
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(clamp((0.98 - monte) * 4, 0, 1))
     ctx.restore()
     ctx.move_to(566, 1160)
     ctx.line_to(*pts[0])
@@ -1025,8 +1028,8 @@ def scene1(ctx, f):
     if f >= 236:
         monte = ease(prog(f, 240, 248))
     if monte < 0.98:
-        perso_couleur(ctx, 637, 1000, '#5e8b5a', '#b3502c', k=0.8, assis=True, sans_jambes=True)
-        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.8, assis=True, sans_jambes=True, court=True)
+        perso_couleur(ctx, 637, 1000, '#5e8b5a', '#b3502c', k=0.9, assis=True, sans_jambes=True)
+        perso_couleur(ctx, 895, 1000, '#c86a2c', '#5e3a28', k=0.9, assis=True, sans_jambes=True, court=True)
     couverture(ctx, monte, f)
     rrect(ctx, 560, 1170, 540, 150, 12)
     ctx.set_source_rgb(*hexa('#1e285e'))
@@ -1099,7 +1102,7 @@ def scene1(ctx, f):
         casque_vr(ctx, x, 675 - 40 - 30 * ease(prog(f, 238, 246)), 57, 0.0001)
     if f >= 246:
         t = ease(prog(f, 246, 258))
-        cx, cy = x + (530 - x) * t, 620 + (1500 - 620) * (t ** 2)
+        cx, cy = x + (460 - x) * t, 620 + (1500 - 620) * (t ** 2)
         ctx.save()
         ctx.translate(cx, cy)
         ctx.rotate(-0.35 * t)
