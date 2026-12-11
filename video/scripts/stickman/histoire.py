@@ -1573,61 +1573,24 @@ def hud_analyse(ctx, f, P):
     ctx.set_line_width(3)
     ctx.stroke()
     ctx.set_dash([])
-    # règle verticale à gauche du corps, graduée en cm
-    xr = P['epaule'][0] - 150 * P['echelle']
-    y_pied, y_tete = P['pied'][1], P['tete'][1]
-    ctx.move_to(xr, max(-20, y_tete)); ctx.line_to(xr, min(H + 20, y_pied))
-    ctx.set_source_rgba(*bleu, 0.8); ctx.set_line_width(3); ctx.stroke()
-    for cm in range(0, 165, 5):
-        yy = y_pied + (y_tete - y_pied) * cm / 163
-        if not (0 < yy < H):
-            continue
-        lg = 26 if cm % 20 == 0 else 12
-        ctx.move_to(xr, yy); ctx.line_to(xr + lg, yy)
-        ctx.set_line_width(2); ctx.stroke()
-        if cm % 20 == 0 and cm > 0:
-            texte(ctx, [str(cm)], xr - 30, yy + 8, 20, bleu, esp=0)
-    # curseur de mesure qui monte le long de la règle
-    yc = y_pied + (y_tete - y_pied) * min(1, t * 1.3)
-    if 0 < yc < H:
-        ctx.move_to(xr - 10, yc); ctx.line_to(P['epaule'][0] + 160 * P['echelle'], yc)
-        ctx.set_source_rgba(1, 1, 1, 0.8); ctx.set_line_width(2); ctx.stroke()
-    # étiquettes qui apparaissent l'une après l'autre
-    etiq = [('PLAQUES DE CROISSANCE', 'ACTIVES', 'genou', 312),
-            ('POSTURE', '+2,4 CM RÉCUPÉRABLES', 'hanche', 318),
-            ('ÂGE OSSEUX', '16,8 ANS', 'epaule', 324),
-            ('GÉNÉTIQUE', 'PARENTS 1M80 / 1M68', 'tete', 330)]
-    slots = [1250, 1050, 850, 650]
-    for (titre, val, n, t0), ys in zip(etiq, slots):
-        a = clamp((f - t0) / 5)
-        if a <= 0:
-            continue
-        px, py = P[n]
-        py = clamp(py, 120, H - 120)
-        bx, by = 650, ys
-        ctx.move_to(px + 20, py); ctx.line_to(bx - 40, by); ctx.line_to(bx, by)
-        ctx.set_source_rgba(*bleu, 0.85 * a); ctx.set_line_width(3); ctx.stroke()
-        w = 380
-        rrect(ctx, bx, by - 48, w * ease(a), 96, 14)
-        ctx.set_source_rgba(0.04, 0.08, 0.22, 0.88 * a); ctx.fill_preserve()
-        ctx.set_source_rgba(*bleu, a); ctx.set_line_width(3); ctx.stroke()
-        if a > 0.6:
-            ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-            ctx.set_font_size(22); ctx.set_source_rgb(*bleu)
-            ctx.move_to(bx + 20, by - 12); ctx.show_text(titre)
-            ctx.set_font_size(30); ctx.set_source_rgb(1, 1, 1)
-            ctx.move_to(bx + 20, by + 28); ctx.show_text(val)
-    # bandeau de progression en haut
-    pc = int(100 * t)
-    rrect(ctx, 140, 470, 800, 16, 8)
-    ctx.set_source_rgba(0.04, 0.08, 0.22, 0.9); ctx.fill()
-    rrect(ctx, 140, 470, 800 * t, 16, 8)
-    ctx.set_source_rgb(*bleu); ctx.fill()
-    ctx.select_font_face(POLICE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_font_size(26); ctx.set_source_rgb(*bleu)
-    ctx.move_to(140, 455); ctx.show_text('ANALYSE CORPORELLE')
-    txt = f'{pc} %'
-    ctx.move_to(940 - ctx.text_extents(txt).x_advance, 455); ctx.show_text(txt)
+    # faisceau laser synchronisé avec le scan du corps, avec étincelles
+    an = prog(f, 304, 362)
+    ph = 0.5 + 0.5 * math.cos(an * 2 * math.pi * 2.2)
+    y_t, y_p = P['tete'][1] - 52 * P['echelle'], P['pied'][1]
+    yl = y_t + (y_p - y_t) * ph
+    xc, demi = P['epaule'][0], 260 * P['echelle']
+    for lw, a_ in ((40, 0.12), (16, 0.3), (4, 0.95)):
+        ctx.move_to(xc - demi, yl); ctx.line_to(xc + demi, yl)
+        ctx.set_source_rgba(0.6, 0.85, 1, a_); ctx.set_line_width(lw); ctx.stroke()
+    for side in (-1, 1):
+        ctx.arc(xc + side * demi, yl, 9, 0, 2 * math.pi)
+        ctx.set_source_rgb(1, 1, 1); ctx.fill()
+    rng = np.random.default_rng(f)
+    for _ in range(18):
+        px = xc + rng.uniform(-demi, demi)
+        py = yl + rng.uniform(-60, 60) * P['echelle']
+        ctx.arc(px, py, rng.uniform(1.5, 4), 0, 2 * math.pi)
+        ctx.set_source_rgba(0.8, 0.93, 1, rng.uniform(0.3, 0.9)); ctx.fill()
     ctx.pop_group_to_source()
     ctx.paint_with_alpha(al)
 
