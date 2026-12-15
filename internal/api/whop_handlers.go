@@ -122,6 +122,58 @@ func resoudrePeriodeFin(renewalPeriodEnd, planType string) time.Time {
 	return time.Now().AddDate(0, 1, 0)
 }
 
+// dureeRenouvellement donne la durée d'une période payée, au format
+// d'intervalle Postgres, ou "" pour une offre qui ne se renouvelle pas
+// (à vie, offre inconnue).
+func dureeRenouvellement(planType string) string {
+	p, ok := billing.Get(planType)
+	if !ok {
+		return ""
+	}
+	switch p.Interval {
+	case "week":
+		return "7 days"
+	case "month":
+		return "1 month"
+	case "quarter":
+		return "3 months"
+	case "year":
+		return "1 year"
+	}
+	return ""
+}
+
+/* prolongerSiRenouvellement repousse la fin d'accès quand un paiement
+   renouvelle un abonnement.
+
+   Un renouvellement n'envoie que payment.succeeded : sans ceci, la date de
+   fin restait celle du premier paiement, et la protection « accès payé en
+   cours » ne protégeait plus un client qui résilie après avoir été prélevé
+   (cas du 13/12/2026, voir db.ProlongerAbonnement).
+
+   Aucune erreur ne remonte : le paiement est déjà noté, et un échec ici ne
+   doit pas faire rejouer le webhook ni retirer quoi que ce soit au client.
+   Le pire cas est celui d'avant. */
+func prolongerSiRenouvellement(whopCustomerID, paymentID string) {
+	id, planType, err := db.AbonnementARenouveler(whopCustomerID)
+	if err != nil {
+		fmt.Printf("[whop] AbonnementARenouveler(%s): %v\n", paymentID, err)
+		return
+	}
+	if id == "" {
+		return
+	}
+	duree := dureeRenouvellement(planType)
+	if duree == "" {
+		return
+	}
+	if err := db.ProlongerAbonnement(id, duree); err != nil {
+		fmt.Printf("[whop] ProlongerAbonnement(%s, %s): %v\n", id, paymentID, err)
+		return
+	}
+	fmt.Printf("[whop] paiement %s : abonnement %s prolongé de %s\n", paymentID, id, duree)
+}
+
 // metadataTexte lit une clé de metadata en tolérant les types non-chaîne.
 func metadataTexte(metadata map[string]interface{}, cle string) string {
 	valeur, ok := metadata[cle]
@@ -342,6 +394,7 @@ func WhopWebhook(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to record payment"})
 			return
 		}
+		prolongerSiRenouvellement(payload.Data.User.ID, payload.Data.ID)
 		c.JSON(http.StatusOK, gin.H{"status": "received"})
 		return
 	}
