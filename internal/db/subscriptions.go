@@ -86,6 +86,65 @@ func UpdateSubscriptionFromWebhook(whopSubscriptionID, planType string, currentP
 	return err
 }
 
+/* AbonnementARenouveler retrouve l'abonnement actif d'un payeur Whop dont
+   la periode payee est terminee : celui qu'un paiement qui vient d'arriver
+   renouvelle.
+
+   Le webhook payment.succeeded ne porte ni l'id d'abonnement ni la date de
+   fin : on passe par le compte Whop du payeur (whop_customer_id).
+
+   La condition « fin deja passee, a un jour pres » distingue un
+   renouvellement du TOUT PREMIER paiement : celui-ci arrive avec (ou juste
+   avant) membership.activated, qui fixe lui-meme la date de fin a
+   maintenant + une periode. Sans cette borne, le premier paiement
+   compterait deux fois. Un jour suffit : la plus courte offre dure sept
+   jours.
+
+   Renvoie "" si rien ne correspond — ce n'est pas une erreur. */
+func AbonnementARenouveler(whopCustomerID string) (id string, planType string, err error) {
+	if whopCustomerID == "" {
+		return "", "", nil
+	}
+	err = DB.QueryRowContext(context.Background(),
+		`SELECT s.id::text, s.plan_type
+		   FROM subscriptions s
+		   JOIN users u ON u.id::text = s.user_id::text
+		  WHERE u.whop_customer_id = $1
+		    AND s.status = 'active'
+		    AND COALESCE(s.current_period_end, now()) <= now() + interval '1 day'
+		  ORDER BY s.created_at DESC
+		  LIMIT 1`,
+		whopCustomerID).Scan(&id, &planType)
+	if err == sql.ErrNoRows {
+		return "", "", nil
+	}
+	return id, planType, err
+}
+
+/* ProlongerAbonnement repousse la fin de l'acces d'une periode payee.
+
+   LE BUG QU'ELLE CORRIGE. Un renouvellement n'envoie que payment.succeeded :
+   la date de fin gardee en base restait celle du premier paiement. Observe
+   le 13/12/2026 : un client a la semaine, paye le 06/12 et le 13/12, puis
+   resilie le 13/12 a 12h18. Whop coupe l'abonnement tout de suite, et la
+   protection « acces paye en cours » (AccesPayeEnCours) regardait une date
+   de fin restee au 06/12 : elle ne protegeait plus rien. Il perdait la
+   semaine qu'il venait de payer.
+
+   On part de la plus grande des deux dates (fin actuelle, maintenant) pour
+   ne jamais raccourcir un acces, et la condition sur la fin empeche un
+   webhook rejoue de prolonger deux fois : apres la premiere prolongation,
+   la fin est dans le futur et la ligne ne correspond plus. */
+func ProlongerAbonnement(id, duree string) error {
+	_, err := DB.ExecContext(context.Background(),
+		`UPDATE subscriptions
+		    SET current_period_end = GREATEST(COALESCE(current_period_end, now()), now()) + $2::interval
+		  WHERE id::text = $1
+		    AND COALESCE(current_period_end, now()) <= now() + interval '1 day'`,
+		id, duree)
+	return err
+}
+
 // SetCancelAtPeriodEnd synchronise l'état de résiliation — que la
 // demande vienne de notre bouton (après confirmation de l'API Whop) ou
 // directement du portail Whop (webhook
