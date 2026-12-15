@@ -1345,7 +1345,7 @@ html:has(.pw2-feuille.is-ouverte), html:has(.pw2-feuille.is-ouverte) body { over
 }
 .cqo-liste::-webkit-scrollbar { display: none; }
 .cqo-carte {
-  flex: 0 0 100%; scroll-snap-align: center; box-sizing: border-box; height: 440px; overflow: hidden;
+  flex: 0 0 100%; scroll-snap-align: center; box-sizing: border-box; height: 320px; /* 15/12/2026 : 440 → 320, comme Taller (carte presque carrée, points visibles sans défiler) */ overflow: hidden;
   padding: 24px 18px 0; border-radius: 26px; border: 1px solid #262321;
   background: radial-gradient(120% 70% at 50% 100%, rgba(255, 106, 43, 0.16), transparent 60%), #121212;
 }

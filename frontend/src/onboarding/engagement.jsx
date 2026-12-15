@@ -64,8 +64,17 @@ function BoutonEmpreinte({ onFini }) {
 }
 
 export function EcranEngagement({ prenom, onContinue }) {
-  // ?eng=1 ou 2 (local seulement) ouvre directement le 2e ou 3e écran, pour les captures.
-  const [etape, setEtape] = useState(() => (import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('eng')) || 0 : 0))
+  /* 15/12/2026 (Samuel : « enlève le j'aime pas ») : l'écran « Ton cap — c'est
+     tout à fait réaliste » (étape 0) n'est plus montré, on part directement de
+     « Ton plan personnalisé est prêt ». Son code reste plus bas : pour le
+     remettre, remplacer 1 par 0 ci-dessous.
+     ?eng=1 ou 2 (local seulement) ouvre directement le 2e ou 3e écran, pour les captures. */
+  const ETAPE_DEPART = 1
+  /* Même jour (Samuel : « cela aussi enlève ») : l'écran « Ta promesse »
+     (empreinte à garder appuyée) n'est plus montré non plus. Pour le remettre,
+     mettre true : « Révéler mes résultats » mène alors à la promesse. */
+  const AFFICHER_PROMESSE = false
+  const [etape, setEtape] = useState(() => (import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('eng')) || ETAPE_DEPART : ETAPE_DEPART))
 
   if (etape === 0) {
     return (
@@ -87,7 +96,7 @@ export function EcranEngagement({ prenom, onContinue }) {
   if (etape === 1) {
     // « Ton plan personnalisé est prêt » (tuile flèche), à la place de
     // l'ancien plan sur mesure, entre « réaliste » et la promesse (21/11/2026).
-    return <EcranTesResultats prenom={prenom} onContinue={() => setEtape(2)} onRetour={() => setEtape(0)} />
+    return <EcranTesResultats prenom={prenom} onContinue={() => (AFFICHER_PROMESSE ? setEtape(2) : onContinue())} onRetour={ETAPE_DEPART === 0 ? () => setEtape(0) : undefined} />
   }
 
   if (etape === 99) {

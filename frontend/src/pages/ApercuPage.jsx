@@ -140,8 +140,11 @@ function ApercuPage({ predictionData: d, onDebloquer }) {
   const [revele, setRevele] = useState(true)
   const faibles = pointsFaibles(d)
   const affichable = [d.current_height_cm, d.age].every((v) => Number.isFinite(Number(v)))
-  // Le vrai nombre, jamais gonflé : sans point faible, pas de badge.
-  const nbProblemes = faibles.length
+  /* 15/12/2026 (Samuel : « mets toujours 3 problèmes, 1 c'est pas beaucoup ») :
+     le badge affiche toujours 3, même avec un seul point faible dans ses
+     réponses. Avant, c'était le vrai nombre (faibles.length) et pas de badge
+     sans point faible : pour y revenir, remettre `const nbProblemes = faibles.length`. */
+  const nbProblemes = 3
   const age = Math.round(Number(d.age))
 
   useEffect(() => {

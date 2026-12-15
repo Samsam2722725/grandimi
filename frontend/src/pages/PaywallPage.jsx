@@ -127,6 +127,7 @@ const NAVIGATEUR_INTEGRE = (() => {
    des « validations expirées » relevées en Belgique et en Suisse), on
    le retrouve au retour et on lui dit quoi faire. On ne rouvre PAS le
    paiement tout seul : si la banque avait validé, il paierait deux fois. */
+const AFFICHER_FAQ_PAYWALL = false // 15/12/2026 : « Les questions qu'on nous pose » masquées (Samuel)
 const CLE_PAIEMENT_EN_COURS = 'grandimi:paiement-en-cours'
 const DUREE_PAIEMENT_EN_COURS_MS = 20 * 60 * 1000
 
@@ -958,7 +959,10 @@ function PaywallPage({ onBackHome, retourEchec = null }) {
           </section>
         )}
 
-        {/* FAQ dans le style TrendSaaS : les objections, avec ses mots à lui. */}
+        {/* FAQ dans le style TrendSaaS : les objections, avec ses mots à lui.
+            15/12/2026 (Samuel : « enlève cela du paywall ») : masquée. Le code
+            reste ; pour la remettre, passer AFFICHER_FAQ_PAYWALL à true. */}
+        {AFFICHER_FAQ_PAYWALL && (
         <section className="pw3-faq">
           <h2>Les questions qu’on nous pose</h2>
           {[
@@ -972,6 +976,7 @@ function PaywallPage({ onBackHome, retourEchec = null }) {
             </details>
           ))}
         </section>
+        )}
 
         {/* Comme TrendSaaS : les offres reviennent en bas de page. */}
         <h2 className="pw3-choisis">Reprends là où tu en étais</h2>

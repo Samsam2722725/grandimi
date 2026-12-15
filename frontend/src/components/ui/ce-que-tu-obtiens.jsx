@@ -12,7 +12,7 @@ import { CourbeTaille } from '@/components/ui/courbe-taille'
    « Coach IA » n'étaient pas reprises le 22/10/2026 (Grandimi ne les avait
    pas) ; elles le sont depuis le 09/12/2026, le Coach et la Communauté
    étant publiés. */
-const DUREE_CARTE_MS = 3200
+const DUREE_CARTE_MS = 2500 // 15/12/2026 (Samuel) : 3200 → 2500, un visiteur sur quatre quitte le paywall avant 11 s
 
 // « Optimise ta taille » : comme la carte « Optimise-la » de Taller, quatre
 // vraies actions, la première faite et barrée, les lignes un peu penchées.
