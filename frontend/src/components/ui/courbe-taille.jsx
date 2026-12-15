@@ -10,13 +10,16 @@ export function CourbeTaille({ cadenas = false, grand = false } = {}) {
      haut et la courbe n'en remplissait que la moitié. Le dessin est étiré en
      hauteur (y → -23 + 1,9 × y) ; le point, le cadenas et les traits gardent
      leur forme (traits non étirés). */
-  const K = grand ? 1.9 : 1
-  const T = grand ? -23 : 0
+  /* 15/12/2026 : la carte du paywall passe de 440 à 320 px. Pour que toute la
+     courbe et les âges y tiennent (le bas était coupé), K 1,9 → 1,2, T -23 → 4
+     et la hauteur du dessin 290 → 196 (viewBox plus bas). */
+  const K = grand ? 1.2 : 1
+  const T = grand ? 4 : 0
   const Y = (y) => T + K * y
   const ne = grand ? 'non-scaling-stroke' : undefined
   return (
     <div style={grand ? { maxWidth: 315, marginInline: 'auto' } : undefined}>
-      <svg viewBox={grand ? '0 0 320 290' : '0 0 320 170'} className="w-full" role="img" aria-label="Exemple de courbe de taille de 15 à 21 ans">
+      <svg viewBox={grand ? '0 0 320 196' : '0 0 320 170'} className="w-full" role="img" aria-label="Exemple de courbe de taille de 15 à 21 ans">
         <defs>
           <linearGradient id="courbe-aire" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#ff6a2b" stopOpacity="0.32" />
