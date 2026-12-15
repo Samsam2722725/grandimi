@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MessageCircle, Send, Settings, ThumbsUp } from 'lucide-react'
 
 import { CourbeTaille } from '@/components/ui/courbe-taille'
@@ -12,6 +12,7 @@ import { CourbeTaille } from '@/components/ui/courbe-taille'
    « Coach IA » n'étaient pas reprises le 22/10/2026 (Grandimi ne les avait
    pas) ; elles le sont depuis le 09/12/2026, le Coach et la Communauté
    étant publiés. */
+const PAUSE_APRES_CONTACT_MS = 6000 // le défilement reprend 6 s après le dernier contact
 const DUREE_CARTE_MS = 2500 // 15/12/2026 (Samuel) : 3200 → 2500, un visiteur sur quatre quitte le paywall avant 11 s
 
 // « Optimise ta taille » : comme la carte « Optimise-la » de Taller, quatre
@@ -45,6 +46,13 @@ const LECONS = [
 const CHEMIN_HAUT = ['🔥', 'Jour 2', 'Jour 3', 'Jour 4']
 const CHEMIN_BAS = ['🏆', 'Jour 7', 'Jour 6', 'Jour 5']
 
+/* 15/12/2026 (Samuel : « trop dézoomé, on ne peut pas lire ») : la carte fait
+   320 px de haut ; plutôt que de réduire ces dessins (illisible), on les
+   raccourcit à leur vraie taille. Pour revenir aux dessins complets (avec le
+   2e rang de jours, le Niveau 2 et la 2e réponse du Coach) : passer à false. */
+const PROGRAMME_COMPACT = true
+const COACH_COMPACT = true
+
 export function TelephonePlan() {
   return (
     <div className="cqo-tel-zone">
@@ -74,18 +82,20 @@ export function TelephonePlan() {
           <span>1/7</span>
         </div>
         <span className="cqo-tel-barre"><span /></span>
-        <div className="cqo-tel-chemin">
+        <div className={`cqo-tel-chemin${PROGRAMME_COMPACT ? " cqo-tel-chemin--court" : ""}`}>
           {CHEMIN_HAUT.map((c, i) => (
             <span key={c} className={`cqo-tel-jour${i === 0 ? ' is-fait' : ''}${i === 1 ? ' is-suivant' : ''}`}>{c}</span>
           ))}
-          {CHEMIN_BAS.map((c) => (
+          {!PROGRAMME_COMPACT && CHEMIN_BAS.map((c) => (
             <span key={c} className="cqo-tel-jour">{c}</span>
           ))}
         </div>
-        <div className="cqo-tel-niveau cqo-tel-niveau--suite">
-          <span>Niveau 2 🌶️🌶️</span>
-          <span>0/7</span>
-        </div>
+        {!PROGRAMME_COMPACT && (
+          <div className="cqo-tel-niveau cqo-tel-niveau--suite">
+            <span>Niveau 2 🌶️🌶️</span>
+            <span>0/7</span>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -112,10 +122,12 @@ export function TelephoneCoach() {
           <p className="cqo-bulle cqo-bulle--coach">
             Salut ! D’après ton profil, tu peux atteindre 1 m 82 avec ton plan 🔥
           </p>
-          <p className="cqo-bulle cqo-bulle--moi">Et au pire, je fais combien ?</p>
+          {!COACH_COMPACT && <p className="cqo-bulle cqo-bulle--moi">Et au pire, je fais combien ?</p>}
+          {!COACH_COMPACT && (
           <p className="cqo-bulle cqo-bulle--coach">
             Même au plus bas, tu fais au moins 1 m 78. T’es pas cuit 😉
           </p>
+          )}
         </div>
       </div>
       <div className="cqo-question" aria-hidden="true">
@@ -155,6 +167,51 @@ export function ExemplesCommunaute() {
   )
 }
 
+/* 15/12/2026 (Samuel : « les images ne sont toujours pas cadrées ») : la carte
+   a une hauteur fixe (320 px, comme Taller) et certains visuels (le téléphone
+   du programme, le Coach, les posts) étaient plus hauts et coupés en bas. Ici,
+   on mesure le visuel et on le réduit juste assez pour qu'il tienne en entier
+   dans la carte ; s'il tient déjà, il n'est pas touché. Le recalcul suit la
+   taille de la carte (largeur de l'écran) et du visuel. */
+function VisuelAjuste({ children }) {
+  const boite = useRef(null)
+  const contenu = useRef(null)
+
+  useLayoutEffect(() => {
+    const b = boite.current
+    const c = contenu.current
+    const carte = b?.parentElement
+    if (!b || !c || !carte) return undefined
+
+    const MARGE_BAS = 16
+    const ajuster = () => {
+      c.style.transform = 'none'
+      b.style.height = ''
+      const naturelle = c.offsetHeight
+      const haut = b.getBoundingClientRect().top - carte.getBoundingClientRect().top
+      const dispo = carte.clientHeight - haut - MARGE_BAS
+      if (naturelle > 0 && dispo > 0 && naturelle > dispo) {
+        const echelle = dispo / naturelle
+        c.style.transform = `scale(${echelle})`
+        b.style.height = `${Math.ceil(naturelle * echelle)}px`
+      }
+    }
+
+    ajuster()
+    const suivi = new ResizeObserver(ajuster)
+    suivi.observe(carte)
+    suivi.observe(c)
+    document.fonts?.ready?.then(ajuster)
+    return () => suivi.disconnect()
+  }, [])
+
+  return (
+    <div ref={boite} className="cqo-visuel">
+      <div ref={contenu} style={{ transformOrigin: 'top center' }}>{children}</div>
+    </div>
+  )
+}
+
 export function CeQueTuObtiens({ prediction = {} } = {}) {
   // La puce « Calculée pour toi » partait avec la carte « Optimise ta taille » (retirée le 21/11/2026).
   void prediction
@@ -187,15 +244,16 @@ export function CeQueTuObtiens({ prediction = {} } = {}) {
 
   const liste = useRef(null)
   const [actif, setActif] = useState(0)
-  const touche = useRef(false)
+  const dernierContact = useRef(0)
 
-  // Défile tout seul, comme chez Taller, sauf si on a touché la carte ou si
-  // l'appareil demande moins d'animations.
+  // Défile tout seul, comme chez Taller, sauf si l'appareil demande moins
+  // d'animations. 15/12/2026 : un contact (même pour faire défiler la page)
+  // ne coupe plus le défilement pour toujours, il le met en pause 6 secondes.
   useEffect(() => {
     const reduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduit) return undefined
     const id = setInterval(() => {
-      if (touche.current || !liste.current) return
+      if (Date.now() - dernierContact.current < PAUSE_APRES_CONTACT_MS || !liste.current) return
       const suivant = (Math.round(liste.current.scrollLeft / liste.current.clientWidth) + 1) % cartes.length
       liste.current.scrollTo({ left: suivant * liste.current.clientWidth, behavior: 'smooth' })
     }, DUREE_CARTE_MS)
@@ -209,12 +267,12 @@ export function CeQueTuObtiens({ prediction = {} } = {}) {
         ref={liste}
         className="cqo-liste"
         onScroll={(e) => setActif(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        onPointerDown={() => { touche.current = true }}
+        onPointerDown={() => { dernierContact.current = Date.now() }}
       >
         {cartes.map(({ titre, visuel }) => (
           <li key={titre} className="cqo-carte">
             <h3>{titre}</h3>
-            <div className="cqo-visuel">{visuel}</div>
+            <VisuelAjuste>{visuel}</VisuelAjuste>
           </li>
         ))}
       </ul>

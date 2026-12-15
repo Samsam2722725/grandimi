@@ -127,7 +127,7 @@ const NAVIGATEUR_INTEGRE = (() => {
    des « validations expirées » relevées en Belgique et en Suisse), on
    le retrouve au retour et on lui dit quoi faire. On ne rouvre PAS le
    paiement tout seul : si la banque avait validé, il paierait deux fois. */
-const AFFICHER_FAQ_PAYWALL = false // 15/12/2026 : « Les questions qu'on nous pose » masquées (Samuel)
+const AFFICHER_FAQ_PAYWALL = true // FAQ du paywall affichée (Samuel, 15/12/2026 : il la garde, sauf la question « différent de TikTok »)
 const CLE_PAIEMENT_EN_COURS = 'grandimi:paiement-en-cours'
 const DUREE_PAIEMENT_EN_COURS_MS = 20 * 60 * 1000
 
@@ -967,7 +967,6 @@ function PaywallPage({ onBackHome, retourEchec = null }) {
           <h2>Les questions qu’on nous pose</h2>
           {[
             ['J’ai 17 ans, ça peut encore marcher ?', 'Oui. Chez les garçons, la croissance continue souvent jusqu’à 18-21 ans. Et ta posture, elle, se travaille à tout âge.'],
-            ['En quoi c’est différent des conseils trouvés sur TikTok ?', 'TikTok, c’est pour tout le monde. Ton plan est fait pour toi, et basé sur la science.'],
             ['Je peux arrêter quand je veux ?', 'Oui. Tu résilies en un clic depuis ton compte, sans justification.'],
           ].map(([q, r]) => (
             <details key={q} className="pw3-faq-item">
