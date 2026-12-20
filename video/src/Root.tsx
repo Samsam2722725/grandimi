@@ -2,6 +2,7 @@ import {Composition} from 'remotion';
 import {calculateTexteAnimeMetadata, TexteAnime, TexteAnimeProps} from './texte-anime/TexteAnime';
 import {calculateEpisodeMetadata, Episode, EpisodeProps} from './episode/Episode';
 import {Video} from './Video';
+import {Resto, RESTO_FRAMES} from './resto/Resto';
 import timeline from './timeline.json';
 
 export const Root: React.FC = () => (
@@ -38,5 +39,7 @@ export const Root: React.FC = () => (
 			width={1080}
 			height={1920}
 		/>
+		{/* « Manger sain au resto » (public/resto/) */}
+		<Composition id="Resto" component={Resto} durationInFrames={RESTO_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );
