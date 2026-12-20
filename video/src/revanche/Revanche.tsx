@@ -5,9 +5,9 @@ import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticF
 const FONT = "'Poppins', 'Inter', 'Arial Black', sans-serif";
 const JAUNE = '#fff200';
 const VIOLET = '#8b3dff';
-export const DUREE = 372;
-const S2 = 118; // l'appli
-const S3 = 222; // 1 an plus tard
+export const DUREE = 345;
+const S2 = 120; // l'appli
+const S3 = 225; // 1 an plus tard
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const lerp = (f: number, a: number[], b: number[], e = Easing.out(Easing.cubic)) => interpolate(f, a, b, {...clamp, easing: e});
@@ -74,7 +74,9 @@ type Perso = {
 	taille: number; // hauteur en px
 	sexe: 'g' | 'f';
 	cheveux: string;
-	tenue: 'uniforme' | 'decontracte';
+	tenue: 'uniforme' | 'raglan' | 'chemisier';
+	carre?: boolean;
+	sac?: boolean;
 	regard: 1 | -1; // 1 = regarde à droite
 	cheveuxLongs?: boolean;
 	rougit?: number;
@@ -85,8 +87,9 @@ const Personnage: React.FC<Perso & {x: number; sol: number}> = (p) => {
 	const H = 1000; // dessin de base : 1000 px de haut, tête en haut
 	const s = p.taille / H;
 	const peau = '#ffe1cf';
-	const veste = p.tenue === 'uniforme' ? '#2a2440' : '#e9e9f2';
-	const bas = p.tenue === 'uniforme' ? '#2a2440' : p.sexe === 'f' ? '#141418' : '#b7c3cc';
+	const veste = p.tenue === 'uniforme' ? '#2a2440' : p.tenue === 'raglan' ? '#cfcfd6' : '#f4f4f8';
+	const manche = p.tenue === 'raglan' ? '#2b3366' : veste;
+	const bas = p.tenue === 'uniforme' ? '#2a2440' : p.tenue === 'chemisier' ? '#141418' : '#b9c6c8';
 	return (
 		<g transform={`translate(${p.x},${p.sol}) scale(${s * p.regard},${s}) translate(0,${-H})`}>
 			<ellipse cx={0} cy={H} rx={150} ry={22} fill="#000" opacity={0.35} />
@@ -109,26 +112,29 @@ const Personnage: React.FC<Perso & {x: number; sol: number}> = (p) => {
 			<rect x={8} y={970} width={78} height={26} rx={12} fill="#111" />
 			{/* buste */}
 			<path d="M-110 205 Q0 180 110 205 L125 520 L-125 520 Z" fill={veste} stroke="#0003" strokeWidth={4} />
-			{p.tenue === 'uniforme' ? (
+			{p.tenue === 'uniforme' && (
 				<>
 					<path d="M-35 205 L0 330 L35 205 Z" fill="#fff" />
 					<path d="M-8 225 L8 225 L14 360 L0 380 L-14 360 Z" fill="#a3122e" />
 					<path d="M-35 205 L-10 420 M35 205 L10 420" stroke="#120f22" strokeWidth={5} />
 				</>
-			) : (
+			)}
+			{p.tenue === 'raglan' && <text x={0} y={330} textAnchor="middle" fontSize={40} fontWeight={800} fill="#c9a0a0" opacity={0.7} transform="scale(-1,1)" fontFamily={FONT}>ODD</text>}
+			{p.tenue === 'chemisier' && (
 				<>
-					<path d="M-110 205 Q-130 260 -125 330 L-60 330 L-50 210 Z" fill="#232a55" />
-					<path d="M110 205 Q130 260 125 330 L60 330 L50 210 Z" fill="#232a55" />
-					<rect x={-60} y={290} width={120} height={14} rx={7} fill="#c33" />
+					<path d="M-55 205 L-45 520 M55 205 L45 520" stroke="#111" strokeWidth={10} />
+					<path d="M-25 205 L0 240 L25 205" stroke="#bbb" strokeWidth={4} fill="none" />
 				</>
 			)}
 			{/* bras */}
-			<path d="M-112 215 Q-150 360 -130 520" stroke={veste} strokeWidth={60} fill="none" strokeLinecap="round" />
-			<path d="M112 215 Q150 360 130 520" stroke={veste} strokeWidth={60} fill="none" strokeLinecap="round" />
+			<path d="M-112 215 Q-150 360 -130 520" stroke={manche} strokeWidth={60} fill="none" strokeLinecap="round" />
+			<path d="M112 215 Q150 360 130 520" stroke={manche} strokeWidth={60} fill="none" strokeLinecap="round" />
 			<circle cx={-128} cy={545} r={28} fill={peau} />
 			<circle cx={128} cy={545} r={28} fill={peau} />
+			{p.sac && (<g><rect x={-40} y={400} width={230} height={160} rx={40} fill="#f2f2f2" stroke="#111" strokeWidth={8} /><rect x={-40} y={455} width={230} height={26} fill="#222" /></g>)}
 			{/* cou + tête */}
 			<rect x={-26} y={150} width={52} height={70} fill="#f1c9b5" />
+			{p.carre && <path d="M-105 40 Q-125 180 -95 200 L100 200 Q120 150 105 40 Z" fill={p.cheveux} />}
 			{p.cheveuxLongs && <path d="M-105 40 Q-140 250 -95 330 L95 330 Q140 250 105 40 Z" fill={p.cheveux} />}
 			<ellipse cx={8} cy={85} rx={92} ry={105} fill={peau} />
 			{/* oeil (profil 3/4) */}
@@ -207,17 +213,16 @@ const SOL = 1660;
 
 const PlanRejet: React.FC = () => {
 	const f = useCurrentFrame();
-	const zoom = lerp(f, [0, S2], [1, 1.12], Easing.inOut(Easing.quad));
-	const secousse = f > 88 && f < 100 ? Math.sin(f * 3) * 10 : 0;
+	const zoom = lerp(f, [0, S2], [1, 1.08], Easing.inOut(Easing.quad));
 	return (
-		<AbsoluteFill style={{transform: `scale(${zoom}) translateX(${secousse}px)`, transformOrigin: '50% 60%'}}>
+		<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 55%'}}>
 			<Rue f={f} />
 			<svg width={1080} height={1920} style={{position: 'absolute'}}>
-				<Personnage x={360} sol={SOL} taille={720} sexe="g" cheveux="#d77b5a" tenue="uniforme" regard={1} bouche={f > 90 ? 'triste' : 'neutre'} />
-				<Personnage x={700} sol={SOL} taille={890} sexe="f" cheveux="#1a1530" tenue="uniforme" regard={-1} cheveuxLongs />
+				<Personnage x={380} sol={SOL} taille={760} sexe="g" cheveux="#d77b5a" tenue="uniforme" regard={1} />
+				<Personnage x={700} sol={SOL} taille={940} sexe="f" cheveux="#1a1530" tenue="uniforme" regard={-1} cheveuxLongs sac />
 			</svg>
-			<Etiquette age="18 ans" taille="1m75" x={360} y={SOL - 740} debut={14} />
-			<Bulle texte="Désolée… t'es trop petit pour moi" debut={34} x={700} y={560} largeur={600} />
+			<Etiquette age="18" taille="1m75" x={380} y={SOL - 790} debut={0} />
+			<Titre texte="« Désolée, t'es trop petit pour moi »" debut={0} y={500} taille={70} />
 		</AbsoluteFill>
 	);
 };
@@ -236,45 +241,37 @@ const Telephone: React.FC<{src: string; x: number; debut: number; angle: number}
 
 const PlanAppli: React.FC = () => {
 	const f = useCurrentFrame();
-	const zoom = lerp(f, [30, S3 - S2], [1, 1.06], Easing.inOut(Easing.quad));
+	const zoom = lerp(f, [0, S3 - S2], [1, 1.06], Easing.inOut(Easing.quad));
+	const ic = interpolate(f, [14, 20, 24], [0, 1.15, 1], clamp);
 	return (
 		<AbsoluteFill style={{transform: `scale(${zoom})`}}>
 			<Rue f={f + S2} />
-			<AbsoluteFill style={{background: '#000a'}} />
-			<Telephone src="episodes/partie-5/images/routine.png" x={300} debut={6} angle={-6} />
-			<Telephone src="episodes/partie-5/images/ui.png" x={780} debut={12} angle={6} />
-			<Titre texte="Un pote m'a conseillé ça 👇" debut={0} y={300} taille={84} />
-			<Lien debut={40} y={1600} />
+			<AbsoluteFill style={{background: '#0007'}} />
+			<Telephone src="episodes/partie-5/images/routine.png" x={300} debut={0} angle={-4} />
+			<Telephone src="revanche/ui.png" x={780} debut={4} angle={4} />
+			<div style={{position: 'absolute', left: 860, top: 470, width: 190, height: 190, borderRadius: 50, background: VIOLET, transform: `scale(${ic}) rotate(4deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px #0008'}}>
+				<svg width={120} height={170} viewBox="0 0 120 170"><circle cx={60} cy={22} r={20} fill="#fff" /><rect x={28} y={48} width={64} height={70} rx={14} fill="#fff" /><rect x={34} y={110} width={22} height={60} rx={8} fill="#fff" /><rect x={64} y={110} width={22} height={60} rx={8} fill="#fff" /></svg>
+			</div>
+			<Titre texte="Un pote m'a conseillé d'essayer ça" debut={0} y={330} taille={78} />
 		</AbsoluteFill>
 	);
 };
 
 const PlanRevanche: React.FC = () => {
 	const f = useCurrentFrame();
-	const croissance = lerp(f, [26, 56], [0, 1], Easing.inOut(Easing.cubic));
-	const taille = 720 + croissance * 300;
-	const cm = Math.round(175 + croissance * 10);
-	const zoom = lerp(f, [60, 150], [1, 1.1], Easing.inOut(Easing.quad));
-	const flash = interpolate(f, [0, 6], [1, 0], clamp);
+	const zoom = lerp(f, [0, DUREE - S3], [1, 1.08], Easing.inOut(Easing.quad));
 	return (
-		<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 45%'}}>
+		<AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 50%'}}>
 			<Rue f={f + S3} />
 			<svg width={1080} height={1920} style={{position: 'absolute'}}>
-				<Personnage x={700} sol={SOL} taille={taille} sexe="g" cheveux="#1d1a24" tenue="decontracte" regard={-1} bouche="sourire" />
-				{f > 62 && <Personnage x={330} sol={SOL} taille={740} sexe="f" cheveux="#2a2230" tenue="decontracte" regard={1} rougit={lerp(f, [70, 90], [0, 1])} />}
+				<Personnage x={660} sol={SOL} taille={1080} sexe="g" cheveux="#141218" tenue="raglan" regard={-1} />
+				<Personnage x={330} sol={SOL} taille={860} sexe="f" cheveux="#2a2230" tenue="chemisier" regard={1} carre rougit={1} />
 			</svg>
-			<Etiquette age={f < 56 ? '18 ans' : '19 ans'} taille={`1m${cm-100}`} x={720} y={SOL - taille - 20} debut={20} couleur={croissance >= 1 ? JAUNE : '#fff'} />
-			<Titre texte="1 an plus tard…" debut={0} y={230} taille={96} couleur={JAUNE} />
-			<Bulle texte="Waouh… il est trop grand" debut={78} x={330} y={700} largeur={520} />
-			<Lien debut={120} y={1700} />
-			<AbsoluteFill style={{background: '#fff', opacity: flash}} />
+			<Titre texte="1 an plus tard" debut={0} y={200} taille={92} />
+			<Etiquette age="1m85" taille="19" x={860} y={560} debut={0} />
+			<Bulle texte="Waouh il est trop grand…" debut={-1000} x={300} y={700} largeur={520} />
 		</AbsoluteFill>
 	);
-};
-
-const Accroche: React.FC = () => {
-	const f = useCurrentFrame();
-	return f < S2 ? <Titre texte="Elle m'a recalé pour 10 cm. Un an après…" debut={0} y={170} taille={80} couleur={JAUNE} /> : null;
 };
 
 export const Revanche: React.FC = () => (
@@ -283,14 +280,8 @@ export const Revanche: React.FC = () => (
 		<Sequence durationInFrames={S2}><PlanRejet /></Sequence>
 		<Sequence from={S2} durationInFrames={S3 - S2}><PlanAppli /></Sequence>
 		<Sequence from={S3}><PlanRevanche /></Sequence>
-		<Accroche />
 		<Audio src={staticFile('sfx/music.wav')} volume={0.08} />
-		<Sequence from={0}><Audio src={staticFile('sfx/pop.wav')} volume={0.4} /></Sequence>
-		<Sequence from={90}><Audio src={staticFile('sfx/wrong.wav')} volume={0.4} /></Sequence>
 		<Sequence from={S2}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} /></Sequence>
 		<Sequence from={S3}><Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} /></Sequence>
-		<Sequence from={S3 + 26}><Audio src={staticFile('sfx/roulement.wav')} volume={0.35} /></Sequence>
-		<Sequence from={S3 + 56}><Audio src={staticFile('sfx/slam.wav')} volume={0.5} /></Sequence>
-		<Sequence from={S3 + 78}><Audio src={staticFile('sfx/sparkle.wav')} volume={0.35} /></Sequence>
 	</AbsoluteFill>
 );
