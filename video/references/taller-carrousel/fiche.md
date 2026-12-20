@@ -21,7 +21,6 @@ Ressort : rejet → solution → revanche. Fond identique (rue de nuit) sur les 
 ## Version vidéo proposée (FR, ~11 s, boucle)
 | t | Plan | Texte écran | Animation | Son |
 |---|---|---|---|---|
-| 0-0,4 s | Hook | « IL M'A DIT QUE J'ÉTAIS TROP PETIT » … non : voir hook ci-dessous | — | — |
 | 0-3 s | Rejet | « 15 ans · 1m65 » ; bulle : « Désolée… t'es trop petit pour moi » | Zoom lent sur le visage du garçon, la bulle tape lettre par lettre, flèche d'écart de taille entre les deux têtes | tic, « oof » discret |
 | 3-6,5 s | Solution | « Un pote m'a conseillé ça 👇 » ; vraie capture Grandimi (prédiction + routine) ; pastille « 🔗 grandimi.com » | Les téléphones glissent du bas, zoom sur « taille prédite » | whoosh 0,2 |
 | 6,5-11 s | Revanche | « 1 an plus tard » ; « 16 ans · 1m74 » ; « Attends… il a trop grandi 😳 » | Le garçon grandit à l'écran (étirement 0,6 s) avec compteur 165 → 174, puis zoom sur elle | ding + slam |
