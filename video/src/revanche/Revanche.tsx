@@ -565,9 +565,6 @@ const Image3: React.FC<{f: number}> = ({f}) => {
 				<br />
 				&nbsp;19
 			</Texte>
-			<Texte f={f} x={81} y={878} taille={44}>
-				“Waouh il est trop grand…”
-			</Texte>
 		</AbsoluteFill>
 	);
 };
