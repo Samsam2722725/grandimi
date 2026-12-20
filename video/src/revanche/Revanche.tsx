@@ -389,7 +389,7 @@ const Texte: React.FC<{children: React.ReactNode; x: number; y: number; taille: 
 			style={{
 				position: 'absolute',
 				left: x,
-				top: y - taille * (interligne - 1) / 2 - taille * 0.24,
+				top: y - taille * ((interligne - 1.362) / 2 + 0.355),
 				width: largeur,
 				transform: align === 'center' ? 'translateX(-50%)' : undefined,
 				opacity: o,
@@ -458,12 +458,12 @@ const Image1: React.FC<{f: number}> = ({f}) => {
 					<Personnage modele="fille1" x={654} sol={1680} taille={1005} regard={-1} f={f} lumiere={-1} etat={{parle: f < 26, angle: lerp(f, [62, 80], [0, -14]), yeuxFermes: f > 70}} />
 				</Halo>
 			</AbsoluteFill>
-			<Texte f={f} x={506} y={490} taille={57} largeur={600}>
+			<Texte f={f} x={725} y={498} taille={44} interligne={1.18} align="center" largeur={700}>
 				“Désolée, t’es trop
 				<br />
-				&nbsp;petit pour moi”
+				petit pour moi”
 			</Texte>
-			<Texte f={f} x={337} y={599} taille={74} interligne={0.82} largeur={300}>
+			<Texte f={f} x={345} y={607} taille={50} interligne={1.18} largeur={300}>
 				18
 				<br />
 				&nbsp;1m75
@@ -532,7 +532,7 @@ const Image2: React.FC<{f: number}> = ({f}) => {
 				</svg>
 			</div>
 			<Etincelles f={f} x={900} y={535} debut={14} />
-			<Texte f={f} x={543} y={488} taille={57} align="center" largeur={1000}>
+			<Texte f={f} x={543} y={496} taille={45} interligne={1.18} align="center" largeur={1000}>
 				Un pote m’a conseillé
 				<br />
 				d’essayer ça
@@ -557,15 +557,15 @@ const Image3: React.FC<{f: number}> = ({f}) => {
 				</Halo>
 				<Coeurs f={f} x={330} y={760} debut={40} />
 			</AbsoluteFill>
-			<Texte f={f} x={141} y={477} taille={78}>
+			<Texte f={f} x={150} y={485} taille={60}>
 				1 an plus tard
 			</Texte>
-			<Texte f={f} x={725} y={499} taille={78} interligne={0.87} largeur={300}>
+			<Texte f={f} x={734} y={508} taille={57} interligne={1.2} largeur={300}>
 				1m85
 				<br />
 				&nbsp;19
 			</Texte>
-			<Texte f={f} x={73} y={869} taille={62}>
+			<Texte f={f} x={81} y={878} taille={44}>
 				“Waouh il est trop grand…”
 			</Texte>
 		</AbsoluteFill>
