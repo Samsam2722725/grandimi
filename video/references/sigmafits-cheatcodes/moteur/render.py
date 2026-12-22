@@ -17,7 +17,7 @@ def grid(bg,line,step,lw,off):
   g=cv2.GaussianBlur(g,(0,0),1.1)
   yy,xx=np.mgrid[0:H,0:W];v=1-.35*(((xx-W/2)/W)**2+((yy-H/2)/H)**2)*2
   return g*v[...,None]
-G1=grid((104,46,0),(150,92,32),62,3,(25,18))   # BGR
+G1=grid((112,51,0),(160,100,38),66,3,(-15,50))   # BGR
 G2=grid((58,27,2),(68,38,12),72,2,(30,20))
 M={k:cv2.imread(f'an/m{k}.png',0).astype(np.float32)/255 for k in'ABC'}
 yy,xx=np.mgrid[0:H,0:W];TEX=1-.10*(((xx//3+yy//3)%2)).astype(np.float32)
@@ -38,26 +38,27 @@ def pil(im,fn):
 HC=[(0,(0,10,255)),(.25,(20,50,215)),(.5,(50,125,150)),(.75,(80,185,75)),(1,(120,245,10))]
 hx=lambda c:(int(c[2]),int(c[1]),int(c[0]))
 def shotA(p,t,h0=168,h1=193):
-  q=p*2.7;K=np.arange(0,2.75,.25);top0=np.interp(q,K,[493,471,414,386,373,364,343,311,278,268,259]);e=(493-top0)/234
+  q=q0=p*2.7;K=np.arange(0,2.75,.25);top0=np.interp(q,K,[493,471,414,386,373,364,343,311,278,268,259]);e=(493-top0)/234
   c=np.array([np.interp(q,K,a) for a in ([3,2,8,17,32,44,62,74,84,95,109],[9,9,13,41,69,93,125,149,177,201,224],[243,247,233,208,181,155,125,99,67,40,12])],np.float32);im=G1.copy()
   fy=1700+90*e;s=(fy+4-top0)/1550;z=.90+.10*e
   cx=540
   def ruler(d):
-    ty=int(fy-1640*z)
+    ty=int(fy-1640*z-np.interp(q0,[0,.5,1.5,2.5],[32,68,98,56]))
     d.rectangle((cx-36*z,ty,cx+36*z,fy-40),fill=(190,196,200));d.rectangle((cx-14*z,ty,cx+14*z,fy-40),fill=(236,240,242))
     y=ty+40
     while y<fy-90: d.rectangle((cx-10*z,y,cx+(10 if int(y)%3 else 4)*z,y+5),fill=(70,84,96));y+=16*z
     d.rectangle((cx-46*z,ty-6,cx+46*z,ty+32*z),fill=(0,0,0),outline=(205,205,205),width=2)
-    d.rectangle((cx-280*z,fy+2,cx+280*z,fy+38*z),fill=(104,104,104),outline=(150,150,150),width=3)
-    for q in(-1,1): d.rectangle((cx+q*225*z-30*z,fy+38*z,cx+q*225*z+30*z,fy+58*z),fill=(0,0,0),outline=(120,120,120))
+    d.rectangle((cx-300*z,fy+2,cx+300*z,fy+38*z),fill=(104,104,104),outline=(150,150,150),width=3)
+    for q in(-1,1): d.rectangle((cx+q*240*z-30*z,fy+38*z,cx+q*240*z+30*z,fy+58*z),fill=(0,0,0),outline=(120,120,120))
     d.rectangle((cx-46*z,fy-60*z,cx+46*z,fy-20*z),fill=(0,0,0));d.rectangle((cx-64*z,fy-24*z,cx+64*z,fy+2),fill=(0,0,0))
   im=pil(im,ruler)
-  m=warp(M['A'],s,540,1790,cx,fy+4);im=comp(im,m,c,.7,20)
+  m=warp(M['A'],s,540,1790,cx,fy+4);im=comp(im,m,np.minimum(c*1.09,255),.7,20)
   top=fy+4-s*(1790-240)
   def lab(d):
     d.rectangle((cx-52*z,top-68*z,cx+52*z,top-6*z),fill=(0,0,0),outline=(200,200,200),width=2);d.polygon([(cx-30*z,top-6*z),(cx,top-26*z),(cx+30*z,top-6*z)],fill=(240,240,240))
     v=int(h0+(h1-h0)*e+.5);d.text((cx-80*z,top-38*z),f'{v//100}m{v%100:02}',font=F(int(58*z)),fill=hx(c),anchor='rm')
-  return pil(im,lab)
+  a=pil(im,lab);x0,x1,y0,y1=max(0,int(cx-330*z)),int(cx-60*z),int(top-90*z),int(top+20*z);m=np.abs(a[y0:y1,x0:x1]-im[y0:y1,x0:x1]).max(2)/255;m=np.clip(cv2.GaussianBlur(m,(0,0),2.2)*1.1+cv2.GaussianBlur(m,(0,0),13)*.9,0,1)[...,None];a[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-m)+np.minimum(c*1.1,255)*m   # halo du chiffre, comme l'original
+  return a
 def bar(im,p,c,lab,y=1775,fm='{}%'):
   def f(d):
     d.rectangle((200,y,880,y+50),fill=(4,8,30),outline=(255,255,255),width=5);d.rectangle((207,y+7,207+666*p,y+43),fill=hx(c))
@@ -66,7 +67,7 @@ def bar(im,p,c,lab,y=1775,fm='{}%'):
   return pil(im,f)
 def fill(m,lvl,col,soft=14):
   ys=np.where(m.max(1)>.5)[0];a,b=ys[0],ys[-1];y0=b-(b-a)*lvl
-  k=np.clip((np.arange(H)-y0)/soft+.5,0,1)[:,None,None];return np.float32([255,255,255])*(1-k)+col*k
+  k=np.clip((np.arange(H)-y0)/soft+.5,0,1)[:,None,None];return np.float32([270,270,270])*(1-k)+np.minimum(col*1.06,262)*k
 bob=lambda t,a=21:a*math.sin(2*math.pi*t/.9+.6)
 def shotB(p,t,lab):
   z=1+.055*max(0,1-t/.75)**2;l=min(1,.09+p*.93);c=np.float32([250,158,250])

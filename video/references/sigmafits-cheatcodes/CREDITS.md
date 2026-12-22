@@ -17,3 +17,5 @@
 ## Modèle anatomique 3D (CC BY 4.0, crédit obligatoire)
 
 Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0. Posé, éclairé et modifié pour cette vidéo.
+
+Depuis la version tout en 3D, aucune des photos listées plus haut n'apparaît dans la vidéo.

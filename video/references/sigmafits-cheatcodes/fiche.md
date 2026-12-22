@@ -10,3 +10,5 @@
 - `moteur/` : scripts lancés depuis un dossier temporaire (chemins relatifs `an/`, `oi/`, `fonts/`, `m/`).
 - Variété (vérifiée sur l'original) : la toise n'y passe qu'une fois, puis chaque moment a sa propre image (sang, buste anatomique, cerveau aux rayons X, squelette). Ne jamais réutiliser deux fois la même animation.
 - Scènes 3D : `moteur/3d/` (three.js 0.180 + `models/anatomy-male.glb` du paquet npm `open-anatomy-3d` 0.1.0, à poser à côté de `scene.html`). `node serve.js`, puis les lignes de `jobs.txt` (4 en parallèle), puis `render.py`. Entrejambe du modèle lissé sous le short : garder cette correction.
+- Plus aucune photo : les 23 plans hors silhouettes, toise et site sont en 3D (`moteur/3d/scene.html` et `scenes2.js`, correspondance dans `plans3d.py`). Dépendances en plus : `three-bvh-csg` 0.0.17 et `three-mesh-bvh` 0.9.
+- Hook recalé sur l'original : grille de 66 px, couleurs +9 %, halo flou du chiffre, haut de toise relevé.
