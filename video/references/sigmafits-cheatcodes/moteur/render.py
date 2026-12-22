@@ -170,9 +170,13 @@ def caption(im,w):
     a=np.asarray(a,np.float32)/255;sh=cv2.GaussianBlur(np.roll(a,5,0),(0,0),7);CAP[w]=(a[...,None],np.clip(sh*1.1,0,.8)[...,None])
   a,sh=CAP[w];y=966-130;r=im[y:y+260];r=r*(1-sh);im[y:y+260]=r*(1-a)+255*a;return im
 SH=tl['shots'];WD=tl['words']
+from plans3d import M as M3
+for i,x in M3.items():SH[i]=[SH[i][0],'3D:'+x]   # scènes 3D précalculées (d3/scene.html)
+def trois(g,u):return cv2.imread(f'd3/out/{g}_{int(round(u*FPS)):04d}.jpg').astype(np.float32)
 def frame(n):
   t=n/FPS+1e-6;k=max([i for i,(a,_) in enumerate(SH) if round(a*FPS)<=n] or [0]);a=SH[k][0];b=SH[k+1][0] if k+1<len(SH) else tl['dur'];u=t-a;p=min(1,max(0,u/(b-a)));s,_,g=SH[k][1].partition(':')
-  if s=='A':im=shotA(p,u)
+  if s=='3D':im=trois(g,n/FPS-round(a*FPS)/FPS)
+  elif s=='A':im=shotA(p,u)
   elif s=='A2':im=shotA(p,u,170,175)
   elif s=='B':im=shotB(p,u,g)
   elif s=='CV':im=shotC(p,u,g,True)

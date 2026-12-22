@@ -1,0 +1,15 @@
+node rend.js TOISE 45 91 2.939 1080 out
+node rend.js TOISE 0 45 2.939 1080 out
+node rend.js L0 0 44 1.383 1080 out
+node rend.js BUSTE 0 44 1.374 1080 out
+node rend.js OS 0 41 1.294 1080 out
+node rend.js SANG 0 40 1.245 1080 out
+node rend.js CERV 0 39 2.530 1080 out
+node rend.js CERV 39 78 2.530 1080 out
+node rend.js POST 35 71 2.283 1080 out
+node rend.js SKEL 0 36 1.103 1080 out
+node rend.js POST 0 35 2.283 1080 out
+node rend.js L2 32 65 2.080 1080 out
+node rend.js L2 0 32 2.080 1080 out
+node rend.js L1 0 25 1.600 1080 out
+node rend.js L1 25 50 1.600 1080 out

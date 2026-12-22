@@ -13,3 +13,7 @@
 - « Bread and cheese », Dwight Sipler — https://www.flickr.com/photos/photofarmer/8502374299
 - « Milk Jug on Yellow detail », Mark Morgan — https://www.flickr.com/photos/markmorgantrinidad/16559405934
 - « book4 060 », jules — https://www.flickr.com/photos/stone-soup/3241939979
+
+## Modèle anatomique 3D (CC BY 4.0, crédit obligatoire)
+
+Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0. Posé, éclairé et modifié pour cette vidéo.
