@@ -182,8 +182,7 @@ def frame(n):
   elif s=='L1':im=shotL(p,u,1)
   elif s=='P':im=photo(g,p,k)
   elif s=='N':im=cover(load(R+'anatomie.png'),1.25+.3*p,.5,.72)
-  elif s in('R','W2'):im=fixe(R+'routine.png')   # intérieur du site, plein écran, sans zoom ni défilement
-  elif s=='W':im=fixe(R+'ui.png')
+  elif s in('R','W','W2'):im=fixe({'R':'an/site_routine.png','W':'an/site_taille.png','W2':'an/site_seances.png'}[s])   # vrais écrans du site, fixes
   w=[x for x in WD if round(x[0]*FPS)<=n]
   return np.clip(caption(im,w[-1][1].upper()),0,255).astype(np.uint8)
 W2=(4300,4900)
