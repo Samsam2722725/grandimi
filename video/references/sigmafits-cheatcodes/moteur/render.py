@@ -135,9 +135,11 @@ def page(path,y0,y1,p,z0=1,z1=1.06):
 CAP={}
 def caption(im,w):
   if w not in CAP:
-    s=112;f=F(s)
-    while f.getlength(w)>960: s-=2;f=F(s)
-    a=Image.new('L',(W,260));ImageDraw.Draw(a).text((540,130),w,font=f,fill=255,anchor='mm',stroke_width=3,stroke_fill=255)
+    s=112;f=F(s);adv=lambda f:sum(f.getlength(c) for c in w)   # lettre à lettre : sans crénage ni contour, comme l'original
+    while adv(f)>1000: s-=2;f=F(s)
+    a=Image.new('L',(W,260));d=ImageDraw.Draw(a);x=540-adv(f)/2
+    for c in w: d.text((x,130),c,font=f,fill=255,anchor='lm');x+=f.getlength(c)
+    bb=a.getbbox();a=np.roll(np.asarray(a),round(540-(bb[0]+bb[2])/2),1)
     a=np.asarray(a,np.float32)/255;sh=cv2.GaussianBlur(np.roll(a,5,0),(0,0),7);CAP[w]=(a[...,None],np.clip(sh*1.1,0,.8)[...,None])
   a,sh=CAP[w];y=966-130;r=im[y:y+260];r=r*(1-sh);im[y:y+260]=r*(1-a)+255*a;return im
 SH=tl['shots'];WD=tl['words']
