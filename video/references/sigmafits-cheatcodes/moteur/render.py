@@ -18,9 +18,9 @@ def grid(bg,line,step,lw,off):
   yy,xx=np.mgrid[0:H,0:W];v=1-.35*(((xx-W/2)/W)**2+((yy-H/2)/H)**2)*2
   return g*v[...,None]
 G1=grid((104,46,0),(150,92,32),62,3,(25,18))   # BGR
-G2=grid((42,12,2),(66,38,16),72,2,(30,20))
+G2=grid((58,27,2),(68,38,12),72,2,(30,20))
 M={k:cv2.imread(f'an/m{k}.png',0).astype(np.float32)/255 for k in'ABC'}
-yy,xx=np.mgrid[0:H,0:W];TEX=1-.07*(((xx//3+yy//3)%2)).astype(np.float32)
+yy,xx=np.mgrid[0:H,0:W];TEX=1-.10*(((xx//3+yy//3)%2)).astype(np.float32)
 def warp(m,s,ax,ay,bx,by): # met à l'échelle s, point (ax,ay)->(bx,by)
   return cv2.warpAffine(m,np.float32([[s,0,bx-s*ax],[0,s,by-s*ay]]),(W,H),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)
 def glow(m,r):
@@ -38,8 +38,9 @@ def pil(im,fn):
 HC=[(0,(0,10,255)),(.25,(20,50,215)),(.5,(50,125,150)),(.75,(80,185,75)),(1,(120,245,10))]
 hx=lambda c:(int(c[2]),int(c[1]),int(c[0]))
 def shotA(p,t,h0=168,h1=193):
-  e=min(1,p*1.08);c=lerpc(HC,e);im=G1.copy()
-  s=.80+.20*e;fy=1690+100*e;z=.90+.10*e
+  q=p*2.7;K=np.arange(0,2.75,.25);top0=np.interp(q,K,[493,471,414,386,373,364,343,311,278,268,259]);e=(493-top0)/234
+  c=np.array([np.interp(q,K,a) for a in ([3,2,8,17,32,44,62,74,84,95,109],[9,9,13,41,69,93,125,149,177,201,224],[243,247,233,208,181,155,125,99,67,40,12])],np.float32);im=G1.copy()
+  fy=1700+90*e;s=(fy+4-top0)/1550;z=.90+.10*e
   cx=540
   def ruler(d):
     ty=int(fy-1640*z)
@@ -57,22 +58,24 @@ def shotA(p,t,h0=168,h1=193):
     d.rectangle((cx-52*z,top-68*z,cx+52*z,top-6*z),fill=(0,0,0),outline=(200,200,200),width=2);d.polygon([(cx-30*z,top-6*z),(cx,top-26*z),(cx+30*z,top-6*z)],fill=(240,240,240))
     v=int(h0+(h1-h0)*e+.5);d.text((cx-80*z,top-38*z),f'{v//100}m{v%100:02}',font=F(int(58*z)),fill=hx(c),anchor='rm')
   return pil(im,lab)
-def bar(im,p,c,lab,y=1770):
+def bar(im,p,c,lab,y=1775,fm='{}%'):
   def f(d):
     d.rectangle((200,y,880,y+50),fill=(4,8,30),outline=(255,255,255),width=5);d.rectangle((207,y+7,207+666*p,y+43),fill=hx(c))
-    d.text((200,y+68),lab,font=PS(32),fill=(225,225,245));d.text((880,y+68),f'{int(p*100)}%',font=PS(32),fill=hx(c),anchor='ra')
+    d.text((200,y+68),lab,font=PS(32),fill=(225,225,245));d.text((880,y+68),fm.format(int(min(p,.98)*100)),font=PS(32),fill=hx(c),anchor='ra')
   g=im.copy();cv2.rectangle(g,(196,y-4),(884,y+54),(255,240,230),10);im=im*.6+cv2.GaussianBlur(g,(0,0),9)*.4
   return pil(im,f)
 def fill(m,lvl,col,soft=14):
   ys=np.where(m.max(1)>.5)[0];a,b=ys[0],ys[-1];y0=b-(b-a)*lvl
   k=np.clip((np.arange(H)-y0)/soft+.5,0,1)[:,None,None];return np.float32([255,255,255])*(1-k)+col*k
+bob=lambda t,a=21:a*math.sin(2*math.pi*t/.9+.6)
 def shotB(p,t,lab):
-  z=1+.09*max(0,1-t/.7)**2;l=min(.97,.06+p*.95);c=np.float32([255,150,250])
-  m=warp(M['B'],.96*z,540,960,540,900);im=comp(G2.copy(),m,fill(m,l,c),.55,34);return bar(im,l,c,lab)
-FC=[(0,(20,20,240)),(.35,(0,80,215)),(.55,(0,135,150)),(.78,(0,190,95)),(1,(10,250,20))]
-def shotC(p,t,lab,hi=.98):
-  l=min(hi,.05+p*1.05);c=lerpc(FC,l);z=1.03-.03*p
-  m=warp(M['C'],1.08*z,540,1000,540,930);im=comp(G2.copy(),m,fill(m,l,c),.6,34);return bar(im,l,c,lab)
+  z=1+.055*max(0,1-t/.75)**2;l=min(1,.09+p*.93);c=np.float32([250,158,250])
+  h=np.where(M['B'].max(1)>.5)[0];k=1476/(h[-1]-h[0])*z;m=warp(M['B'],k,540,h[0],540,194+bob(t,18));im=comp(G2.copy(),m,fill(m,l,c),.55,34);return bar(im,l,c,lab,1775,'%{}')
+FC=[(0,(20,20,240)),(.31,(20,30,239)),(.36,(12,75,219)),(.54,(11,112,194)),(.62,(15,157,172)),(.75,(13,189,146)),(.93,(10,225,115)),(1,(8,249,60))]
+FV=[(.47,(15,101,178)),(.57,(22,129,157)),(.64,(27,153,135)),(.73,(13,173,104)),(.81,(13,194,82)),(.93,(15,217,53)),(1,(12,243,14))]
+def shotC(p,t,lab,vide=False):
+  l=(min(1,1.07-.60*p) if vide else min(1,.10+p*.95));c=lerpc(FV if vide else FC,l)
+  h=np.where(M['C'].max(1)>.5)[0];H0,T0=(1342,334) if vide else (1552,181);m=warp(M['C'],H0/(h[-1]-h[0]),540,h[0],540,T0+bob(t,21));im=comp(G2.copy(),m,fill(m,l,c),.6,34);return bar(im,l,c,lab)
 def spine(d,cx,y0,y1,w,hot):
   n=17
   for i in range(n):
@@ -110,7 +113,7 @@ def shotL(p,t,cu):
       x=(1-e)*420;d.rounded_rectangle((690+x,1046,880+x,1142),44,fill=(255,122,40),outline=(255,205,160),width=5)
     # lune
     d.ellipse((760,330,930,500),fill=(255,240,190))
-  im=pil(im,bed);im=pil(im,lambda d:d.ellipse((705,300,875,470),fill=(3,13,43)))
+  im=pil(im,bed);im=pil(im,lambda d:d.ellipse((705,300,875,470),fill=tuple(int(v) for v in im[385,700][::-1])))
   im=comp(im,m,(255,255,255),.55,30)
   hc=(60,235,90) if cu else (60,60,255);r=np.zeros((H,W),np.float32);cv2.ellipse(r,(520,1085),(95,46),0,0,360,1,-1);r=cv2.GaussianBlur(r,(0,0),24)*(.6+.3*math.sin(t*8))
   im=im*(1-r[...,None])+np.float32(hc)*r[...,None]
@@ -132,14 +135,34 @@ def photo(i,p,k):
 def page(path,y0,y1,p,z0=1,z1=1.06):
   i=load(path);s=W/i.shape[1];e=p*p*(3-2*p);y=(y0+(y1-y0)*e)*s;z=z0+(z1-z0)*p
   return cv2.warpAffine(i,np.float32([[s*z,0,540-540*z],[0,s*z,960-960*z-y*z]]),(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+LW=json.load(open('an/larg.json'));LX={}
+FB=ImageFont.truetype('fonts/fallback.ttf',4*104)
+ROND=set('OCSGQ');DIAG=set('AVTYXL')
+def letter(ch):   # lettre Lexend ramenée à la largeur et à la graisse mesurées sur l'original (x4)
+  if ch in LX: return LX[ch]
+  a=Image.new('L',(1000,1000));d=ImageDraw.Draw(a)
+  if ch in 'ÀÂÇÉÈÊÎÔÛ': d.text((300,662),ch.lower(),font=FB,fill=255,anchor='ls')   # accents : petite police de secours, comme l'original
+  else: d.text((300,662-10),ch,font=F(4*105),fill=255,anchor='ls',stroke_width=10,stroke_fill=255)
+  b=a.getbbox();g=np.asarray(a)[:,b[0]:b[2]]
+  if ch.isalpha() and ch not in 'ÀÂÇÉÈÊÎÔÛ':
+    w=LW.get(ch) or LW['O' if ch=='Q' else 'N']*{'Q':1,'D':1.0,'H':1.02,'L':.8,'V':1.16,'X':1.14,'Y':1.1,'J':.8,'K':1.05,'W':1.5}.get(ch,1)
+    g=cv2.resize(g,(int(round(w*4)),1000),interpolation=cv2.INTER_AREA)
+  LX[ch]=g;return g
+def word(w):
+  P=[];x=0
+  for i,ch in enumerate(w):
+    g=letter(ch)
+    if i:
+      q=w[i-1];x+=int(4*(8.3 if not({q,ch}&(ROND|DIAG)) else 5.2 if (q in ROND|DIAG and ch in ROND|DIAG) else 6.6))
+    P.append((x,g));x+=g.shape[1]
+  o=np.zeros((1000,x),np.uint8)
+  for a,g in P:o[:,a:a+g.shape[1]]=np.maximum(o[:,a:a+g.shape[1]],g)
+  k=min(1,1000/(x/4));o=cv2.resize(o,(int(x/4*k),int(250*k)),interpolation=cv2.INTER_AREA)
+  r=np.zeros((260,W),np.uint8);x0=540-o.shape[1]//2;y0=int(132-(662-162)/4*k);y1=min(260,y0+o.shape[0]);r[y0:y1,x0:x0+o.shape[1]]=o[:y1-y0];return r
 CAP={}
 def caption(im,w):
   if w not in CAP:
-    s=112;f=F(s);adv=lambda f:sum(f.getlength(c) for c in w)   # lettre à lettre : sans crénage ni contour, comme l'original
-    while adv(f)>1000: s-=2;f=F(s)
-    a=Image.new('L',(W,260));d=ImageDraw.Draw(a);x=540-adv(f)/2
-    for c in w: d.text((x,130),c,font=f,fill=255,anchor='lm');x+=f.getlength(c)
-    bb=a.getbbox();a=np.roll(np.asarray(a),round(540-(bb[0]+bb[2])/2),1)
+    a=word(w)
     a=np.asarray(a,np.float32)/255;sh=cv2.GaussianBlur(np.roll(a,5,0),(0,0),7);CAP[w]=(a[...,None],np.clip(sh*1.1,0,.8)[...,None])
   a,sh=CAP[w];y=966-130;r=im[y:y+260];r=r*(1-sh);im[y:y+260]=r*(1-a)+255*a;return im
 SH=tl['shots'];WD=tl['words']
@@ -148,6 +171,7 @@ def frame(n):
   if s=='A':im=shotA(p,u)
   elif s=='A2':im=shotA(p,u,170,175)
   elif s=='B':im=shotB(p,u,g)
+  elif s=='CV':im=shotC(p,u,g,True)
   elif s in('C','C2'):im=shotC(p,u,g)
   elif s=='S':im=shotS(p,u)
   elif s=='L0':im=shotL(p,u,0)
