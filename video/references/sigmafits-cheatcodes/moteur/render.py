@@ -157,8 +157,12 @@ def word(w):
     P.append((x,g));x+=g.shape[1]
   o=np.zeros((1000,x),np.uint8)
   for a,g in P:o[:,a:a+g.shape[1]]=np.maximum(o[:,a:a+g.shape[1]],g)
-  k=min(1,1000/(x/4));o=cv2.resize(o,(int(x/4*k),int(250*k)),interpolation=cv2.INTER_AREA)
+  k=.95*min(1,1000/(x/4));   # -5 % demandé
+  o=cv2.resize(o,(int(x/4*k),int(250*k)),interpolation=cv2.INTER_AREA)
   r=np.zeros((260,W),np.uint8);x0=540-o.shape[1]//2;y0=int(132-(662-162)/4*k);y1=min(260,y0+o.shape[0]);r[y0:y1,x0:x0+o.shape[1]]=o[:y1-y0];return r
+def fixe(p):
+  if p not in PH: PH[p]=cv2.resize(cv2.imread(p),(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)
+  return PH[p].copy()
 CAP={}
 def caption(im,w):
   if w not in CAP:
@@ -178,9 +182,8 @@ def frame(n):
   elif s=='L1':im=shotL(p,u,1)
   elif s=='P':im=photo(g,p,k)
   elif s=='N':im=cover(load(R+'anatomie.png'),1.25+.3*p,.5,.72)
-  elif s=='R':im=page(R+'routine.png',0,120,p,1.0,1.12)
-  elif s=='W':im=page('an/site1.png',0,60,p,1.0,1.14)
-  elif s=='W2':im=page('an/site_full.png',W2[0],W2[1],p,1.0,1.05)
+  elif s in('R','W2'):im=fixe(R+'routine.png')   # intérieur du site, plein écran, sans zoom ni défilement
+  elif s=='W':im=fixe(R+'ui.png')
   w=[x for x in WD if round(x[0]*FPS)<=n]
   return np.clip(caption(im,w[-1][1].upper()),0,255).astype(np.uint8)
 W2=(4300,4900)
