@@ -23,3 +23,5 @@ Les pages `d`, `e`, `f` servent de base à `gen2.py`, qui produit les pages `d2`
 - Zone visible mesurée sur une capture TikTok de l'utilisateur (vidéo 1080×1920) : rien d'important au-dessus de y = 220 (barre de recherche), à moins de 55 px des bords, ni à droite de x = 910 sous y = 940 (icônes).
 - Tableau de bord : captures du vrai écran « Ma taille » de l'app (`meme_streamer_vrai_dashboard.js`, `?preview=plan`), jamais redessiné.
 - 1 = `e2` (os, puis tableau de bord à 14 ans à 6,35 s), 2 = `d2` (17 ans, 183 cm, hors moteur), 2 bis = `g2` (15 ans, 168 → 177,5 cm, moteur), 3 = `f2` (commentaire inventé, tableau de bord à 15 ans à 5,9 s).
+- **Coupe demandée par l'utilisateur** : la phrase « On a commencé à essayer de pousser » du fond vert (0 à 1,46 s) est retirée. La première parole est « Fallait faire ça avant ! », à 1,8 s. Vidéos de 372 images (12,4 s) ; les repères ci-dessus après 2,8 s arrivent 1 s plus tôt.
+- Images du calcul accéléré : `node meme_streamer_images.js d2 x calc`, en plus du rendu normal.

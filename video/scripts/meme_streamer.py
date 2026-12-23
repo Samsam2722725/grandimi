@@ -10,6 +10,8 @@ conf={'a':(319,39,'viral.mp4',[('whoosh',1.0,.2),('crack',7.0,.25)]),'b':(363,0,
  'e':(402,-39,'vert.mp4',[('roulement',0,.12),('tick',.1,.2),('slam',2.78,.22),('whoosh',4.65,.2),('crack',9.95,.25)]),
  'f':(402,-39,'vert.mp4',[('roulement',0,.12),('tick',.2,.25),('tick',.65,.25),('tick',1.1,.25),('tick',1.55,.25),('slam',2.78,.22),('ding',8.7,.14)])}[v]
 N,d,au,sons=conf
+COUPE=v in ('d2','e2','f2','g2')   # sans « On a commencé à essayer de pousser » : « Fallait » à 1,8 s
+if COUPE: N-=30;sons=[(s,t/2.8*1.8 if t<2.7 else t-1,g) for s,t,g in sons]
 if v in 'bc':
     comp.M=np.float32([[1.35,0,-270],[0,1.35,1600-507*1.35]]);comp.B0,comp.B1=0,1600
 vide=Image.new('RGBA',(W,H),(0,0,0,0))
@@ -32,12 +34,15 @@ def rim(n):
     if v=='e': return BL if 5.0<t<9.9 else RO
     return OR if 5.05<t<9.8 else RO
 def une(n):
+    if COUPE:
+        o=n+30;f=cv2.imread(f'f_{v}_calc/{n:04d}.jpg' if n<=54 else f'f_{v}/{o:04d}.jpg')[...,::-1]
+        return pro(f,max(44,n-9),tx(o if n>54 else 1),rim(o if n>54 else 1),1-(1-min(1,max(0,(n-48)/6)))**3)
     f=cv2.imread(f'f_{v}/{n:04d}.jpg')[...,::-1]
     if d<0: return pro(f,max(1,n+d),tx(n),rim(n),1-(1-min(1,max(0,(n-36)/9)))**3)
     return image(f,n+d,T[0] if n<249 else T[1])
 if liste:
     cv2.imwrite(f't_{v}.jpg',np.hstack([cv2.resize(une(n)[200:1760],None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA) for n in liste]));sys.exit()
-cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',au];fc='[1:a]aresample=48000'+(',adelay=1300:all=1' if d<0 else '')+'[v0];';
+cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',au];fc='[1:a]aresample=48000'+(',atrim=1.465,asetpts=PTS-STARTPTS,afade=t=in:d=0.015,adelay=1765:all=1' if COUPE else ',adelay=1300:all=1' if d<0 else '')+'[v0];';
 for i,(s,t,g) in enumerate(sons): cmd+=['-i',X+s+'.wav'];fc+=f'[{i+2}:a]aresample=48000,volume={g},adelay={int(t*1000)}:all=1[v{i+1}];'
 fc+=''.join(f'[v{i}]' for i in range(len(sons)+1))+f'amix=inputs={len(sons)+1}:duration=first:normalize=0,alimiter=limit=.97[a]'
 cmd+=['-filter_complex',fc,'-map','0:v','-map','[a]','-vf','scale=out_color_matrix=bt709','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',f'{N/30:.4f}','-movflags','+faststart',f'v2_{v}.mp4']
