@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:BC;src:url(/barlow-condensed-latin-800-normal.woff2)}@font-face{font-family:CA;src:url(/caprasimo-latin-400-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Inter,sans-serif}.a{position:absolute}
+.tx{left:0;width:1080px;text-align:center;font:800 92px/1.06 BC;color:#ee343f;-webkit-text-stroke:20px #fff;paint-order:stroke fill;text-transform:uppercase;filter:drop-shadow(0 4px 7px #0006)}
+.ja{color:#ffd83a;-webkit-text-stroke:12px #000;font-size:58px;text-transform:none}
+.sc{font:400 108px/1.1 CA;color:#fff;-webkit-text-stroke:16px #000;text-transform:none}</style>
+<div id=mo class=a style="inset:0;transform-origin:50% 45%"><canvas id=bg class=a width=1080 height=1920></canvas><img id=d1 class=a src=n_ma.png style="left:110px;top:318px"><img id=d2 class=a src=n_points.png style="left:110px;top:318px"><div id=gl class=a style="transform-origin:0 0"></div><div id=ba class=a style="background:#caff1a;border-radius:20px;box-shadow:0 0 10px 3px #9dff00,0 0 40px 10px #7dff0088"></div></div>
+<div id=nav class=a style="left:0;width:1080px;top:1606px;height:154px;background:#0d0d0d;overflow:hidden"><div id=nl class=a style="left:0;top:0;width:1080px;height:2px;background:#222"></div><div class=a id=ni style="left:110px;top:0;width:860px;height:144px"></div></div>
+<div id=url class=a style="left:0;top:214px;width:1080px;height:96px;background:#1c1c1e;border-bottom:1.5px solid #ffffff1c"><svg class=a style="left:66px;top:29px" width=110 height=40 fill=none stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M20 4L5 20L20 36" stroke=#4b9dff /><path d="M70 4L85 20L70 36" stroke=#5a5a60 /></svg><div class=a style="left:178px;top:12px;width:726px;height:72px;border-radius:22px;background:#3a3a3e;display:flex;align-items:center;justify-content:center;gap:14px;font-size:42px;font-weight:500;color:#fff"><svg width=27 height=34 viewBox="0 0 27 34"><rect y=14 width=27 height=20 rx=5 fill=#c7c7cc /><path d="M6 15V9a7.5 7.5 0 0115 0v6" stroke=#c7c7cc stroke-width=4 fill=none /></svg><span id=ut>grandimi.com</span></div><svg class=a style="left:940px;top:24px" width=48 height=48 fill=none stroke=#4b9dff stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M39 17A17 17 0 1 0 41 26"/><path d="M41 6V18H29"/></svg></div>
+<div id=t1 class="a tx"></div><div id=t2 class="a tx ja"></div><div id=t3 class="a tx sc"></div>
+<script src=perso.b.js></script><script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),p=(t,a,d)=>cl((t-a)/d),io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,out=x=>1-(1-x)**3,mix=(a,b,x)=>a+(b-a)*x;
+const K='blendShape1.',N=(t,f,s)=>Math.sin(t*f+s)*.6+Math.sin(t*f*1.73+s*2.1)*.4;
+const GP={pos:[4,166,126],vers:[4,160,0],fov:34},PR={pos:[-3,166,126],vers:[-3,160,0],fov:34},C1={pos:[0,118,501],vers:[0,105.5,0],fov:29,sol:1,fexpo:1},C2={pos:[-6,126,430],vers:[0,116,0],fov:29,sol:1,fexpo:1};let D={};
+// couleur du fond de l'app et barre d'onglets prises sur la capture
+window.pret=async()=>{const i=await init();await document.fonts.load('800 90px BC');await document.fonts.load('90px CA');await document.fonts.ready;D={gp:decor(GP,15),pr:decor(PR,15),c1:decor(C1,5),c2:decor(C2,6)};
+ const im=$('d1');await im.decode();await $('d2').decode();const c=document.createElement('canvas');c.width=860;c.height=1432;const x=c.getContext('2d');x.drawImage(im,0,0);const px=(a,b)=>'rgb('+[...x.getImageData(a,b,1,1).data].slice(0,3)+')';let y=1400;while(y>1200&&px(4,y)==px(4,1420))y--;window.NY=y;document.body.dataset.f=px(4,10);$('nav').style.background=px(4,1425);$('nl').style.background=px(4,y);const h=1432-y;$('nav').style.height='400px';$('nav').style.top=1750-h+'px';$('ni').style.height=h+'px';$('ni').style.background=`url(n_ma.png) 0 -${y}px`;return y};
+const doigt=(t,up=[-.02,-.95,.32])=>{const w=Math.sin(t*8.6)*.13;return{c:'L',up,av:[-.1+w*.35,.9,.42],main:[-.05+w,1,.12+.1*Math.sin(t*5)],tw:.75+w}};
+const cligne=t=>Math.max(...[1.05,3.2,5.05,6.55,8.8,11.7,13.9].map(c=>Math.max(0,1-Math.abs(t-c)/.09)));
+window.seek=t=>{
+ const plan=t<2.1667?0:t<3.7333?1:t<5.5667?2:t<7?3:t<9.3667?4:t<10.5667?5:t<12.8?6:7,v=[0,2.1667,3.7333,5.5667,7,9.3667,10.5667,12.8,14.8],u=(t-v[plan])/(v[plan+1]-v[plan]),d=t-v[plan];
+ const mor={[K+'AU_45_Blink']:cligne(t)*.95},souffle=[.05*N(t,1.5,1),.025*N(t,1.9,2),.03*N(t,1.2,3)];let g={t,tete:souffle,mor},c={...GP},ex='',z=1,bars=null;
+ const T=(id,s,y,a=1,sc=1,ro=0)=>{const e=$(id);e.style.opacity=s?a:0;if(s){e.innerHTML=s;e.style.top=y+'px';e.style.transform=`rotate(${ro}deg) scale(${sc})`}};
+ const pop=x=>1+.16*(1-out(cl(x/.16)));let t1='',t2='',t3='';
+ if(plan==0){g.doigt=doigt(t);mor[K+'AU_02_OuterBrowRaiser']=.45*io(p(t,.2,.4));mor[K+'AK_44_MouthSmileLeft']=.25;z=1+.05*io(u)}
+ if(plan==1){z=mix(1.0,1.13,io(u))}
+ if(plan==2){g.corps=mix(-1.36,-1.47,out(p(d,0,.7)));c={...PR};z=1+.05*u}
+ if(plan==3){g.doigt=u<.74?doigt(t):null;if(u>=.58&&u<.8){const q=io((u-.58)/.22);g.doigt={c:'L',up:[mix(-.02,.2,q),-.95,mix(.32,.02,q)],av:[mix(-.1,.09,q),mix(.9,-1,q),mix(.42,.5,q)],main:[mix(-.05,.09,q),mix(1,-1,q),.3],tw:.75*(1-q)}}else if(u>=.8)g.doigt=null;z=1.04+.03*u}
+ if(plan==4||plan==5){c={...(plan==4?C1:C2)};g.corps=plan==4?0:.5;z=1+.035*u;const s=plan==4?0:5,k=(t-7)/.42+(plan==5?.4:0),i=Math.floor(k),f=io(k-i),m=i%4;
+  const X=540,LW=plan==4?255:265,Y0=390,Y1=plan==4?1740:1790;bars=m%2==0?{h:1,y:m==0?mix(Y0,Y1,f):mix(Y1,Y0,f)}:{h:0,x:m==1?mix(X-LW,X+LW,f):mix(X+LW,X-LW,f)};bars.L=LW;bars.Y0=Y0;bars.Y1=Y1;
+  const m2=(plan==4?181:181);c.vert=bars.h?[0,mix(m2,5,(bars.y-Y0)/(Y1-Y0)),46,950]:[mix(-34,34,(bars.x-X+LW)/(2*LW)),95,46,950]}
+ const res=plan>=6;let gx=0,gy=0,gs=1;
+ if(res){c={pos:[0,146,180],vers:[0,141,0],fov:34,env:.45};const dr=plan==7||t<11.55;g.doigt={...doigt(t),c:dr?'R':'L',up:[dr?.02:-.02,-.95,.32],av:[dr?.12:-.12,.9,.42],main:[dr?-.25:.25,1,.12],tw:dr?-.75:.75};if((plan==6&&t>12.35)||(plan==7&&t>13.8))g.doigt=null;mor[K+'AK_44_MouthSmileLeft']=mor[K+'AK_45_MouthSmileRight']=.65;mor[K+'AU_02_OuterBrowRaiser']=.4;
+  gs=.40;gx=540-540*gs;gy=1606-1252*gs+(plan==7?mix(-150,0,out(p(d,0,1))):0)}
+ pose(g);rendu(c);
+ const G=$('gl').style;G.transform=res?`translate(${gx}px,${gy}px) scale(${gs})`:'';G.filter=res?'drop-shadow(0 0 40px #000c) drop-shadow(0 12px 30px #000)':'';G.clipPath='';
+ const cx=$('bg').getContext('2d');if(res){cx.fillStyle=document.body.dataset.f;cx.fillRect(0,0,1080,1920)}else cx.drawImage([D.gp,D.gp,D.pr,D.gp,D.c1,D.c2][plan],0,0);
+ $('d1').style.opacity=plan==6?1:0;$('d2').style.opacity=plan==7?1:0;$('nav').style.display=res?'block':'none';
+ // balayé flou vers les résultats, comme l'original
+ const w1=p(t,10.33,.23),w2=p(t,10.5667,.22);let mv='';if(plan==5&&w1>0)mv=`translateY(${-900*w1**3}px)`,ex=`blur(${26*w1}px)`;if(plan==6&&w2<1)mv=`translateY(${700*(1-out(w2))}px)`,ex=`blur(${22*(1-w2)}px)`;
+ $('mo').style.transform=mv+` scale(${res?1:z})`;$('mo').style.filter=ex;$('nav').style.opacity=plan==6?w2:1;
+ const B=$('ba').style;if(bars){B.display='block';if(bars.h){B.left=540-bars.L-20+'px';B.width=2*bars.L+40+'px';B.top=bars.y-8+'px';B.height='16px'}else{B.left=bars.x-8+'px';B.width='16px';B.top=bars.Y0+'px';B.height=bars.Y1-bars.Y0+'px'}}else B.display='none';
+ T('t1','');T('t2','');T('t3','');$('url').style.opacity=0;const uo=(a,y)=>{$('url').style.opacity=a;$('url').style.transform=`translateY(${y}px)`};
+ if(plan==0){T('t1','Tu vas faire<br>quelle taille ?',236);T('t2','on va voir…',444,1,1)}
+ if(plan==1)T('t1','1. Mets ton âge<br>et ta taille',236,1,pop(d));
+ if(plan==2)T('t1','2. La taille<br>de tes parents',236,1,pop(d));
+ if(plan==3){uo(1,-60*(1-out(p(d,0,.22))));T('t1','3. Va sur grandimi.com',344,1,pop(d));$('ut').textContent='grandimi.com'.slice(0,Math.round(12*p(d,.12,.62)))||'\u00a0'}
+ if(plan==4||plan==5){const an=plan==4?t<8.6:t<10.1;T('t3',an?'Analyse…':'Tu vas faire…',240,w1?1-w1:1,1,0)}
+ if(res)$('ut').textContent='grandimi.com';
+ if(plan==6){uo(w2,0);T('t1','Résultats',1490,w2)}
+ if(plan==7){uo(1,0);T('t1','Ta croissance',1490,1,pop(d))}
+}</script>
