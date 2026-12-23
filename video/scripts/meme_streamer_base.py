@@ -21,9 +21,14 @@ def decor(page,haut,url):
     h=B1-B0-84;c=Image.new('RGB',(W,h),(10,10,10));c.paste(p,(0,-haut));im.paste(c,(0,B0+84));im.paste(barre(url),(0,B0));return im
 S=.5625*K;M=np.float32([[S,0,-102*K],[0,S,516*K]])
 def streamer(k):
-    g=cv2.imread(f'fr_g/{k:04d}.png').astype(np.float32)
+    g=cv2.imread(f'fr_g/{k:04d}.png')
+    # flèches d'interface incrustées dans la source, puis bord droit de la webcam adouci
+    if (np.abs(g[292,700].astype(int)-g[5,5]).sum()>90):
+        z=np.zeros(g.shape[:2],np.uint8);cv2.circle(z,(712,277),12,255,-1);cv2.circle(z,(712,307),12,255,-1);g=cv2.inpaint(g,z,5,cv2.INPAINT_TELEA)
+    g=g.astype(np.float32)
     b,gr,r=g[...,0],g[...,1],g[...,2];ex=gr-np.maximum(b,r)
     a=np.clip(1-(ex-25)/110,0,1);g[...,1]=np.minimum(gr,np.maximum(b,r)+6)
+    a=a*np.clip((732-np.arange(a.shape[1]))/26,0,1)[None]
     a=cv2.erode(a,np.ones((2,2)));a=cv2.GaussianBlur(a,(3,3),0)
     # couleur du bord : enlève le reste de vert
     A=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_CUBIC);C=cv2.warpAffine(g,M,(W,H),flags=cv2.INTER_CUBIC)
