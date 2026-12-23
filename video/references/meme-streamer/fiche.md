@@ -14,3 +14,10 @@ C : garçon 15 ans, 168 cm, père 180, mère 167, réglages par défaut → 177,
 
 Rendu : dossier de travail (chemins en tête de `meme_streamer_images.js`), `npm i three esbuild`, `esbuild os.js --bundle --outfile=os.b.js`,
 `node meme_streamer_images.js a|b|c`, puis `python meme_streamer.py a|b|c`. A2 et C : +6 dB à la fin.
+
+## B3 (`d`) : calcul puis dashboard, 402 images
+
+L'audio du fond vert commence à 1,3 s. 0-2,8 s : corps scanné en nuage de points ; 2,8 s (« Fallait ») : 183 cm ; 7,8 s : +5 cm ; 9,65 s : 21 ans.
+**Chiffres d'exemple choisis par l'utilisateur, hors du moteur** : 17 ans, 172 → 183 cm, +5. Pour 17 ans et 172 cm, les 48 profils
+essayés donnent 172 à 179,3 cm, et 175,2 à 180,3 cm optimisé. À corriger avant toute publication. Mention « Exemple de profil » à l'écran.
+Compiler aussi `corps.js` en `corps.b.js`.
