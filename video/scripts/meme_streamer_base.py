@@ -41,19 +41,19 @@ FIN=['Lis la description','si tu veux atteindre','ta taille maximal']
 HB=['Quand ton pote','découvre enfin','sa taille adulte','estimée']
 
 # --- version soignée du streamer : débruitage, netteté, contraste, lumière de bord, fondu en bas ---
-def pro(fond,k,txt,rim,entree=1.0,bas=1740,s=1.1,ox=-190):
+def pro(fond,k,txt,rim,entree=1.0,bas=1740,s=1.1,ox=-190,cle=(22,85,3,1.3)):
     g=cv2.imread(f'fr_g/{k:04d}.png')
     if np.abs(g[292,700].astype(int)-g[5,5]).sum()>90:
         z=np.zeros(g.shape[:2],np.uint8);cv2.circle(z,(712,277),12,255,-1);cv2.circle(z,(712,307),12,255,-1);g=cv2.inpaint(g,z,5,cv2.INPAINT_TELEA)
-    g=cv2.bilateralFilter(g,5,14,3)[100:512,150:760].astype(np.float32)   # zone utile
-    b,gr,r=g[...,0],g[...,1],g[...,2];mx=np.maximum(b,r);a=np.clip(1-(gr-mx-22)/85,0,1);g[...,1]=np.minimum(gr,mx+4)
+    g=cv2.bilateralFilter(g,5,14,cle[2])[100:512,150:760].astype(np.float32)   # zone utile
+    b,gr,r=g[...,0],g[...,1],g[...,2];mx=np.maximum(b,r);a=np.clip(1-(gr-mx-cle[0])/cle[1],0,1);g[...,1]=np.minimum(gr,mx+4)
     a*=np.clip((732-150-np.arange(a.shape[1]))/26,0,1)[None]
     x0=ox+150*s;y0=bas-507*s+100*s+620*(1-entree)
     M=np.float32([[s,0,x0],[0,s,y0-900]]);D=(760,bas-900)
     # le fond vert ne doit pas déteindre : on étale la couleur du sujet avant l'agrandissement
     w=cv2.GaussianBlur(a,(0,0),3)[...,None]+1e-3;et=cv2.GaussianBlur(g*a[...,None],(0,0),3)/w;g=g*a[...,None]+et*(1-a[...,None])
     C=cv2.warpAffine(g,M,D,flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE);A=np.clip(cv2.warpAffine(a,M,D,flags=cv2.INTER_CUBIC),0,1)
-    A=np.clip((cv2.GaussianBlur(A,(0,0),1.3)-.28)/.5,0,1)
+    A=np.clip((cv2.GaussianBlur(A,(0,0),cle[3])-.28)/.5,0,1)
     C=C+.75*(C-cv2.GaussianBlur(C,(0,0),1.6))+.22*(C-cv2.GaussianBlur(C,(0,0),14))
     n=np.clip(C/255,0,1);n=n**.93;n=n+.16*(n-.5)*(1-np.abs(2*n-1));gris=n.mean(2,keepdims=True);n=gris+(n-gris)*1.1
     # lumière de bord : surtout à droite et en haut, couleur du décor
