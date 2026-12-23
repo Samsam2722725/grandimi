@@ -41,14 +41,14 @@ FIN=['Lis la description','si tu veux atteindre','ta taille maximal']
 HB=['Quand ton pote','découvre enfin','sa taille adulte','estimée']
 
 # --- version soignée du streamer : débruitage, netteté, contraste, lumière de bord, fondu en bas ---
-def pro(fond,k,txt,rim,entree=1.0,bas=1600):
+def pro(fond,k,txt,rim,entree=1.0,bas=1740,s=1.1,ox=-190):
     g=cv2.imread(f'fr_g/{k:04d}.png')
     if np.abs(g[292,700].astype(int)-g[5,5]).sum()>90:
         z=np.zeros(g.shape[:2],np.uint8);cv2.circle(z,(712,277),12,255,-1);cv2.circle(z,(712,307),12,255,-1);g=cv2.inpaint(g,z,5,cv2.INPAINT_TELEA)
     g=cv2.bilateralFilter(g,5,14,3)[100:512,150:760].astype(np.float32)   # zone utile
     b,gr,r=g[...,0],g[...,1],g[...,2];mx=np.maximum(b,r);a=np.clip(1-(gr-mx-22)/85,0,1);g[...,1]=np.minimum(gr,mx+4)
     a*=np.clip((732-150-np.arange(a.shape[1]))/26,0,1)[None]
-    s=1.35;x0=-270+150*s;y0=bas-507*s+100*s+620*(1-entree)
+    x0=ox+150*s;y0=bas-507*s+100*s+620*(1-entree)
     M=np.float32([[s,0,x0],[0,s,y0-900]]);D=(760,bas-900)
     # le fond vert ne doit pas déteindre : on étale la couleur du sujet avant l'agrandissement
     w=cv2.GaussianBlur(a,(0,0),3)[...,None]+1e-3;et=cv2.GaussianBlur(g*a[...,None],(0,0),3)/w;g=g*a[...,None]+et*(1-a[...,None])
@@ -58,7 +58,7 @@ def pro(fond,k,txt,rim,entree=1.0,bas=1600):
     n=np.clip(C/255,0,1);n=n**.93;n=n+.16*(n-.5)*(1-np.abs(2*n-1));gris=n.mean(2,keepdims=True);n=gris+(n-gris)*1.1
     # lumière de bord : surtout à droite et en haut, couleur du décor
     R=np.array(rim[::-1],np.float32)/255;T=np.float32([[1,0,-13],[0,1,8]]);dec=cv2.warpAffine(cv2.GaussianBlur(A,(0,0),6),T,D)
-    bord=np.clip(A-dec,0,1)*A;bord*=np.clip((688-np.arange(760))/30,0,1)[None];n=1-(1-np.clip(n,0,1))*(1-.75*bord[...,None]*R)
+    bord=np.clip(A-dec,0,1)*A;bord*=np.clip((732*s+ox-30-np.arange(760))/30,0,1)[None];n=1-(1-np.clip(n,0,1))*(1-.75*bord[...,None]*R)
     y=np.arange(900,bas);A=A*np.clip((bas-y)/70,0,1)[:,None]
     o=np.asarray(fond)[...,::-1].astype(np.float32).copy();z=o[900:bas,:760]
     om=cv2.GaussianBlur(A,(0,0),22)[...,None];z=z*(1-.55*om)      # ombre portée

@@ -16,3 +16,10 @@ Chiffres du moteur : vidéo 1, 14 ans 165 cm → 180,1 ; vidéo 3, 15 ans 168 cm
 
 Rendu : dossier de travail (chemins dans `meme_streamer_images.js`), `npm i three esbuild`, compiler `os2.js` et `corps.js` en `.b.js`,
 `node meme_streamer_images.js d|e|f`, puis `python meme_streamer.py d|e|f`.
+
+## Version actuelle (d2, e2, f2, g2)
+
+Les pages `d`, `e`, `f` servent de base à `gen2.py`, qui produit les pages `d2`, `e2`, `f2`, `g2`.
+- Zone visible mesurée sur une capture TikTok de l'utilisateur (vidéo 1080×1920) : rien d'important au-dessus de y = 220 (barre de recherche), à moins de 55 px des bords, ni à droite de x = 910 sous y = 940 (icônes).
+- Tableau de bord : captures du vrai écran « Ma taille » de l'app (`meme_streamer_vrai_dashboard.js`, `?preview=plan`), jamais redessiné.
+- 1 = `e2` (os, puis tableau de bord à 14 ans à 6,35 s), 2 = `d2` (17 ans, 183 cm, hors moteur), 2 bis = `g2` (15 ans, 168 → 177,5 cm, moteur), 3 = `f2` (commentaire inventé, tableau de bord à 15 ans à 5,9 s).
