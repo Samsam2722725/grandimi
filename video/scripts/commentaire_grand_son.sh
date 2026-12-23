@@ -1,0 +1,6 @@
+X=/home/user/grandimi/video/public/sfx; V=${1:-v_com.mp4}
+# un seul whoosh ; musique maison discrète
+E="pop:0.6:.22 roulement:1.0:.12 tick:3.2:.25 tick:3.800:.13 tick:3.907:.13 tick:4.014:.13 tick:4.121:.13 tick:4.228:.13 tick:4.335:.13 tick:4.442:.13 tick:4.549:.13 tick:4.656:.13 tick:4.763:.13 tick:4.870:.13 tick:4.977:.13 tick:5.084:.13 tick:5.191:.13 tick:5.298:.13 tick:5.405:.13 tick:5.512:.13 tick:5.619:.13 tick:5.726:.13 tick:5.833:.13 tick:5.940:.13 tick:7.79:.15 tick:7.88:.15 tick:7.97:.15 tick:8.06:.15 tick:8.15:.15 tick:8.24:.15 pop:6.15:.25 pop:6.4:.22 whoosh:7.28:.22 tick:8.38:.25 slam:8.64:.2 ding:8.72:.18"
+I="";F="[1:a]aresample=48000,volume=.42,afade=t=out:st=11:d=0.5[m];";M="[m]";n=2
+for e in $E; do IFS=: read s t g <<<"$e"; I="$I -i $X/$s.wav"; d=$(python3 -c "print(int($t*1000))"); F="$F[$n:a]aresample=48000,volume=$g,adelay=$d:all=1[a$n];"; M="$M[a$n]"; n=$((n+1)); done
+ffmpeg -v error -y -framerate 30 -i f_co/%04d.jpg -i $X/music.wav $I -filter_complex "$F${M}amix=inputs=$((n-1)):duration=first:normalize=0,volume=1.8,alimiter=limit=.95[a]" -map 0:v -map "[a]" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -crf 16 -preset fast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -t 11.5 -movflags +faststart $V

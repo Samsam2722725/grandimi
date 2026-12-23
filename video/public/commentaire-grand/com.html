@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf8><style>
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Inter,sans-serif}.a{position:absolute}
+#pan{left:0;width:1080px;height:1400px;background:#fff;border-radius:34px 34px 0 0;overflow:hidden}
+.c{position:relative;padding:0 0 0 148px;margin-bottom:58px;color:#111}.c .av{position:absolute;left:30px;top:0;width:96px;height:96px;border-radius:50%;object-fit:cover}
+.fl{filter:blur(9px)}.n{font-size:34px;color:#77777c;height:46px;font-weight:500}.m{font-size:47px;line-height:58px;width:752px}.g{font-size:32px;color:#77777c;margin-top:16px;display:flex;gap:44px;font-weight:500}.g b{font-weight:600}
+.v{font-size:32px;color:#77777c;margin-top:24px;font-weight:600;display:flex;align-items:center;gap:22px}.v:before{content:"";width:66px;height:2px;background:#d5d5d8}
+.k{position:absolute;background:#fff;border-radius:12px;box-shadow:0 2px 0 #8a8c91;display:grid;place-items:center;font-size:46px;color:#111}.k.s{background:#acb2bd;font-size:32px}
+.t{position:absolute;width:104px;height:104px;border-radius:50%;background:#0003;border:4px solid #0003;opacity:0}
+</style>
+<img id=ph class=a src=k_photo.png style="transform-origin:0 0;left:0;top:0">
+<div id=pan class=a><div id=liste class=a style="left:0;top:126px;width:1080px"></div>
+<div class=a style="left:0;top:0;width:1080px;height:118px;background:#fff;display:grid;place-items:center;font-size:38px;font-weight:700;color:#111;padding-top:14px">517 commentaires</div></div>
+<div id=nav0 class=a style="inset:0;background:#0a0a0a"><img id=d1 class=a src=n_ma.png style="left:110px;top:318px"><div id=nav class=a style="left:0;width:1080px"><div id=nl class=a style="left:0;top:0;width:1080px;height:2px"></div><div class=a id=ni style="left:110px;top:0;width:860px"></div></div>
+<div class=a style="left:0;top:214px;width:1080px;height:96px;background:#1c1c1e;border-bottom:1.5px solid #ffffff1c"><svg class=a style="left:66px;top:29px" width=110 height=40 fill=none stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M20 4L5 20L20 36" stroke=#4b9dff /><path d="M70 4L85 20L70 36" stroke=#5a5a60 /></svg><div class=a style="left:178px;top:12px;width:726px;height:72px;border-radius:22px;background:#3a3a3e;display:flex;align-items:center;justify-content:center;gap:14px;font-size:42px;font-weight:500;color:#fff"><svg id=cad width=27 height=34 viewBox="0 0 27 34"><rect y=14 width=27 height=20 rx=5 fill=#c7c7cc /><path d="M6 15V9a7.5 7.5 0 0115 0v6" stroke=#c7c7cc stroke-width=4 fill=none /></svg><span id=ut></span></div><svg class=a style="left:940px;top:24px" width=48 height=48 fill=none stroke=#4b9dff stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M39 17A17 17 0 1 0 41 26"/><path d="M41 6V18H29"/></svg><div id=pg class=a style="left:0;bottom:-3px;height:5px;background:#2f8bff"></div></div></div>
+<div id=cl class=a style="left:0;width:1080px;height:900px"><div id=sai class=a style="left:0;top:0;width:1080px;height:236px;background:#fff;border-top:2px solid #e6e6e8"><img class=a src=gicon.png style="left:30px;top:30px;width:84px;height:84px;border-radius:50%"><div id=bo class=a style="left:134px;top:22px;width:650px;height:192px;border-radius:30px;background:#f1f1f2;padding:17px 24px;font-size:40px;line-height:53px;color:#111"></div><div class=a style="left:804px;top:122px;width:92px;height:92px;border-radius:50%;background:#fe2c55;display:grid;place-items:center"><svg width=46 height=46 fill=none stroke=#fff stroke-width=6 stroke-linecap=round stroke-linejoin=round><path d="M23 40V7M9 20L23 6L37 20"/></svg></div></div><div id=tou class=a style="left:0;top:236px;width:1080px;height:664px;background:#d3d6dc"></div></div>
+<div id=tap class=t></div>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),p=(t,a,d)=>cl((t-a)/d),io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,out=x=>1-(1-x)**3,mix=(a,b,x)=>a+(b-a)*x;
+const REP="c'est surtout la génétique. mais tu peux savoir combien tu vas faire".replace("'", '’');
+const A=`<div class=c><img class="av fl" src=k_av1.png><div class=n><span class=fl>heidiii xxxx</span></div><div class=m>Pourquoi tous les hommes ne peuvent pas être aussi beaux et grands que lui <img src=k_coeurs.png style="height:52px;vertical-align:-10px"></div><div class=g><span>3 h</span><b data-r>Répondre</b></div>`,B=`<div class=c><img class="av fl" src=k_av2.png><div class=n><span class=fl>user0888xxxx</span></div><div class=m>chadlite</div><div class=g><span>21 h</span><b>Répondre</b><span>♡ 886</span></div><div class=v>Voir 11 réponses</div></div>`;
+const V='<div class=v>Voir 2 réponses</div></div>';
+const E=(e,c)=>`<div class=c><div class="av fl" style="background:${c}"></div><div class=n><span class=fl>xxxxxx xxx</span></div><div class=m>${e}</div><div class=g><b>Répondre</b></div></div>`;
+$('liste').innerHTML=[E('😍😍😍','#a98b7a'),E('🔥🔥','#5b6b86'),E('😭😭😭','#b7a7b9'),E('❤️','#6f7f6a'),E('😮😮','#3d3d46'),E('🔥🔥🔥🔥','#c4a184'),E('😍','#7d5f63')].join('')+A.replace('<div class=c>','<div class=c id=cible>')+`<div id=re style="overflow:hidden"><div style="position:relative;padding:30px 0 0 92px"><img src=gicon.png style="position:absolute;left:0;top:32px;width:72px;height:72px;border-radius:50%"><div class=n style="color:#111;font-weight:700">Grandimi</div><div class=m style="width:660px;font-size:43px;line-height:54px">${REP}</div><div class=g><span>à l’instant</span><b>Répondre</b></div></div></div>`+V+B+E('😭😭','#8a93a5')+E('❤️❤️','#a98b7a');
+// clavier français
+const R=['azertyuiop','qsdfghjklm','wxcvbn’'];let h='';R.forEach((r,j)=>{const w=j<2?94:97,o=j<2?16:166;[...r].forEach((c,i)=>h+=`<div class=k data-k="${c}" style="left:${o+i*(w+11.5)}px;top:${26+j*128}px;width:${w}px;height:104px">${c}</div>`)});
+h+=`<div class="k s" style="left:16px;top:282px;width:124px;height:104px">⇧</div><div class="k s" style="left:940px;top:282px;width:124px;height:104px">⌫</div><div class="k s" style="left:16px;top:410px;width:220px;height:104px">123</div><div class=k data-k=" " style="left:248px;top:410px;width:570px;height:104px;font-size:32px">espace</div><div class="k s" id=en style="left:830px;top:410px;width:234px;height:104px">retour</div>`;$('tou').innerHTML=h;const KS=[...document.querySelectorAll('[data-k]')],base=c=>({'é':'e','ê':'e'}[c]||c);
+let Y=0,HR=0;
+window.pret=async()=>{for(const f of [400,500,600,700])await document.fonts.load(f+' 40px Inter');await Promise.all([...document.images].map(i=>i.decode()));Y=$('cible').offsetTop;HR=$('re').scrollHeight;
+ const im=$('d1'),c=document.createElement('canvas');c.width=860;c.height=1432;const x=c.getContext('2d');x.drawImage(im,0,0);const px=(a,b)=>'rgb('+[...x.getImageData(a,b,1,1).data].slice(0,3)+')';let y=1400;while(y>1200&&px(4,y)==px(4,1420))y--;const hh=1432-y;$('nav0').style.background=px(4,10);const n=$('nav').style;n.background=px(4,1425);n.height='400px';n.top=1750-hh+'px';$('nl').style.background=px(4,y);$('ni').style.cssText+=`;height:${hh}px;background:url(n_ma.png) 0 -${y}px`;return[Y,HR]};
+const D0=3.8,D1=6.05,W0=7.75,W1=8.3,FIN=8.5;
+window.seek=t=>{
+ // photo plein écran, puis réduite en haut quand les commentaires s'ouvrent
+ const o=io(p(t,.55,.5)),s0=2.26*(1+.03*p(t,0,.6)),s=mix(s0,.982,o),X=mix(540-672*s0,0,o);$('ph').style.transform=`translate(${X}px,0) scale(${s})`;
+ const kb=io(p(t,3.45,.32))*(1-io(p(t,6.2,.3)));
+ $('pan').style.top=mix(mix(1920,812,o),520,io(p(t,3.45,.32)))+'px';
+ // défilement : lancé vite, arrêt net et doux sur le commentaire
+ const pos=u=>mix(0,Y-24,1-(1-p(u,1.0,1.05))**4),v=Math.abs(pos(t)-pos(t-1/30));$('liste').style.transform=`translateY(${-pos(t)}px)`;$('liste').style.filter=v>25?`blur(${Math.min(5,v/40)}px)`:'';
+ $('re').style.height=HR*out(p(t,6.35,.3))+'px';$('re').style.opacity=p(t,6.42,.25);
+ // clavier et saisie
+ const web=t>=7.3,wk=web?1-io(p(t,FIN-.05,.25)):0;$('sai').style.visibility=web?'hidden':'visible';$('cl').style.top=mix(1920,1040,web?wk*out(p(t,7.3,.3)):kb)+'px';$('tou').style.background=web?'#2b2b2d':'#d3d6dc';for(const k of document.querySelectorAll('.k')){const g=k.classList.contains('s');k.style.background=web?(g?'#464649':'#6b6b6e'):(g?'#acb2bd':'#fff');k.style.color=web?'#fff':'#111';k.style.boxShadow=web?'0 2px 0 #0008':'0 2px 0 #8a8c91'}$('en').textContent=web?'aller':'retour';
+ let act='';const n=Math.round(REP.length*p(t,D0,D1-D0));if(!web){$('bo').innerHTML=(n?REP.slice(0,n):'')+(n<REP.length||t%1<.5?'<span style="border-left:4px solid #fe2c55;margin-left:2px"></span>':'');if(n&&n<REP.length)act=base(REP[n-1]);}
+ const G='grandimi.com',m=Math.round(12*p(t,W0,W1-W0));$('ut').innerHTML=G.slice(0,m)||'<span style="border-left:3px solid #4b9dff">\u200b</span>';$('cad').style.display=t>=FIN?'block':'none';if(web&&m&&m<12)act=G[m-1];
+ for(const k of KS)if(act&&k.dataset.k==act)k.style.background=web?'#a5a5a8':'#9fa5b0';
+ // navigateur
+ const w=out(p(t,7.3,.34));$('nav0').style.transform=`translateY(${mix(1920,0,w)}px)`;$('nav0').style.visibility=w?'visible':'hidden';const f=out(p(t,FIN+.12,.22));$('d1').style.opacity=f;$('nav').style.opacity=f;$('pg').style.width=1080*io(p(t,FIN-.05,.3))+'px';$('pg').style.opacity=t>FIN-.05&&t<FIN+.35?1:0;
+ // appuis du doigt
+ let q=[0,0,0];const b=document.querySelector('#cible [data-r]').getBoundingClientRect();if(t>3.12&&t<3.5)q=[b.left+b.width/2,b.top+b.height/2,p(t,3.12,.31)];if(t>6.0&&t<6.32)q=[850,1208,p(t,6.0,.3)];if(t>FIN-.2&&t<FIN+.1)q=[947,1738,p(t,FIN-.2,.28)];
+ const T=$('tap').style;T.opacity=q[2]?Math.sin(Math.PI*q[2]):0;T.left=q[0]-52+'px';T.top=q[1]-52+'px';T.transform=`scale(${1.25-.35*Math.sin(Math.PI*q[2])})`;T.background=web?'#fff5':'#0003';
+}</script>
