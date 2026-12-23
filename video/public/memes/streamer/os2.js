@@ -1,8 +1,8 @@
 import * as T from 'three';import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-const W=480,H=716,R=new T.WebGLRenderer({canvas:document.getElementById('os'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-const S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.55;
-const C=new T.PerspectiveCamera(24,W/H,.1,60);C.position.set(0,3.3,13.6);C.lookAt(0,-.55,0);
-const k=new T.DirectionalLight('#fff3e2',2.6);k.position.set(-4,6,6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-4,right:4,top:4,bottom:-4});k.shadow.bias=-.0008;k.shadow.normalBias=.02;S.add(k);const rl=new T.DirectionalLight('#bfe4ff',1.3);rl.position.set(5,2,-3);S.add(rl);
+const W=700,H=1090,R=new T.WebGLRenderer({canvas:document.getElementById('os2'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.16;
+const C=new T.PerspectiveCamera(24,W/H,.1,60);C.position.set(0,3.6,15.4);C.lookAt(0,-1.35,0);
+const k=new T.DirectionalLight('#ffe9d2',2.3);k.position.set(-4,6,6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-4,right:4,top:4,bottom:-4});k.shadow.bias=-.0008;k.shadow.normalBias=.02;S.add(k);const rl=new T.DirectionalLight('#ff7a35',5);rl.position.set(5,2,-4);S.add(rl);const rg=new T.DirectionalLight('#5aa8ff',2.4);rg.position.set(-6,1,-3);S.add(rg);const lp=new T.PointLight('#fff',0,6,1.6);lp.position.set(0,0,2.1);S.add(lp);
 let g=1234567;const al=()=>(g=(g*16807)%2147483647)/2147483647;
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 // os spongieux : alvéoles irrégulières
@@ -36,6 +36,18 @@ const som=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShadowMaterial({opacity:0}))
 function cellules(t,ou){const w=1024,h=256,gr=cc.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#bdeefb');gr.addColorStop(.5,'#63cdea');gr.addColorStop(1,'#2a9cc4');cc.fillStyle=gr;cc.fillRect(0,0,w,h);
  for(let i=0;i<34;i++)for(let j=-1;j<10;j++){const f=((j+(t*1.5+i*.37)%1))/9,y=f*h,r=.35+f*.9;cc.fillStyle=`rgba(12,78,112,${.35+.4*f})`;cc.beginPath();cc.ellipse(15+i*30.3+3*Math.sin(i*9+j),y,11,3+7*r,0,0,7);cc.fill();cc.fillStyle='rgba(225,250,255,.75)';cc.beginPath();cc.ellipse(13+i*30.3,y-1,3.4,1.5+2.4*r,0,0,7);cc.fill()}
  if(ou<.35){cc.fillStyle=`rgba(190,30,30,${(1-ou/.35)*.95})`;cc.fillRect(0,0,w,h)}ct.needsUpdate=true}
-const A=new T.Color('#4cc3e6'),Bc=new T.Color('#c22a2a'),E1=new T.Color('#0a86b5'),E2=new T.Color('#7a0000');
-window.os3d=(t,ou,cr)=>{const h=.055+.5*ou,y=-.75+cr*.62;dia.position.y=y;pl.position.y=y;pl.scale.y=h;epi.position.y=y+h;const q=Math.min(1,ou/.35);pc.color.copy(Bc).lerp(A,q);pc.emissive.copy(E2).lerp(E1,q);pc.emissiveIntensity=.25+.15*Math.sin(t*5)*ou;cellules(t,ou);G.rotation.y=.1*Math.sin(t*.55)-.04;R.render(S,C);
- const pt=new T.Vector3(-1.6,y+h/2,.45).project(C);return[(pt.x+1)/2*W,(1-pt.y)/2*H]};
+const A=new T.Color('#3cc6f2'),Bc=new T.Color('#ff2a22'),Gr=new T.Color('#c9ced6'),E1=new T.Color('#0a9be0'),E2=new T.Color('#ff1208'),E0=new T.Color('#20242c');
+// balayage : os réel au-dessus du plan, hologramme de points en dessous
+const pa=new T.Plane(new T.Vector3(0,1,0),0),pb=new T.Plane(new T.Vector3(0,-1,0),0),ms=[];G.traverse(o=>o.isMesh&&ms.push(o));
+const ho=new T.PointsMaterial({color:'#5f8dff',size:.028,transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false,clippingPlanes:[pb]});
+for(const o of ms){o.material.clippingPlanes=[pa];const q=new T.Points(o.geometry,ho);o.add(q)}
+const rs=[];for(let i=0;i<3;i++){const l=new T.Mesh(new T.RingGeometry(2.05+i*.16,2.07+i*.16,120).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffa060',transparent:true,opacity:[1,.4,.18][i],side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));S.add(l);rs.push(l)}
+const on=new T.Mesh(new T.RingGeometry(1,1.03,120).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff4a3a',transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));S.add(on);
+// st : 0 inconnu, 1 révélé ; choc : 0-1 onde
+window.os2=(t,ou,cr,sy,st,choc)=>{const h=.075+.6*ou,y=-.75+cr*.62;dia.position.y=y;pl.position.y=y;pl.scale.y=h;epi.position.y=y+h;const q=Math.min(1,ou/.35);
+ pa.constant=-sy;pb.constant=sy;ho.visible=sy>-7;const sc=sy>-5&&sy<2;rs.forEach(l=>{l.position.y=sy;l.visible=sc});
+ pc.color.copy(Bc).lerp(A,q).lerp(Gr,1-st);pc.emissive.copy(E2).lerp(E1,q).lerp(E0,1-st);const fl=choc>0&&choc<1?(1-choc)**2*3:0;pc.emissiveIntensity=(.55+.25*Math.sin(t*6))*st+fl;pf.emissiveIntensity=.22+.35*st+fl;
+ lp.color.copy(Bc).lerp(A,q);lp.intensity=st*(5+1.5*Math.sin(t*6))+fl*14;lp.position.y=y+h/2;
+ on.visible=choc>0&&choc<1;on.scale.setScalar(1.5+choc*2.6);on.position.y=y+h/2;on.material.opacity=1-choc;on.material.color.copy(Bc).lerp(A,q);
+ cellules(t,st<.5?1:ou);if(st<.5){cc.fillStyle='rgba(150,155,165,.9)';cc.fillRect(0,0,1024,256)}
+ G.rotation.y=.16*Math.sin(t*.6-.3);R.render(S,C)};
