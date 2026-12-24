@@ -1,0 +1,64 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=commun.css>
+<style>.ch{left:44px;width:372px;height:104px;border-radius:24px;padding:15px 24px;background:#141416d9;border:1.5px solid #ffffff22}.ch .l{font-size:23px}.ch b{font-size:42px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ch svg{position:absolute;right:24px;top:32px}</style>
+<div class="a sc" id=sc style="top:385px;height:1215px"><div class="a gr"></div><canvas class=a id=pt width=1080 height=1215></canvas>
+<canvas class=a id=corps width=1080 height=1200 style="top:15px"></canvas>
+<svg class=a id=toise width=1080 height=1215></svg>
+<div id=calc class=a style="inset:0">
+<div class="a ch" id=h0 style="top:138px"><div class=l>Âge</div><b></b></div><div class="a ch" id=h1 style="top:256px"><div class=l>Taille</div><b></b></div><div class="a ch" id=h2 style="top:374px"><div class=l>Taille des parents</div><b></b></div><div class="a ch" id=h3 style="top:492px"><div class=l>Croissance restante</div><b></b></div>
+<div class=a style="left:660px;top:1000px;width:376px;text-align:right"><div class=n id=pc style="font-size:118px;line-height:1"></div><div id=et style="font-size:27px;font-weight:600;color:#ffb388;margin-top:4px"></div></div></div>
+<div id=dash class=a style="inset:0">
+<div class="a k" id=c1 style="left:44px;top:128px;width:420px;height:168px;padding:24px 32px"><div class=l>Taille actuelle</div><div class=n style="font-size:88px;line-height:1.05">172<em>cm</em></div></div>
+<div class="a k or" id=c2 style="left:484px;top:128px;width:552px;height:168px;padding:24px 32px"><div class=l>Taille prédite</div><div class=n style="font-size:94px;line-height:1"><span id=n2></span><em>cm</em></div><div class=a id=onde style="inset:0;border-radius:34px;border:5px solid #ffd0ad"></div></div>
+<div class="a k" id=c4 style="left:44px;top:314px;width:992px;height:112px;padding:0 34px;display:flex;align-items:center;border-color:#ff7a3a"><div style="flex:1"><div style="font-weight:800;font-size:37px;letter-spacing:-.02em">Optimise ta taille</div><div style="height:12px;width:520px;border-radius:9px;background:#ffffff17;margin-top:13px;overflow:hidden"><div id=bar style="height:100%;border-radius:9px;background:linear-gradient(90deg,#ff5a1f,#ffa35c)"></div></div></div><div class=n style="font-size:82px;color:#ff7a35">+<span id=n4></span><em>cm</em></div></div>
+<div class="a k" id=c3 style="left:44px;top:444px;width:992px;height:290px"></div><div class=a id=g style="left:44px;top:444px"></div>
+<div class="a k" id=c5 style="left:650px;top:752px;width:386px;height:150px;padding:38px 26px"><div style="font-weight:700;font-size:27px;white-space:nowrap;color:#c9c9ce;line-height:1.25">Plus grand que <span style="color:#ff7a35;font-weight:800">34 %</span><br>des garçons de ton âge</div></div>
+<div class="a k" id=c6 style="left:650px;top:920px;width:386px;height:150px;padding:22px 28px"><div class=l style="font-size:27px">Croissance finie</div><div class=n style="font-size:54px;line-height:1.1"><span id=n6></span> %</div><div style="height:11px;border-radius:9px;background:#ffffff17;margin-top:6px;overflow:hidden"><div id=b6 style="height:100%;border-radius:9px;background:#ff6a2a"></div></div></div>
+<div class=a style="left:650px;top:1086px;width:386px;text-align:center;font-size:21px;color:#85858b;font-weight:500">Exemple de profil</div></div>
+<div class=a style="left:0;top:0;width:1080px;height:112px;background:#1c1c1ef5;border-bottom:1.5px solid #ffffff1c"><svg class=a style="left:34px;top:36px" width=110 height=40 fill=none stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M20 4L5 20L20 36" stroke=#4b9dff /><path d="M78 4L93 20L78 36" stroke=#5a5a60 /></svg>
+<div class=a style="left:160px;top:17px;width:800px;height:78px;border-radius:24px;background:#3a3a3e;overflow:hidden"><div id=url style="height:78px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:41px;font-weight:500;letter-spacing:-.01em"><svg width=27 height=34 viewBox="0 0 27 34"><rect y=14 width=27 height=20 rx=5 fill=#c7c7cc /><path d="M6 15V9a7.5 7.5 0 0115 0v6" stroke=#c7c7cc stroke-width=4 fill=none /></svg><span id=ut></span></div><div class=a id=ch style="left:0;bottom:0;height:7px;background:#0a84ff;border-radius:9px"></div></div>
+<svg class=a style="left:990px;top:32px" width=48 height=48 fill=none stroke=#4b9dff stroke-width=5 stroke-linecap=round stroke-linejoin=round><path d="M39 17A17 17 0 1 0 41 26"/><path d="M41 6V18H29"/></svg></div>
+</div><script src=corps.b.js></script>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,d)=>cl((t-a)/d),out=x=>1-(1-x)**4,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,res=(x)=>x<=0?0:x>=1?1:1-Math.exp(-6.5*x)*Math.cos(11*x);
+const A=1.3,F=A+1.5; // A : début de l'audio, F : résultat sur « Fallait »
+const X=a=>62+(a-13)/8*850,Y=h=>216-(h-152)/38*150;
+const passe=[[13,154],[14,160],[15,165],[16,169],[17,172]],suite=(f)=>[[17,172],[17.5,172+(f-172)*.36],[18,172+(f-172)*.68],[18.5,172+(f-172)*.89],[19,f],[20,f+.15],[21,f+.2]];
+function lisse(P){let d=`M${P[0]}`;for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],e=P[Math.min(P.length-1,i+2)];d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d}
+const L=P=>lisse(P.map(q=>[X(q[0]),Y(q[1])])),dp=L(passe),d1=L(suite(183)),d2=L(suite(188));
+$('g').innerHTML=`<svg width=992 height=290 font-family=Inter><defs><linearGradient id=A x1=0 y1=0 x2=0 y2=1><stop stop-color=#ff6a2a stop-opacity=.42 /><stop offset=1 stop-color=#ff6a2a stop-opacity=0 /></linearGradient><filter id=f x=-30% y=-80% width=160% height=260%><feGaussianBlur stdDeviation=9 /></filter><clipPath id=cz><rect id=czr height=300 /></clipPath></defs>
+<text x=32 y=44 fill=#fff font-size=28 font-weight=700>Taille / âge</text>${[160,170,180].map(h=>`<line x1=62 x2=${X(21)} y1=${Y(h)} y2=${Y(h)} stroke=#ffffff18 stroke-dasharray="3 8"/>`).join('')}
+<line x1=${X(17)} x2=${X(17)} y1=${Y(172)} y2=226 stroke=#ffffff66 stroke-width=3 stroke-dasharray="4 7"/>
+${[13,15,17,19,21].map(a=>`<text id=t${a} x=${X(a)} y=268 text-anchor=middle fill=${a==17?'#ff8a48':'#97979d'} font-size=27 font-weight=700>${a}</text>`).join('')}
+<g clip-path="url(#cz)"><path d="${dp}${d1.slice(d1.indexOf(' '))} L${X(21)} 226 L62 226Z" fill="url(#A)"/><path d="${dp}${d1.slice(d1.indexOf(' '))}" stroke=#ff6a2a stroke-width=8 fill=none stroke-linecap=round /></g>
+<path id=o2 d="${d2}" pathLength=1 stroke=#ffd2ad stroke-width=16 fill=none filter="url(#f)" stroke-dasharray=1 /><path id=o1 d="${d2}" pathLength=1 stroke=#ffd9bb stroke-width=7 fill=none stroke-dasharray=1 stroke-linecap=round />
+<circle cx=${X(17)} cy=${Y(172)} r=13 fill=#fff stroke=#ff6a2a stroke-width=7 /><g id=te><circle id=ha r=26 fill=#ff6a2a55 /><circle r=12 fill=#fff stroke=#ff6a2a stroke-width=7 /></g>
+<g id=bu><rect x=-150 y=-26 width=300 height=52 rx=26 fill=#ff7a35 /><text y=10 text-anchor=middle font-size=28 font-weight=800 fill=#190a03>+11 cm en 2 ans</text></g>
+<g id=fin><rect x=${X(21)-54} y=236 width=108 height=44 rx=22 fill=#ff4040 /><text x=${X(21)} y=268 text-anchor=middle fill=#fff font-size=27 font-weight=800>21</text></g></svg>`;
+const cx=$('pt').getContext('2d'),R=[...Array(46)].map((_,i)=>[(i*379)%1080,(i*617)%1215,1+(i*7%5)/2,.4+(i*13%10)/14]);
+let tg='';for(let i=0;i<=36;i++){const y=1094-i*26.4,g=i%4==0;tg+=`<line x1=1036 x2=${g?996:1014} y1=${y} y2=${y} stroke=#fff stroke-opacity=${g?.55:.22} stroke-width=3 />`}
+$('toise').innerHTML=tg+'<g id=cu><line x1=640 x2=1036 y1=0 y2=0 stroke=#ff8a48 stroke-width=3 stroke-dasharray="6 8"/><rect x=856 y=10 width=140 height=46 rx=23 fill=#ff6a2a /><text id=ct x=926 y=43 text-anchor=middle font-size=27 font-weight=800 fill=#190a03 font-family=Inter></text></g>';
+const ch=[[.35,'17 ans',t=>`${Math.round(10+7*t)} ans`],[.8,'',t=>`${Math.round(120+52*t)} cm`],[1.3,'',t=>`${Math.round(150+30*t)} / ${Math.round(140+27*t)} cm`],[1.85,'',t=>t<1?`${Math.round((Math.sin(t*40)+1)*9)} cm`:'calcul…']];
+window.seek=t=>{
+ cx.clearRect(0,0,1080,1215);for(const[a,b,r,v]of R){cx.fillStyle=`rgba(255,150,90,${.12+.35*v})`;cx.beginPath();cx.arc(a,(b-t*46*v+3000)%1215,r*1.5,0,7);cx.fill()}
+ const u='grandimi.com';$('ut').textContent=u;$('ch').style.width=96*io(p(t,0,F-.05))+4+'%';$('ch').style.opacity=1-p(t,F,.25);
+ // calcul : balayage de haut en bas, puis les points éclatent
+ const s=io(p(t,.1,F-.45)),y=1.86-1.9*s,x=p(t,F-.12,.3),vis=1-x;
+ if(t<F+.25){corps(t,y,x*x*1.3,vis,.3);$('corps').style.opacity=1}else $('corps').style.opacity=0;
+ $('calc').style.opacity=$('toise').style.opacity=1-p(t,F-.08,.12);
+ const py=1094-(Math.max(0,1.8-1.9*(1-s))/1.8)*0-(p(t,.1,F-.6)**.8)*0;const hh=172*io(p(t,.25,1.6)),yy=1094-(hh/172)*937;$('cu').setAttribute('transform',`translate(0 ${yy})`);$('cu').style.opacity=cl((hh-35)/20);$('ct').textContent=Math.round(hh)+' cm';
+ ch.forEach((c,i)=>{const q=p(t,c[0]-.12,.35),e=$('h'+i);e.style.opacity=.25+.75*q;e.style.transform=`translateX(${-26*(1-out(q))}px)`;e.style.borderColor=q>0&&t<c[0]+.5?'#ff7a3a':'#ffffff22';e.lastElementChild.textContent=q?c[2](out(p(t,c[0]-.05,.5))):'–'});
+ const v=Math.min(100,Math.round(100*(.55*p(t,.05,F-.2)+.45*io(p(t,.3,F-.45)))));$('pc').innerHTML=v+'<em>%</em>';$('et').textContent=v<34?'Analyse du profil':v<72?'Courbe de croissance':'Calcul de la taille adulte';
+ // dashboard
+ const D=(id,a,dy=70)=>{const q=p(t,a,.55);$(id).style.opacity=cl(q*4);$(id).style.transform=`translateY(${(1-res(q))*dy}px)`};$('dash').style.opacity=t>=F-.02?1:0;
+ D('c1',F);D('c4',F+.12);D('c3',F+.2);D('g',F+.2);D('c5',F+.3);D('c6',F+.38);
+ const r=p(t,F,.6);$('n2').textContent=Math.round(172+11*out(p(t,F-.05,.45)));$('c2').style.opacity=r>0?1:0;$('c2').style.transform=`scale(${1+.18*(1-res(r))})`;$('c2').style.filter=`brightness(${1+1.1*(1-out(p(t,F,.35)))})`;$('onde').style.opacity=1-p(t,F,.6);$('onde').style.transform=`scale(${1+.3*out(p(t,F,.6))},${1+.8*out(p(t,F,.6))})`;
+ const pu=(Math.sin(t*6)+1)/2,m=io(p(t,F+.5,1.4)),a=17+2*m,S=suite(183);$('czr').setAttribute('width',X(13+4*io(p(t,F+.2,.5)))+(X(19)-X(17))*m+(X(21)-X(19)+20)*io(p(t,F+2.05,.7)));
+ let i=S.findIndex((q,k)=>k<6&&a<=S[k+1][0]);if(i<0)i=5;const w=(a-S[i][0])/(S[i+1][0]-S[i][0]),h=S[i][1]+(S[i+1][1]-S[i][1])*w;$('te').setAttribute('transform',`translate(${X(a)} ${Y(h)})`);$('te').style.opacity=m>0?1:0;$('ha').setAttribute('r',22+12*pu);
+ const b=p(t,F+1.35,.5);$('bu').setAttribute('transform',`translate(${X(19)+30} ${Y(183)+62}) scale(${b?res(b):0})`);
+ $('n6').textContent=Math.round(94*out(p(t,F+.5,.9)));$('b6').style.width=94*out(p(t,F+.5,.9))+'%';
+ // « c'est avant qu'il fallait faire ça » : +5 cm
+ const O=A+6.5,o=io(p(t,O,.95)),e=p(t,O,.5);$('n4').textContent=t<O?'5':Math.round(5*o);$('bar').style.width=(t<O?0:o*100)+'%';$('c4').style.filter=t<O?'saturate(.55) brightness(.8)':`brightness(${1+.7*(1-out(e))})`;if(t>=O)$('c4').style.transform=`scale(${1+.05*(1-res(e))})`;$('c4').style.boxShadow=t>O?`0 0 ${50+40*pu}px rgba(255,90,31,.45)`:'';
+ $('o1').style.strokeDashoffset=$('o2').style.strokeDashoffset=1-o;$('o1').style.opacity=$('o2').style.opacity=o>0?1:0;
+ const z=p(t,A+8.35,.5);$('fin').style.opacity=cl(z*4);$('t21').style.opacity=1-cl(z*4);$('fin').style.transformOrigin=`${X(21)}px 258px`;$('fin').style.transform=`scale(${z?.7+.3*res(z):1})`;
+}
+</script>
