@@ -43,10 +43,11 @@ Remplace « Lis la description si tu veux atteindre ta taille maximal » de l'or
 - Les scripts se lancent dans un même dossier de travail avec `vert.mp4`, les images `fr_g/`, `sfx/`, `tts2.ttf` et `epaule.json`.
 - Contrôle : regarder toutes les images distinctes (272) sur fond clair avant de rendre ; les erreurs se cachent sur les images où la main va vite.
 
-## Hypophyse sans texte, image d'origine (24/12/2026) : version retenue
+## Hypophyse sans texte, image d'origine (24/12/2026)
 
 - Demande de l'utilisateur : même image et même placement que la vidéo virale, aucun texte incrusté (posé dans TikTok).
 - Fond : `fond_origine.png`, image propre fournie par l'utilisateur, calée sur `original.mp4` par `scripts/meme_caler_fond.py` (écart médian 0,3 px). Crédit Britannica laissé en place.
 - Personne : échelle 1,0525, décalage x -190, y 966,3 en 1080×1920, mesurés sur l'original.
-- Rendu : `python meme_h3.py nu` (l'option `site` ajoute un zoom final sur grandimi.com, page `h3.html`, jamais livrée).
+- **Version retenue** : `node meme_cta_images.js h3`, puis `python meme_h3.py site` → `rendu/meme-hypophyse-zoom-final.mp4`. Zoom sur grandimi.com à 7,26 s (page `h3.html`), entouré en orange à partir de 8 s ; place libre pour les textes au-dessus et en dessous.
+- `python meme_h3.py nu` donne la même vidéo sans le zoom final.
 - Image n de l'original = image n + 2 ici. Le second texte de l'original arrive donc à 8,3 s.

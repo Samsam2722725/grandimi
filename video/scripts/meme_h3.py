@@ -7,7 +7,7 @@ def fond(n,t):
     if V=='nu' or t<=T0: return FOND.copy()
     # plongée dans l'image d'origine, qui s'efface, pendant que le nom du site arrive (page h3)
     u=min(1,(t-T0)/.62);e=8*u**4 if u<.5 else 1-(-2*u+2)**4/2;z=1+5*e;b=FOND[424:BAS];M=np.float32([[z,0,870*(1-z)],[0,z,1020*(1-z)]]);b=cv2.warpAffine(b,M,(1080,BAS-424),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    k=min(1,max(0,(u-.3)/.4));b=b*(1-k)+np.array([251,254,254.])*k;h=cv2.imread(f'../f_h3/{n:04d}.jpg').astype(np.float32)[424:BAS]/255;a=min(1,max(0,(u-.3)/.3));o=FOND.copy();o[424:BAS]=b*(1-a+a*h);return o
+    k=min(1,max(0,(u-.3)/.4));b=b*(1-k)+np.array([251,254,254.])*k;h=cv2.imread(f'../f_h3/{n:04d}.jpg').astype(np.float32)[424:BAS]/255;a=min(1,max(0,(u-.42)/.18));o=FOND.copy();o[424:BAS]=b*(1-a+a*h);return o
 def une(n):
     t=(n-1)/30;o=fond(n,t);f,a=propre(D0+n-1)
     g=cv2.bilateralFilter(f.clip(0,255).astype(np.uint8),5,14,3).astype(np.float32);al=cv2.erode(a,np.ones((3,3),np.uint8)).astype(np.float32);al[499:]=np.maximum(al[499:],al[498]);g[501:]=g[500]

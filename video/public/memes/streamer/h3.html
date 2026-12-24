@@ -40,5 +40,5 @@ text{font-family:"Liberation Sans",Arimo,Arial,sans-serif;font-size:32px;fill:#1
 const NS='http://www.w3.org/2000/svg',G=document.getElementById('pts'),P=[...Array(26)].map((_,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',3+i*7%4);c.setAttribute('fill',i%3?'#ff6a2a':'#ffb27a');G.appendChild(c);return[c,(i*.381)%1,((i*53)%100)/100,i]});
 window.seek=t=>{for(const[c,o,r,i]of P){const u=(o+t*.33)%1;c.setAttribute('cx',600+r*110+Math.sin(u*7+i)*14);c.setAttribute('cy',500+u*70);c.setAttribute('opacity',Math.min(1,u*6)*(1-u)*.95)}
  const k=1+.02*Math.sin(t*5);document.getElementById('gland').setAttribute('transform',`translate(${660*(1-k)} ${340*(1-k)}) scale(${k})`)};
-window.CTA={l1:'',l2:'',t0:7.26,t2:9.35,t3:10.65};
+window.CTA={larg:790,l1:'',l2:'',t0:7.26,t2:9.35,t3:10.65};
 </script><script src=fin.js></script>
