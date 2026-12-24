@@ -6,6 +6,6 @@ Structure reprise : test sur son propre corps → « envoie à ton pote » → e
 
 - L'histoire du poignet est fausse (presque tout le monde a cette bosse) : remplacée par la pointure, les pieds grandissant avant le reste.
 - Personnage, squelette, baskets et cabinet : créés ici en code (`public/pieds/bonhomme.js`, `scene.js`), aucun modèle externe.
-- Voix : Kokoro `ff_siwis` (`scripts/pieds_voix.py`). « dos » s'écrit « dôs », sinon il est lu comme l'anglais « DOS ».
+- Voix : ElevenLabs « Lucas », générée par l'utilisateur (`public/pieds/voix.wav`). Provisoire avant ça : Kokoro `ff_siwis` (`scripts/pieds_voix.py`), où « dos » s'écrit « dôs ».
 - Écran : vraie capture `../analyse-adix/n_ma.png`.
-- Rendu : `esbuild scene.js --bundle --outfile=scene.b.js`, `node pieds_images.js f_pf` (804 images, environ 20 min), `bash pieds_son.sh`.
+- Rendu : `esbuild scene.js --bundle --outfile=scene.b.js`, `node pieds_images.js f_pf` (822 images, environ 20 min), `bash pieds_son.sh`.
