@@ -1,9 +1,10 @@
-# python meme_h3.py nu|site [images] — image de fond d'origine (fond_origine.png), aucun texte ; « site » ajoute seulement le zoom final sur grandimi.com
+# python meme_h3.py h4|nu|site [images] — image de fond d'origine (fond_origine.png), aucun texte ; « site » ajoute seulement le zoom final sur grandimi.com
 import sys;from meme_streamer_base import *
 from meme_detour import propre
 V=sys.argv[1];liste=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None;FOND=cv2.imread('fond_origine.png').astype(np.float32)
 D0=37;N=363-D0;T0=7.26;BAS=1495;s=1.0525;ox=-190;oy=966.3;Z0=960
 def fond(n,t):
+    if V=='h4': return cv2.imread(f'../f_h4/{n:04d}.jpg').astype(np.float32)   # version retenue : page h4
     if V=='nu' or t<=T0: return FOND.copy()
     # plongée dans l'image d'origine, qui s'efface, pendant que le nom du site arrive (page h3)
     u=min(1,(t-T0)/.62);e=8*u**4 if u<.5 else 1-(-2*u+2)**4/2;z=1+5*e;b=FOND[424:BAS];M=np.float32([[z,0,870*(1-z)],[0,z,1020*(1-z)]]);b=cv2.warpAffine(b,M,(1080,BAS-424),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)

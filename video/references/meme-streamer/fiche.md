@@ -48,6 +48,7 @@ Remplace « Lis la description si tu veux atteindre ta taille maximal » de l'or
 - Demande de l'utilisateur : même image et même placement que la vidéo virale, aucun texte incrusté (posé dans TikTok).
 - Fond : `fond_origine.png`, image propre fournie par l'utilisateur, calée sur `original.mp4` par `scripts/meme_caler_fond.py` (écart médian 0,3 px). Crédit Britannica laissé en place.
 - Personne : échelle 1,0525, décalage x -190, y 966,3 en 1080×1920, mesurés sur l'original.
-- **Version retenue** : `node meme_cta_images.js h3`, puis `python meme_h3.py site` → `rendu/meme-hypophyse-zoom-final.mp4`. Zoom sur grandimi.com à 7,26 s (page `h3.html`), entouré en orange à partir de 8 s ; place libre pour les textes au-dessus et en dessous.
+- **Version retenue** : `node meme_cta_images.js h4`, puis `python meme_h3.py h4` → `rendu/meme-hypophyse-v3.mp4`. « grandimi.com » est posé dans l'image dès le début, au-dessus du crédit Britannica, et la caméra plonge dessus à 7,26 s ; textes de fin inclus, accroche laissée à l'utilisateur.
+- Refusée par l'utilisateur (« nul le zoom ») : le nom qui surgit pendant un zoom sur le cerveau. `node meme_cta_images.js h3`, puis `python meme_h3.py site` → `rendu/meme-hypophyse-zoom-final.mp4`. Zoom sur grandimi.com à 7,26 s (page `h3.html`), entouré en orange à partir de 8 s ; place libre pour les textes au-dessus et en dessous.
 - `python meme_h3.py nu` donne la même vidéo sans le zoom final.
 - Image n de l'original = image n + 2 ici. Le second texte de l'original arrive donc à 8,3 s.
