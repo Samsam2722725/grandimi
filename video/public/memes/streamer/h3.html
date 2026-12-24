@@ -1,0 +1,44 @@
+<!doctype html><meta charset=utf8><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+#bande{position:absolute;left:0;top:422px;width:1080px;height:1074px;background:#fff;overflow:hidden}
+text{font-family:"Liberation Sans",Arimo,Arial,sans-serif;font-size:32px;fill:#151515}#site{font-family:Inter;font-weight:700;letter-spacing:-.01em}
+.est{display:none}</style><div id=bande><svg width=1080 height=1074 style="position:absolute;left:0;top:0;overflow:visible" fill=none>
+<defs>
+<radialGradient id=os cx=.35 cy=.25 r=.9><stop offset=0 stop-color=#f7efe9 /><stop offset=.65 stop-color=#e2d3cb /><stop offset=1 stop-color=#c3aea5 /></radialGradient>
+<linearGradient id=ti x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#d9f0fb /><stop offset=.55 stop-color=#9dd3ea /><stop offset=1 stop-color=#5fa9cb /></linearGradient>
+<radialGradient id=gl cx=.36 cy=.3 r=.85><stop offset=0 stop-color=#ffd9b8 /><stop offset=.5 stop-color=#ff9a5c /><stop offset=1 stop-color=#e8622a /></radialGradient>
+<radialGradient id=gp cx=.4 cy=.3 r=.85><stop offset=0 stop-color=#ffe9c9 /><stop offset=.6 stop-color=#f6c27d /><stop offset=1 stop-color=#d9924a /></radialGradient>
+<clipPath id=cb><rect x=306 y=26 width=728 height=540 /></clipPath>
+<marker id=fl viewBox="0 0 12 12" refX=9 refY=6 markerWidth=11 markerHeight=11 orient=auto markerUnits=userSpaceOnUse><path d="M0 1L11 6L0 11Z" fill=#151515 /></marker>
+<marker id=fl2 viewBox="0 0 12 12" refX=9 refY=6 markerWidth=20 markerHeight=20 orient=auto markerUnits=userSpaceOnUse><path d="M0 1L11 6L0 11Z" fill=#151515 /></marker></defs>
+<g class=est>
+<image href=sil.png x=2 y=345 width=310 height=750 />
+<image href=sil.png x=372 y=655 width=165 height=399 />
+<!-- loupe sur l'hypophyse -->
+<g clip-path=url(#cb)><rect x=306 y=26 width=728 height=540 fill=#fffdfa />
+<path d="M306 26H560C552 92 520 150 470 196C420 240 360 262 306 262Z" fill=url(#os) stroke=#b39d93 stroke-width=2.5 />
+<path d="M306 118C380 122 440 104 498 60M306 190C360 190 402 176 440 150" stroke=#bba69c stroke-width=5 stroke-linecap=round opacity=.7 />
+<path d="M1034 26H872C868 70 846 108 850 150C855 208 905 214 934 262C960 300 1000 306 1034 296Z" fill=url(#os) stroke=#b39d93 stroke-width=2.5 />
+<path d="M1034 100C980 96 930 110 902 150M1034 200C990 192 960 200 940 226" stroke=#bba69c stroke-width=5 stroke-linecap=round opacity=.7 />
+<path d="M560 26H872C866 78 834 110 800 146C764 184 730 222 708 262C696 286 692 314 690 340L640 342C640 306 632 276 604 252C574 226 520 214 478 206C526 160 552 96 560 26Z" fill=url(#ti) stroke=#4b93b5 stroke-width=3 />
+<path d="M664 330C664 268 700 214 748 158C784 116 812 82 820 40" stroke=#fff stroke-width=9 stroke-linecap=round opacity=.6 />
+<g id=gland><path d="M690 332C740 330 782 366 780 422C778 478 738 512 700 500C672 490 668 440 672 392Z" fill=url(#gp) stroke=#b9742f stroke-width=3 />
+<path d="M640 334C584 336 540 374 544 432C548 494 610 528 664 512C708 498 712 452 700 404C692 368 676 334 640 334Z" fill=url(#gl) stroke=#c24a18 stroke-width=3 />
+<path d="M578 398C590 374 612 362 636 362" stroke=#fff stroke-width=10 stroke-linecap=round opacity=.65 /></g><g id=pts></g></g>
+<rect x=306 y=26 width=728 height=540 stroke=#151515 stroke-width=3 />
+<!-- cerveau -->
+<image href=cerv.png x=628 y=640 width=368 height=308 />
+<rect x=738 y=836 width=60 height=52 stroke=#151515 stroke-width=3 /><path d="M738 836L306 566M798 836L1034 566" stroke=#151515 stroke-width=1.6 opacity=.35 />
+<ellipse cx=767 cy=870 rx=8 ry=10 fill=#ff7a3a stroke=#c24a18 stroke-width=2 />
+<path d="M778 436L838 414" stroke=#151515 stroke-width=2.6 /><text x=846 y=416 style="font-size:28px">l’hypophyse</text><text x=846 y=450 style="font-size:28px">produit la GH</text>
+<path d="M545 452L460 474" stroke=#151515 stroke-width=2.6 /><rect x=262 y=452 width=196 height=84 fill=#fdfcf9 /><text x=360 y=486 text-anchor=middle>taux normal</text><text x=360 y=524 text-anchor=middle>de GH</text><path d="M296 520L236 546" stroke=#151515 stroke-width=2.6 marker-end=url(#fl2) />
+<path d="M600 520L540 582" stroke=#151515 stroke-width=2.6 /><rect x=470 y=584 width=112 height=72 fill=#fdfcf9 /><text x=526 y=610 text-anchor=middle>manque de</text><text x=526 y=646 text-anchor=middle>GH</text><path d="M508 660L488 694" stroke=#151515 stroke-width=2.6 marker-end=url(#fl2) />
+<text x=640 y=968>cerveau</text></g>
+<text x=644 y=1052 font-size=34 style="font-size:36px"><tspan class=est>© </tspan><tspan id=site>grandimi.com</tspan></text>
+</svg></div>
+<script>
+const NS='http://www.w3.org/2000/svg',G=document.getElementById('pts'),P=[...Array(26)].map((_,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',3+i*7%4);c.setAttribute('fill',i%3?'#ff6a2a':'#ffb27a');G.appendChild(c);return[c,(i*.381)%1,((i*53)%100)/100,i]});
+window.seek=t=>{for(const[c,o,r,i]of P){const u=(o+t*.33)%1;c.setAttribute('cx',600+r*110+Math.sin(u*7+i)*14);c.setAttribute('cy',500+u*70);c.setAttribute('opacity',Math.min(1,u*6)*(1-u)*.95)}
+ const k=1+.02*Math.sin(t*5);document.getElementById('gland').setAttribute('transform',`translate(${660*(1-k)} ${340*(1-k)}) scale(${k})`)};
+window.CTA={l1:'',l2:'',t0:7.26,t2:9.35,t3:10.65};
+</script><script src=fin.js></script>
