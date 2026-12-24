@@ -1,6 +1,6 @@
 // Fin « zoom sur le nom du site » : la caméra plonge sur le grandimi.com déjà présent à l'image (élément #site), puis un trait l'entoure.
 // Réglages par page : window.CTA={t0,decal,y,larg,clair,estompe}. t0 et les repères sont en secondes de la vidéo finale (decal = retard de la page).
-(()=>{const o=Object.assign({t0:7.03,decal:0,y:730,larg:880,ya:545,yb:925,l1:'T’as moins de 21 ans ?',l2:'Vérifie si c’est mort',estompe:'.est'},window.CTA||{});
+(()=>{const o=Object.assign({t0:7.03,t2:9.12,t3:10.42,decal:0,y:730,larg:880,ya:545,yb:925,l1:'T’as moins de 21 ans ?',l2:'Vérifie si c’est mort',estompe:'.est'},window.CTA||{});
 const cam=document.createElement('div');cam.id='cam';cam.style.cssText='position:absolute;inset:0;transform-origin:0 0';
 const boite=document.getElementById('bande')||document.body;[...boite.childNodes].filter(n=>!/^(SCRIPT|STYLE|LINK|META)$/.test(n.nodeName)).forEach(n=>cam.appendChild(n));boite.prepend(cam);
 const dy0=boite===document.body?0:boite.offsetTop;
@@ -13,10 +13,10 @@ const mesure=()=>{cam.style.transform='';const r=document.getElementById('site')
 const page=window.seek;window.seek=tp=>{page(tp);const t=tp-o.decal;if(!F)mesure();
  const u=cl((t-o.t0)/.62),e=u<.5?8*u**4:1-(-2*u+2)**4/2;                       // plongée
  const zm=o.larg/F.w,pouls=a=>.055*Math.exp(-7*Math.max(0,t-a))*(t>=a?1:0);
- let z=Math.exp(Math.log(zm)*e)*(1+.03*cl((t-o.t0-.62)/3))*(1+pouls(o.t0+.6)+pouls(9.12)+pouls(10.42));
+ let z=Math.exp(Math.log(zm)*e)*(1+.03*cl((t-o.t0-.62)/3))*(1+pouls(o.t0+.6)+pouls(o.t2)+pouls(o.t3));
  if(e===0)z=1;const X=F.x+(540-F.x)*e,Y=F.y+(o.y-dy0-F.y)*e;
  cam.style.transform=e?`translate(${X-F.x*z}px,${Y-F.y*z}px) scale(${z})`:'';
  document.querySelectorAll(o.estompe).forEach(n=>{if(e)n.style.opacity=(1-cl((u-.35)/.4))*(n.dataset.o||1)});
- const pop=(n,a)=>{const q=res(cl((t-a)/.45));n.style.opacity=t>=a?1:0;n.style.transform=`scale(${.6+.4*q})`};pop(A,o.t0+.72);pop(B,9.12);
+ const pop=(n,a)=>{const q=res(cl((t-a)/.45));n.style.opacity=t>=a?1:0;n.style.transform=`scale(${.6+.4*q})`};pop(A,o.t0+.72);pop(B,o.t2);
  const r=cl((t-o.t0-.72)/.5);rond.style.strokeDashoffset=1-(1-(1-r)**2);rond.style.opacity=r>0?1:0};
 })();

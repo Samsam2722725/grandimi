@@ -34,3 +34,11 @@ Remplace « Lis la description si tu veux atteindre ta taille maximal » de l'or
 - `fin.js` se charge en dernier dans une page. La caméra plonge à 7,03 s (silence avant « Pas la 75e ») sur l'élément `#site`, déjà visible depuis la première image ; un trait orange l'entoure, « T'as moins de 21 ans ? » puis « Vérifie si c'est mort » sur « quand tu savais » (9,12 s). Réglages dans `window.CTA`. Les éléments de classe `est` s'effacent pendant la plongée.
 - Pages : `h` (schéma de l'hypophyse redessiné, « © grandimi.com » à la place du crédit Britannica), `g2z` (15 ans, moteur), `e2z` (cartilage). Rendus : `rendu/meme-*-zoom-site.mp4`, 319 images, -14,6 LUFS.
 - Rendu : dossier de travail `w/` avec les fichiers de `public/memes/streamer/`, `sfx/`, `vert.mp4` (= `fond-vert.mp4`), ses images dans `fr_g/%04d.png`, `meme_streamer_base.py`, `meme_cta.py` ; `npm i three esbuild`, compiler `os2.js` et `corps.js` en `.b.js`. À côté de `w/` : `node meme_cta_images.js h`, puis dans `w/` : `python meme_cta.py h`.
+
+## Hypophyse, version 2 (24/12/2026)
+
+- Départ : image 37 du fond vert (1,233 s), juste avant que le bras se lève. Son coupé pendant 0,045 s pour ne pas entendre la fin de « pousser ». Durée 10,87 s.
+- Détourage : `scripts/meme_detour.py` (`propre(i)`, i compté à partir de 0). Il retire le fauteuil, la lampe et les reflets roses, refait le casque, arrondit les coupes de la webcam et suit l'épaule avec `epaule.json` (dossier gris derrière elle). Quelques images floues sont réglées à la main (72, 162, 171, 204, 210).
+- Montage : `scripts/meme_h2.py`, page `public/memes/streamer/h2.html` (repères `t0`, `t2`, `t3` passés à `fin.js`).
+- Les scripts se lancent dans un même dossier de travail avec `vert.mp4`, les images `fr_g/`, `sfx/`, `tts2.ttf` et `epaule.json`.
+- Contrôle : regarder toutes les images distinctes (272) sur fond clair avant de rendre ; les erreurs se cachent sur les images où la main va vite.
