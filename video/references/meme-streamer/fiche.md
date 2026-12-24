@@ -63,3 +63,4 @@ Remplace « Lis la description si tu veux atteindre ta taille maximal » de l'or
 - Départ à l'image 97, sur le grand « Non » : avant, les cheveux sont coupés à plat par le bord du clip. Zoom à 5,5 s, site complet vers 6,2 s.
 - La main sort du cadre du clip à droite : elle s'efface en douceur sur les 108 derniers pixels.
 - Même fond et même accroche que le mème du streamer, accroche posée par l'utilisateur dans TikTok.
+- **Dernière version (v2)** : page `h11`, `scripts/meme_h11.py` → `rendu/meme-sensibilite-v2.mp4`. À la demande de l'utilisateur : simple fondu de 0,5 s vers le site (5,5 à 6 s), site immobile, aucun bruitage.
