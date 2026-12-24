@@ -1,10 +1,10 @@
-# python meme_h3.py h6|h5|h4|nu|site [images] — image de fond d'origine (fond_origine.png), aucun texte ; « site » ajoute seulement le zoom final sur grandimi.com
+# python meme_h3.py h8|h7|h6|h5|h4|nu|site [images] — image de fond d'origine (fond_origine.png), aucun texte ; « site » ajoute seulement le zoom final sur grandimi.com
 import sys;from meme_streamer_base import *
 from meme_detour import propre
 V=sys.argv[1];liste=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None;FOND=cv2.imread('fond_origine.png').astype(np.float32)
 D0=37;N=363-D0;T0=7.26;BAS=1495;s=1.0525;ox=-190;oy=966.3;Z0=960
 def fond(n,t):
-    if V in('h4','h5','h6'): return cv2.imread(f'../f_{V}/{n:04d}.jpg').astype(np.float32)   # version retenue : page h4
+    if V in('h4','h5','h6','h7','h8'): return cv2.imread(f'../f_{V}/{n:04d}.jpg').astype(np.float32)   # version retenue : page h4
     if V=='nu' or t<=T0: return FOND.copy()
     # plongée dans l'image d'origine, qui s'efface, pendant que le nom du site arrive (page h3)
     u=min(1,(t-T0)/.62);e=8*u**4 if u<.5 else 1-(-2*u+2)**4/2;z=1+5*e;b=FOND[424:BAS];M=np.float32([[z,0,870*(1-z)],[0,z,1020*(1-z)]]);b=cv2.warpAffine(b,M,(1080,BAS-424),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
@@ -18,8 +18,9 @@ def une(n):
     C=cv2.warpAffine(g,M,S,flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE);A=cv2.warpAffine(cv2.GaussianBlur(al,(0,0),1.5),M,S,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     A=np.clip((A-.36)/.34,0,1);A=A*A*(3-2*A)
     C=C+.7*(C-cv2.GaussianBlur(C,(0,0),1.6))+.2*(C-cv2.GaussianBlur(C,(0,0),14));m=np.clip(C/255,0,1)**.9;m=m+.16*(m-.5)*(1-np.abs(2*m-1));gr=m.mean(2,keepdims=True);m=gr+(m-gr)*1.08
-    if V in('h5','h6') and t>8.12:   # fond noir : lueur douce derrière la personne pour que le casque et la barbe se détachent
-        lu=cv2.GaussianBlur(np.pad(A,((0,60),(60,0)),mode='edge'),(0,0),16)[:-60,60:,None]*min(1,(t-8.12)/.3);o[Z0:BAS,:780]=255-(255-o[Z0:BAS,:780])*(1-lu*np.array([.30,.38,.46]))
+    TL=7.72 if V in('h7','h8') else 8.12
+    if V in('h5','h6','h7','h8') and t>TL:   # fond noir : lueur douce derrière la personne pour que le casque et la barbe se détachent
+        lu=cv2.GaussianBlur(np.pad(A,((0,60),(60,0)),mode='edge'),(0,0),16)[:-60,60:,None]*min(1,(t-TL)/.3);o[Z0:BAS,:780]=255-(255-o[Z0:BAS,:780])*(1-lu*np.array([.30,.38,.46]))
     z=o[Z0:BAS,:780];om=cv2.GaussianBlur(np.pad(A,((0,40),(0,0)),mode='edge'),(0,0),20)[:-40,:,None];z=z*(1-.12*om);A=A[...,None];o[Z0:BAS,:780]=z*(1-A)+m.clip(0,1)*255*A
     return o.clip(0,255).round().astype(np.uint8)
 if __name__=='__main__':
