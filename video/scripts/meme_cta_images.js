@@ -1,6 +1,6 @@
 // node img.js PAGE [temps,séparés]  — sans temps : les 319 images. PAGE = h | e2z | g2z | f2z
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
-const [,,v,mode]=process.argv,D=process.env.D||path.join(__dirname,'w'),dec=v[0]=='h'?0:2.8,NB=(v=='h2'||v=='h3'||v=='h4'||v=='h5'||v=='h6'||v=='h7'||v=='h8')?326:319;
+const [,,v,mode]=process.argv,D=process.env.D||path.join(__dirname,'w'),dec=v[0]=='h'?0:2.8,NB=(v=='h2'||v=='h3'||v=='h4'||v=='h5'||v=='h6'||v=='h7'||v=='h8'||v=='h9')?326:319;
 const T={html:'text/html',css:'text/css',png:'image/png',ttf:'font/ttf'};
 const srv=http.createServer((q,r)=>{const f=path.join(D,path.basename(q.url));if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',T[f.split('.').pop()]||'text/javascript');r.end(fs.readFileSync(f))}).listen(0,async()=>{
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
