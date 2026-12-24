@@ -56,3 +56,10 @@ Remplace « Lis la description si tu veux atteindre ta taille maximal » de l'or
 - Refusée par l'utilisateur (« nul le zoom ») : le nom qui surgit pendant un zoom sur le cerveau. `node meme_cta_images.js h3`, puis `python meme_h3.py site` → `rendu/meme-hypophyse-zoom-final.mp4`. Zoom sur grandimi.com à 7,26 s (page `h3.html`), entouré en orange à partir de 8 s ; place libre pour les textes au-dessus et en dessous.
 - `python meme_h3.py nu` donne la même vidéo sans le zoom final.
 - Image n de l'original = image n + 2 ici. Le second texte de l'original arrive donc à 8,3 s.
+
+## Réaction 2, « tu touches à ma sensibilité » (24/12/2026)
+
+- Fond vert : `fond-vert-sensibilite.mp4` (720×1280, 392 images ; à copier en `vert2.mp4` dans le dossier de travail). Page `h10`, montage `scripts/meme_h10.py` → `rendu/meme-sensibilite-v1.mp4` (295 images, 9,83 s).
+- Départ à l'image 97, sur le grand « Non » : avant, les cheveux sont coupés à plat par le bord du clip. Zoom à 5,5 s, site complet vers 6,2 s.
+- La main sort du cadre du clip à droite : elle s'efface en douceur sur les 108 derniers pixels.
+- Même fond et même accroche que le mème du streamer, accroche posée par l'utilisateur dans TikTok.
