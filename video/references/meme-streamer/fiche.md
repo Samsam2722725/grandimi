@@ -27,3 +27,9 @@ Les pages `d`, `e`, `f` servent de base à `gen2.py`, qui produit les pages `d2`
 - Tableau de bord centré, barre d'onglets visible, et la carte « Atteins ta taille max » remplacée par « Optimise +4 cm » seul (texte de l'utilisateur ; le moteur donne environ +1 cm à 14 et 15 ans).
 - Détourage refait avec des réglages propres à chaque vidéo (`CLE`).
 - Images : `node meme_streamer_images.js d2 fin`, puis `python meme_streamer.py d2`.
+
+## Hypophyse, version 8 (25/12/2026)
+
+- La v7 (branche `claude/zealous-feynman-xraddo`, page `h9`) avec un zoom final sur grandimi.com dans la barre d'adresse, de 9,5 à 10,1 s, tenu jusqu'à 10,87 s. Le reste est inchangé.
+- Page `h12`, montage `scripts/meme_h12.py` → `rendu/meme-hypophyse-v8.mp4`. Les autres fichiers nécessaires (`dash.js`, `fond_bande.png`, `fond_origine.png`, `epaule.json`, `meme_detour.py`, `meme_streamer_base.py`, `meme_cta_images.js`) sont sur la branche de la v7 ; ajouter `h12` à la liste des pages de 326 images dans `meme_cta_images.js`.
+- Accroche posée par l'utilisateur dans TikTok, aucun site en description.
