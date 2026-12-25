@@ -1,0 +1,3 @@
+X=/home/user/grandimi/video/public/sfx;E="tick:1.75:.10 tick:2.2:.13 tick:2.65:.16 tick:3.1:.18 slam:3.3:.2 pop:3.25:.16 pop:4.15:.2 pop:5.7:.2 whoosh:6.05:.26 ding:6.95:.22"
+I="";F="";M="";n=1;for e in $E; do IFS=: read s t g <<<"$e";I="$I -i $X/$s.wav";d=$(python3 -c "print(int($t*1000))");F="$F[$n:a]aresample=48000,volume=$g,adelay=$d:all=1[a$n];";M="$M[a$n]";n=$((n+1));done
+ffmpeg -v error -y -i muet.mp4 $I -filter_complex "$F${M}amix=inputs=$((n-1)):duration=longest:normalize=0,volume=2.2,alimiter=limit=0.84:level=false,apad[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -t 8.375 -movflags +faststart ../VIDEO-11-petit-frere-realiste.mp4
