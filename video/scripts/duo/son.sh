@@ -1,0 +1,7 @@
+# bash duo/son.sh A|B sortie
+X=/home/user/grandimi/video/public/sfx;K=$1;V=$2
+if [ $K = A ];then D=18;E="pop:0.05:.12 tick:6.3:.16 tick:6.65:.18 tick:7.0:.2 tick:7.35:.22 tick:7.7:.24 slam:8.15:.2 pop:7.35:.16 pop:8.45:.14 papier:11.45:.12 tick:13.15:.16 tick:13.57:.16 tick:13.99:.12 pop:14.1:.22 whoosh:15.35:.24 ding:16.1:.2";W="";F="";M="";n=1
+else D=16.2;E="pop:0.4:.16 whoosh:2.8:.18 whoosh:3.6:.1 whoosh:4.5:.1 whoosh:5.35:.1 pop:6.2:.16 pop:6.32:.12 pop:8.1:.14 pop:8.65:.24 pop:10.72:.16 slam:12.2:.16 pop:12.25:.18 whoosh:13.95:.22 ding:14.75:.18";W="-i duo/voix.wav -stream_loop -1 -i $X/music.wav";F="[1:a]aresample=48000,highpass=f=90,acompressor=threshold=0.12:ratio=3:attack=5:release=80:makeup=1.4,volume=1.25[v];[2:a]aresample=48000,volume=.17,atrim=0:$D,afade=t=out:st=15.6:d=0.6[m];";M="[v][m]";n=3;fi
+I=""
+for e in $E; do IFS=: read s t g <<<"$e"; I="$I -i $X/$s.wav"; d=$(python3 -c "print(int($t*1000))"); F="$F[$n:a]aresample=48000,volume=$g,adelay=$d:all=1[a$n];"; M="$M[a$n]"; n=$((n+1)); done
+ffmpeg -v error -y -framerate 30 -i f_$K/%04d.jpg $W $I -filter_complex "$F${M}amix=inputs=$((n-1)):duration=longest:normalize=0,volume=1.75,alimiter=limit=0.84:level=false,apad[a]" -map 0:v -map "[a]" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -crf 17 -preset fast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -t $D -movflags +faststart $V

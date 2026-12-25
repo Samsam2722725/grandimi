@@ -1,0 +1,13 @@
+import json
+css="""<!doctype html><meta charset=utf8><style>@font-face{font-family:TT;src:url(tts2.ttf)}*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#000;overflow:hidden}.a{position:absolute;left:0;top:0}
+#bl{width:1080px;height:1920px;mix-blend-mode:screen;filter:blur(20px) brightness(.8);opacity:%s}#vg{inset:0;background:radial-gradient(ellipse 75%% 62%% at 50%% 47%%,#0000 55%%,%s)}
+.t{left:0;width:1080px;text-align:center;font-family:TT;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;white-space:nowrap}
+#st{left:0;width:1080px;text-align:center;font:900 88px/94px Inter;letter-spacing:-.02em;text-transform:uppercase;color:#fff;-webkit-text-stroke:20px #000;paint-order:stroke fill;filter:drop-shadow(0 7px 5px #0009)}#st .j{color:#ffe600}</style>
+<div id=gl class=a></div><canvas id=bl class=a width=270 height=480></canvas><div id=vg class=a></div>"""
+glow="""const bx=document.getElementById('bl').getContext('2d',{willReadFrequently:true});const lueur=()=>{const c=document.querySelector('#gl canvas');bx.drawImage(c,0,0,270,480);const d=bx.getImageData(0,0,270,480),a=d.data;for(let i=0;i<a.length;i+=4){const l=Math.max(a[i],a[i+1],a[i+2]),k=Math.max(0,(l-%d)/105);a[i]*=k;a[i+1]*=k;a[i+2]*=k}bx.putImageData(d,0,0)};const S0=seek,$=i=>document.getElementById(i);"""
+A=css%('.25','#2a180840')+"""<div id=h class="a t" style="top:372px;font-size:59px;letter-spacing:-.026em;line-height:74px">Ça y est….</div><div id=h2 class="a t" style="top:517px;font-size:39.5px;letter-spacing:-.029em;line-height:50px;-webkit-text-stroke-width:7px">Mon petit frère est plus grand que moi</div>
+<script>window.SALON=1</script><script src=duo.b.js></script><script>"""+glow%200+"""window.seek=t=>{S0(t,'A');lueur();$('h').textContent=t<15.6?'Ça y est….':'Et toi….';$('h2').textContent=t<15.6?'Mon petit frère est plus grand que moi':'Tu vas finir à combien ?';$('h2').style.opacity=t>=7.35?1:0}</script>"""
+open('w/duoA.html','w').write(A)
+st=[[0,"Dis ça pour faire rager quelqu’un|de plus grand que toi."],[2.78,"T’aurais fait un super bonhomme|gonflable de station-service."],[6.2,"Ça sent quoi,|les nuages ?"],[8.08,"Je te paie combien|pour être ma girafe ?"],[10.68,"Et s’il te traite de petit…|montre-lui ça."]]
+B=css%('.7','#04061870')+"<div id=q class='a t' style='font-size:35.5px;letter-spacing:-.036em;line-height:43px;-webkit-text-stroke-width:6px'></div><script>ENV="+open('w/env_b.json').read()+"</script><script src=duo.b.js></script><script>const ST="+json.dumps(st,ensure_ascii=False)+";"+glow%150+"""window.seek=t=>{S0(t,'B');lueur();const x=ST.findLast(x=>t>=x[0])[1].split('|');$('q').innerHTML=x.join('<br>');$('q').style.top=410-x.length*21.5+'px'}</script>"""
+open('w/duoB.html','w').write(B)
