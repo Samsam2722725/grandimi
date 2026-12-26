@@ -15,3 +15,9 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `site2.html?v` + `meme_virale.py nu` : la vidéo virale d'origine, le schéma glisse vers le tableau de bord à 4,85 s, dans un silence, la personne ne bouge pas ;
 - `rep4.html` : réponse au commentaire, vrai écran « taille de rêve » (`rv.js`), puis analyse en 3D (`adn.html`, ADN qui devient un corps, illustration qui n'existe pas dans l'app), puis `site16.html`.
 « 3 cm » est un texte choisi par l'utilisateur, pas un résultat du moteur (environ 1 cm à 17 ans).
+
+## Version corrigée (détourage refait, sans lumière, vitesse ×1,1)
+- `detourage_bas_du_corps.py` : retire le fauteuil rouge et prolonge le maillot jusqu'en bas, image par image.
+- `meme_virale2.py` : vidéo virale, taille et position mesurées sur l'original.
+- `meme_rage2.py` : réaction sur fond vert, avec `site3.html?vs` en fond.
+- `rep5.html`, `adn2.html`, `site17.html` : réponse au commentaire, tableau de bord centré, 5 secondes à l'écran.
