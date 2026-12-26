@@ -9,3 +9,9 @@ Images : `node im.js page dossier largeur hauteur temps`. Rendus et réactions d
 Retours de l'utilisateur : 1 abandonnée ; 2 et 3 refaites.
 - 2, version actuelle : `site.html` + `meme_site.py`. 21 → 17 ans (moteur : 172 → 179,3 cm), « Optimise ta taille », puis les vrais onglets grandir et routine (`on.js`, `on2.js`). Personne posée au-dessus de la barre d'onglets. L'écran « taille » est redessiné dans le style de l'app.
 - 3, version actuelle : `rep2.html`, 6 s au lieu de 10,5 s.
+
+Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul écran, même tableau de bord partout) :
+- `site2.html` + `meme_rage.py` : le gars qui rage ;
+- `site2.html?v` + `meme_virale.py nu` : la vidéo virale d'origine, le schéma glisse vers le tableau de bord à 4,85 s, dans un silence, la personne ne bouge pas ;
+- `rep4.html` : réponse au commentaire, vrai écran « taille de rêve » (`rv.js`), puis analyse en 3D (`adn.html`, ADN qui devient un corps, illustration qui n'existe pas dans l'app), puis `site16.html`.
+« 3 cm » est un texte choisi par l'utilisateur, pas un résultat du moteur (environ 1 cm à 17 ans).
