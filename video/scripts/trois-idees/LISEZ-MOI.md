@@ -5,3 +5,7 @@ Trois façons de montrer le site dans le format du mème, à la demande de l'uti
 3. `rep.html` : réponse à un commentaire (exemple inventé), vrais écrans du questionnaire (`ob3.js`) puis tableau de bord à 16 ans (`r16.js`, moteur : 170 → 175,5 cm). Le vrai test a bien plus de questions.
 
 Images : `node im.js page dossier largeur hauteur temps`. Rendus et réactions de tiers non versionnés (dépôt public).
+
+Retours de l'utilisateur : 1 abandonnée ; 2 et 3 refaites.
+- 2, version actuelle : `site.html` + `meme_site.py`. 21 → 17 ans (moteur : 172 → 179,3 cm), « Optimise ta taille », puis les vrais onglets grandir et routine (`on.js`, `on2.js`). Personne posée au-dessus de la barre d'onglets. L'écran « taille » est redessiné dans le style de l'app.
+- 3, version actuelle : `rep2.html`, 6 s au lieu de 10,5 s.
