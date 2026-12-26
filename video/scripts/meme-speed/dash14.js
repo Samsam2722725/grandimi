@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1071}});await p.goto('file://'+__dirname+'/dash14.html');await p.screenshot({path:__dirname+'/dash14.png'});await b.close()})()
