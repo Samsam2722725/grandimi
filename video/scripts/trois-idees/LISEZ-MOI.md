@@ -18,6 +18,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Version corrigée (détourage refait, sans lumière, vitesse ×1,1)
 - `detourage_bas_du_corps.py` : retire le fauteuil rouge et prolonge le maillot jusqu'en bas, image par image.
-- `meme_virale2.py` : vidéo virale, taille et position mesurées sur l'original.
-- `meme_rage2.py` : réaction sur fond vert, avec `site3.html?vs` en fond.
-- `rep5.html`, `adn2.html`, `site17.html` : réponse au commentaire, tableau de bord centré, 5 secondes à l'écran.
+- `meme_virale3.py` : vidéo virale, taille et position mesurées sur l'original.
+- `meme_rage3.py` : réaction sur fond vert, avec `site4.html` en fond.
+- `rep6.html`, `adn2.html`, `site18.html` : réponse au commentaire, tableau de bord centré, 5 secondes à l'écran.

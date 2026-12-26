@@ -4,7 +4,7 @@ SRC=os.environ.get('SRC','../../speed/s');FV=os.environ.get('FV','fv.mp4');VIT=1
 BASE=np.zeros((1920,1080,3),np.float32);
 K3=np.ones((3,3),np.uint8);X=np.arange(576)
 def fond(n):
-    o=BASE.copy();o[424:1495]=cv2.imread(f'../../tri/s3/{n:04d}.png');return o
+    o=BASE.copy();o[424:1556]=cv2.imread(f'../../tri/s4/{n:04d}.png');return o
 def une(n):
     t=(n-1)/30;o=fond(n);n=min(414,1+round((n-1)*VIT));g=cv2.imread(f'{SRC}/{n:04d}.png').astype(np.float32);b,v,r=g[...,0],g[...,1],g[...,2]
     m=(v-np.maximum(b,r)<70).astype(np.uint8);k,l,st,_=cv2.connectedComponentsWithStats(m)
@@ -37,7 +37,7 @@ def une(n):
     A=np.clip((A-.3)/.45,0,1);A=A*A*(3-2*A)
     C=C+.6*(C-cv2.GaussianBlur(C,(0,0),1.6))+.15*(C-cv2.GaussianBlur(C,(0,0),14));p=np.clip(C/255,0,1)**.88;p=p+.12*(p-.5)*(1-np.abs(2*p-1))
     z=o[Z0:BAS,:LZ]
-    A=A[...,None];o[Z0:BAS,:LZ]=z*(1-A)+p.clip(0,1)*255*A
+    A=A[...,None];ba=o[1404:1556].copy();o[Z0:BAS,:LZ]=z*(1-A)+p.clip(0,1)*255*A;o[1404:1556]=ba
     return o.clip(0,255).round().astype(np.uint8)
 if __name__=='__main__':
     from multiprocessing import get_context
@@ -45,11 +45,11 @@ if __name__=='__main__':
     if len(sys.argv)>1:
         L=[int(x) for x in sys.argv[1].split(',')]
         with get_context('fork').Pool(4) as p:T=p.map(une,L)
-        T=[cv2.resize(x[400:1510],None,fx=.45,fy=.45,interpolation=cv2.INTER_AREA) for x in T];c=4
+        T=[cv2.resize(x[400:1570],None,fx=.45,fy=.45,interpolation=cv2.INTER_AREA) for x in T];c=4
         while len(T)%c:T.append(T[0]*0)
         cv2.imwrite('../n/c.png',np.vstack([np.hstack(T[j:j+c]) for j in range(0,len(T),c)]));sys.exit()
-    D=N/30;fc=(f'[0:a]atempo=1.1,aresample=48000,atrim=0:{D:.4f},loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,afade=t=out:st={D-.12:.3f}:d=0.12[v0];[1:a]aresample=48000,volume=.25,adelay=2500:all=1[v1];[2:a]aresample=48000,volume=.35,adelay=3500:all=1[v4];[v0][v1][v4]amix=inputs=3:duration=first:normalize=0,alimiter=limit=.84:level=false[a]').replace('[0:a]','[4:a]')
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-i','sfx/whoosh.wav','-i','sfx/pop.wav','-i','sfx/whoosh.wav','-i',FV,'-filter_complex',fc,'-map','0:v','-map','[a]','-vf','scale=out_color_matrix=bt709','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',f'{D:.4f}','-movflags','+faststart','../../V3-speed.mp4'],stdin=subprocess.PIPE)
+    D=N/30;fc=f'[4:a]aresample=48000,rubberband=tempo=1.1,atrim=0:{D:.4f},volume=3dB,alimiter=limit=.9:level=false,afade=t=out:st={D-.08:.3f}:d=0.08[a]'
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-i','sfx/whoosh.wav','-i','sfx/pop.wav','-i','sfx/whoosh.wav','-i',FV,'-filter_complex',fc,'-map','0:v','-map','[a]','-vf','scale=out_color_matrix=bt709','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',f'{D:.4f}','-movflags','+faststart','../../V3b.mp4'],stdin=subprocess.PIPE)
     with get_context('fork').Pool(4) as pool:
         for im in pool.imap(une,range(1,N+1),chunksize=4):p.stdin.write(im.tobytes())
     p.stdin.close();sys.exit(p.wait())
