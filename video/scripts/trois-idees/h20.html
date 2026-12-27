@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf8><style>*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#000;overflow:hidden;-webkit-font-smoothing:antialiased;font-family:"Liberation Sans",Arial,sans-serif}
+#bande{position:absolute;left:0;top:265px;width:1080px;height:1230px;background:#fdfdfc;overflow:hidden}#cam{position:absolute;inset:0;transform-origin:0 0}#cam img{position:absolute;left:0;top:0;width:1080px;height:1230px}
+#nom{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;font-size:100px;line-height:1;color:#111}
+#pil{position:absolute;left:90px;top:236px;width:900px;height:158px;border-radius:79px;border:6px solid #111;background:#fff}
+#cad{position:absolute;left:150px;top:276px}.t{position:absolute;left:0;width:1080px;text-align:center;font-weight:700;color:#111;white-space:nowrap}
+#fin{position:absolute;inset:0}svg{position:absolute;left:0;top:0}</style>
+<div id=bande><div id=cam><img src=fond3.png></div>
+<div id=fin><div id=pil></div><svg id=cad width=60 height=74 viewBox="0 0 60 74"><rect x=6 y=32 width=48 height=38 rx=8 fill=#111 /><path d="M16 34V22A14 14 0 0 1 44 22V34" stroke=#111 stroke-width=7 fill=none /></svg>
+<div id=q class=t style="top:104px;font-size:88px">T'as moins de 21 ans ?</div>
+<div id=l1 class=t style="top:430px;font-size:62px">Vois combien tu vas mesurer</div><div id=l2 class=t style="top:508px;font-size:62px">et <span style="color:#ff6a00">comment grandir plus</span></div>
+<svg width=1080 height=1230><g id=pt><path id=sp fill=#8a8a8a /><text id=tp x=520 text-anchor=middle font-size=46 font-weight=700 fill=#6a6a6a>171 cm</text></g><g id=gr><path id=sg fill=#ff7a00 /><text id=tg x=770 text-anchor=middle font-size=64 font-weight=700 fill=#ff6a00></text></g></svg></div>
+<div id=nom>grandimi<span id=com></span></div></div>
+<script src=sil.js></script><script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,k)=>a+(b-a)*k,io=u=>u<.5?8*u**4:1-(-2*u+2)**4/2,out=x=>1-(1-x)**4,res=x=>x<=0?0:x>=1?1:1-Math.exp(-6.5*x)*Math.cos(11*x);
+const T0=6.95,F=1212;$('sp').setAttribute('d',SIL);$('sg').setAttribute('d',SIL);let w=0,A,B;
+const ap=(id,t,t0,dy=40)=>{const k=out(cl((t-t0)/.25));$(id).style.opacity=cl((t-t0)/.12);$(id).style.transform=`translateY(${(1-k)*dy}px)`};
+window.seek=t=>{if(!w){w=$('nom').offsetWidth;$('com').textContent='.com';const W=$('nom').offsetWidth,s=1.12;A={x:1062-w*.17,y:1160,s:.17};B={x:575-W*s/2,y:315-57*s,s};$('cad').style.left=(B.x-78)+'px'}
+ const e=io(cl((t-T0)/.36)),s=Math.exp(mix(Math.log(A.s),Math.log(B.s),e)),x=mix(A.x,B.x,e**1.5),y=mix(A.y,B.y,1-(1-e)**1.9),k=s/A.s;
+ $('nom').style.transform=`translate(${x}px,${y}px) scale(${s})`;$('cam').style.transform=e?`translate(${x-A.x*k}px,${y-A.y*k}px) scale(${k})`:'';$('cam').style.opacity=1-cl((e-.25)/.6);
+ $('com').textContent='.com'.slice(0,Math.round(4*cl((t-T0-.4)/.14)));
+ const p=res(cl((t-T0-.36)/.4));$('pil').style.opacity=cl((t-T0-.36)/.08);$('pil').style.transform=`scale(${mix(.9,1,p)})`;$('cad').style.opacity=cl((t-T0-.45)/.1);
+ ap('q',t,8.05);ap('l1',t,8.75);ap('l2',t,9.35);
+ const a=out(cl((t-8.75)/.35)),h1=400*a;$('sp').setAttribute('transform',`translate(520 ${F}) scale(${h1/100})`);$('tp').setAttribute('y',F-h1-22);$('pt').style.opacity=cl((t-8.75)/.1);
+ const g=io(cl((t-9.45)/.9)),cm=Math.round(mix(171,185,g)),h=mix(400,522,g),b=t>10.35?Math.exp(-5*(t-10.35)):0;$('sg').setAttribute('transform',`translate(770 ${F}) scale(${h/100*(1+.03*b)})`);$('tg').setAttribute('y',F-h*(1+.03*b)-22);$('tg').textContent=cm+' cm';$('gr').style.opacity=cl((t-9.35)/.12);
+ const v=t>10.9?1+.018*Math.sin((t-10.9)*5):1;if(t>10.9)$('pil').style.transform=`scale(${v})`;};
+</script>

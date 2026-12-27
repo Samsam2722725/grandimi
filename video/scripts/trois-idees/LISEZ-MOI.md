@@ -44,3 +44,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V9 (`h18.html`, `dash18.js`, `choc3.py`) : 7,5 s, zoom à 2,2 s, « Optimise de 5 cm », sans titre sur le graphique.
 
 - V10 (`h19.html`, `choc4.py`, avec `dash18.js`) : 8 s de réaction, transition, 6 s de tableau de bord, 14,7 s.
+
+## Troisième vidéo de la série : il pleure (V11)
+- `h20.html` + `sil.js` (silhouette tirée par `sil.py`), `pleure.py` : zoom sur le lien au moment du cri, fin en schéma sans tableau de bord, 13,3 s.
