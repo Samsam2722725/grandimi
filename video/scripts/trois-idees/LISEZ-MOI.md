@@ -38,3 +38,5 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Deuxième vidéo de la série : choc (V7)
 - `h16.html` + `dash16.js`, `choc.py` : mains sur la tête, zoom à 3 s, « Optimise de 3 cm », 10,1 s. Vise les moins de 21 ans.
+
+- V8 (`h17.html`, `dash17.js`, `choc2.py`) : même montage, chiffres 171 / 180 / 185 cm et « Grandimi avant 21 ans : +5 cm ».
