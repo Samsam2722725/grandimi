@@ -21,3 +21,7 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `meme_virale3.py` : vidéo virale, taille et position mesurées sur l'original.
 - `meme_rage3.py` : réaction sur fond vert, avec `site4.html` en fond.
 - `rep6.html`, `adn2.html`, `site18.html` : réponse au commentaire, tableau de bord centré, 5 secondes à l'écran.
+
+## Deux réactions bout à bout (V4)
+- `deux_gars.py` : deux fonds verts à la suite (vitesse 1,1), taille et place mesurées sur la vidéo d'origine, puis le site glisse derrière la rage.
+- `dash5.html` : nouveau tableau de bord avec corps en 3D qui grandit (rendu par `imq.js`, 1080 × 1132, 194 images).
