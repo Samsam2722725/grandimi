@@ -49,3 +49,5 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `h20.html` + `sil.js` (silhouette tirée par `sil.py`), `pleure.py` : zoom sur le lien au moment du cri, fin en schéma sans tableau de bord, 13,3 s.
 
 - V14 (`h23.html`, `pleure4.py`) : le nom du site atterrit dans la phrase de la bulle, mots simples, sans barre ni orange.
+
+- V15 (`h24.html`, `pleure5.py`) : 15,3 s, texte qui arrive plus lentement et reste 5 s complet.
