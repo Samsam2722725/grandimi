@@ -30,3 +30,8 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `restaure_modele.py`, `restaure_images.py` : nettoyage des fonds verts compressés (poids realesr-general-x4v3, à télécharger).
 - `h14.html` + `dash14.js` : plongée sur « grandimi », cercle noir, tableau de bord avec les deux courbes.
 - `deux_gars2.py` : assemblage, vitesse 1,1, onglets devant la personne.
+
+## Deux réactions calées sur la référence (V6)
+- `mesure_calage.py` : retrouve image par image le moment, l'échelle et la place des deux clips dans la vidéo de référence.
+- `restaure_ref.py`, `restaure_fondref.py`, `cle_ref.py` : début et main droite absents du fond vert, pris dans la référence.
+- `h15.html` + `dash15.js`, `deux_gars3.py` : page et assemblage, 14,6 s, changement de réaction à 10,07 s.
