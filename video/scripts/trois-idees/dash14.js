@@ -1,0 +1,21 @@
+// Tableau de bord fourni par l'utilisateur (IMG_1975), refait en vectoriel aux mêmes coordonnées (555 x 480)
+window.DASH=(P,URLT=20)=>{const T=(x,y,s,w,t,a='middle',c='#fff')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" style="font:${w} ${s}px ${P}">${t}</text>`;
+return `<defs><linearGradient id=dg1 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#1f1f1f /><stop offset=1 stop-color=#0d0d0d /></linearGradient><linearGradient id=dg2 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#ff7a00 /><stop offset=1 stop-color=#ff6200 /></linearGradient><linearGradient id=dg3 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#272728 /><stop offset=1 stop-color=#323234 /></linearGradient><linearGradient id=dg4 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#ff7a00 stop-opacity=.42 /><stop offset=1 stop-color=#ff7a00 stop-opacity=0 /></linearGradient><linearGradient id=dg5 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#8a3b04 /><stop offset=1 stop-color=#4a1f03 /></linearGradient><linearGradient id=dg6 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=#1b1b1b /><stop offset=1 stop-color=#262626 /></linearGradient><filter id=lu x=-20% y=-40% width=140% height=180%><feGaussianBlur stdDeviation=3.2 /></filter></defs>
+<rect x=16 y=4 width=523 height=35.5 rx=13 fill=url(#dg3) /><rect id=barre x=16 y=4 width=523 height=35.5 rx=13 fill=none stroke=#ff7a00 stroke-width=2.6 pathLength=1 stroke-dasharray="1 1" stroke-dashoffset=1 opacity=0 />
+${T(35.6,28.2,13,500,'A','start')}${T(46,28.2,21,500,'A','start')}
+<g id=cadenas><rect x=204.5 y=18.5 width=12 height=9.8 rx=2 fill=#fff /><path d="M206.8 19V16.6A3.7 3.7 0 0 1 214.2 16.6V19" stroke=#fff stroke-width=1.6 fill=none /></g>
+<g id=url>${T(226.6,27,URLT,500,'grandimi.com','start')}</g>
+<path d="M515.6 15.6A7.3 7.3 0 1 0 519.6 22" stroke=#fff stroke-width=1.7 fill=none stroke-linecap=round /><path d="M512.3 11.6L516 15.4L512 19" stroke=#fff stroke-width=1.7 fill=none stroke-linecap=round stroke-linejoin=round />
+<rect x=28.5 y=50 width=248 height=90 rx=20 fill=url(#dg1) stroke=#333 stroke-width=.8 />${T(152.5,79,21.3,700,'Taille actuelle')}${T(152.5,121,45.5,800,'171 cm')}
+<rect x=285.2 y=50 width=242.6 height=90 rx=20 fill=url(#dg2) />${T(406.5,79,21.3,700,'Taille prédite')}${T(406.5,121,45.5,800,'172 cm')}
+<rect x=27.2 y=149 width=501 height=52 rx=19 fill=url(#dg6) stroke=#353535 stroke-width=.8 />
+<g id=cinq>${T(278,187,34,800,'Tu aurais pu faire <tspan id=nb fill="#ff7a10">+5 cm</tspan>')}</g>
+<g id=bou><rect x=27.2 y=210 width=501 height=52 rx=26 fill=#242424 /><g id=bo><rect x=30 y=212 width=495 height=50 rx=25 fill=#ff7a00 opacity=.5 filter=url(#lu) /><rect x=27.2 y=210 width=501 height=52 rx=26 fill=url(#dg2) /></g><text id=bt x=278 y=246 text-anchor=middle style="font:800 29px ${P}">Optimise ta taille →</text></g>
+<rect x=26.3 y=271 width=503 height=224 rx=19 fill=url(#dg1) stroke=#2c2c2c stroke-width=.8 /><circle cx=48 cy=291.5 r=6.5 fill=#ff7a00 />${T(63,298,19,700,'Progression de ta taille','start')}
+<g stroke=#3c3c3c stroke-width=.8>${[336,365,394,423,452].map(y=>`<path d="M48 ${y}H505" />`).join('')}</g>
+<clipPath id=cc><rect id=ccr x=45 y=300 width=420 height=170 /></clipPath><clipPath id=cd><rect id=cco x=200 y=290 width=265 height=180 /></clipPath>
+<g clip-path=url(#cd)><path d="M200 408C270 393 330 347 462 342V400C330 400 262 397 200 408Z" fill=#ff7a00 opacity=.3 /><path id=lueur d="M200 408C270 393 330 347 462 342" stroke=#ff7a00 stroke-width=13 fill=none filter=url(#lu) /><path d="M200 408C270 393 330 347 462 342" stroke=#ff7a0a stroke-width=5.5 fill=none stroke-linecap=round /></g>
+<g clip-path=url(#cc)><path d="M50 452C95 436 140 420 200 408C262 397 330 400 462 400" stroke=#fff stroke-width=4.5 fill=none stroke-linecap=round /></g>
+<g id=moi><circle cx=462 cy=400 r=7.5 fill=#fff />${T(470,424,21,700,'Toi : 172 cm','end')}</g><g id=or><circle cx=462 cy=342 r=10 fill=#ff7a0a stroke=#fff stroke-width=2.4 />${T(474,325,22,800,'Avec Grandimi : <tspan fill="#ff8a2a">177 cm</tspan>','end')}</g>
+<g id=ec><path d="M462 356V389M456 362L462 355L468 362M456 383L462 390L468 383" stroke=#fff stroke-width=2.4 fill=none stroke-linecap=round /><rect x=363 y=356.5 width=86 height=33 rx=12 fill=url(#dg2) /><text id=gn x=406 y=381 text-anchor=middle fill=#fff style="font:800 23px ${P}">+5 cm</text></g>
+${T(462,480,19,700,'21 ans','middle','#cfcfcf')}`}

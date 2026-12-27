@@ -25,3 +25,8 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 ## Deux réactions bout à bout (V4)
 - `deux_gars.py` : deux fonds verts à la suite (vitesse 1,1), taille et place mesurées sur la vidéo d'origine, puis le site glisse derrière la rage.
 - `dash5.html` : nouveau tableau de bord avec corps en 3D qui grandit (rendu par `imq.js`, 1080 × 1132, 194 images).
+
+## Deux réactions, montage du 24 décembre (V5)
+- `restaure_modele.py`, `restaure_images.py` : nettoyage des fonds verts compressés (poids realesr-general-x4v3, à télécharger).
+- `h14.html` + `dash14.js` : plongée sur « grandimi », cercle noir, tableau de bord avec les deux courbes.
+- `deux_gars2.py` : assemblage, vitesse 1,1, onglets devant la personne.
