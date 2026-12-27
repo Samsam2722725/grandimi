@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const S=process.argv[2];(async()=>{const b=await chromium.launch();const s=1080/402;const p=await b.newPage({viewport:{width:402,height:715},deviceScaleFactor:s});await p.route(u=>!u.href.includes('localhost'),r=>r.abort());await p.goto('http://localhost:8098/calculer-sa-taille-adulte/');
+for(const [k,v] of Object.entries({age:14,taille:163,poids:50,mere:167,pere:178}))await p.fill('[name='+k+']',''+v);await p.click('[type=submit]');
+await p.evaluate(()=>window.scrollBy(0,document.querySelector('.calc-barre').getBoundingClientRect().top-85));await p.waitForTimeout(200);
+const r=await p.evaluate(()=>{const f=document.querySelector('.calc form').getBoundingClientRect(),t=document.querySelector('.calc-onglets').getBoundingClientRect(),i=document.querySelector('#calc-pere').parentElement.getBoundingClientRect();return{x:f.right-4-193.6,y:t.top+10.8,bas:i.bottom}});
+await p.screenshot({path:S+'/rv/fond.png'});console.log(Math.round(r.x*s),Math.round(r.y*s),Math.round(r.bas*s));await b.close()})()

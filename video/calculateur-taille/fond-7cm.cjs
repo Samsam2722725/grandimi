@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const S=process.argv[2];(async()=>{const b=await chromium.launch();const s=2.4;const p=await b.newPage({viewport:{width:450,height:800},deviceScaleFactor:s});await p.route(u=>!u.href.includes('localhost'),r=>r.abort());await p.goto('http://localhost:8098/calculer-sa-taille-adulte/');
+for(const [k,v] of Object.entries({age:'0,000001',taille:'0,000000000001',poids:'9'.repeat(40),mere:'0,00000000000000000001',pere:'0,00000000000001'}))await p.fill('[name='+k+']',v);await p.click('[type=submit]');
+await p.evaluate(()=>window.scrollBy(0,document.querySelector('.calc-barre').getBoundingClientRect().top-95));await p.waitForTimeout(200);
+console.log(JSON.stringify(await p.evaluate(()=>{const q=(s,k)=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*2.4))};return{val:q('#calc-valeur'),onglets:q('.calc-onglets'),form:q('.calc form'),bouton:q('[type=submit]'),taille:q('.calc-champ:nth-of-type(2)')}})));
+await p.screenshot({path:S+'/ra/fond.png'});await b.close()})()
