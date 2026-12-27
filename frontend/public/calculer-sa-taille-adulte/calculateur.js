@@ -105,10 +105,11 @@
     return Math.max(p.taille, estimation)
   }
 
-  /* « 1m79 » se compare d'un coup d'œil à « 1m80 » ; « 179 centimètres » non. */
-  function enClair(cm) {
+  /* Même écriture que les cases : « 168 cm » en centimètres, « 1m68 »
+     ailleurs. On compare d'un coup d'œil avec la taille d'aujourd'hui. */
+  function enClair(cm, unite) {
     var n = Math.round(cm)
-    if (n < 100) return n + ' cm'
+    if (unite === 'cm' || n < 100) return n + ' cm'
     return Math.floor(n / 100) + 'm' + String(n % 100).padStart(2, '0')
   }
 
@@ -198,7 +199,7 @@
       resultat.hidden = true
       return
     }
-    phrase.textContent = enClair(tailleAdulte(p))
+    phrase.textContent = enClair(tailleAdulte(p), unite)
     resultat.hidden = false
     if (document.activeElement) document.activeElement.blur()
     resultat.scrollIntoView({ block: 'start' })

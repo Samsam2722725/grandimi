@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const S=process.argv[2];(async()=>{const b=await chromium.launch();const W=450,s=1080/W;const p=await b.newPage({viewport:{width:W,height:801},deviceScaleFactor:s});p.on('pageerror',e=>console.log('ERR',e.message));await p.route(u=>!u.href.includes('localhost'),r=>r.abort());await p.goto('http://localhost:8098/calculer-sa-taille-adulte/');
+for(const [k,v] of Object.entries({age:17,taille:168,poids:60,mere:155,pere:165}))await p.fill('[name='+k+']',''+v);await p.click('[type=submit]');console.log(await p.textContent('.calc-phrase'));
+await p.click('[data-unite=m]');await p.click('[type=submit]');console.log('m:',await p.textContent('.calc-phrase'));await p.click('[data-unite=cm]');await p.click('[type=submit]');
+await p.addStyleTag({content:'.calc-tete,.calc-suite,.calc-note{visibility:hidden}.calc-cadre{max-width:424px!important}.calc{padding-bottom:600px!important}'});
+await p.evaluate(()=>window.scrollBy(0,document.querySelector('.calc-barre').getBoundingClientRect().top-97));await p.waitForTimeout(200);
+console.log(JSON.stringify(await p.evaluate(s=>{const q=(e)=>{const r=document.querySelector(e).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*s))};return{barre:q('.calc-barre'),onglets:q('.calc-onglets'),form:q('.calc form'),sexe:q('.calc-sexe div label'),taille:q('#calc-taille')}},s)));
+await p.screenshot({path:S+'/rv/fond2.png'});await b.close()})()

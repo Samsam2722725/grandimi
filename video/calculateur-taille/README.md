@@ -7,3 +7,7 @@
   renommer en `index.html`), rendues par `rendre-3d.cjs <dossier> seq <début> <fin>`.
 - Carré : 520×492 en (497, 604) pour « 1m79 » ; 455×455 en (578, 609) pour « 7 cm ».
 - Coupes de « 7 cm » (s) : 1,75 / 3,56 / 5,06 / 6,5 / 7,62 / 9,06. Couper le son à 9,93 s (jingle TikTok ensuite).
+- « 168 cm » (tout fait maison) : `rage-bureau.html` + `son-rage.py` + `fond-168cm.cjs`, montés par
+  `monte-168cm.sh 526 568 <sortie>`.
+- Marge : l'iPhone de Samuel coupe environ 48 px de chaque côté d'une vidéo 1080×1920 sur TikTok.
+  Garder tout le texte entre x = 54 et x = 1026.
