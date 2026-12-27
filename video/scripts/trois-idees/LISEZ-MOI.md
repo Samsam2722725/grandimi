@@ -35,3 +35,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `mesure_calage.py` : retrouve image par image le moment, l'échelle et la place des deux clips dans la vidéo de référence.
 - `restaure_ref.py`, `restaure_fondref.py`, `cle_ref.py` : début et main droite absents du fond vert, pris dans la référence.
 - `h15.html` + `dash15.js`, `deux_gars3.py` : page et assemblage, 14,6 s, changement de réaction à 10,07 s.
+
+## Deuxième vidéo de la série : choc (V7)
+- `h16.html` + `dash16.js`, `choc.py` : mains sur la tête, zoom à 3 s, « Optimise de 3 cm », 10,1 s. Vise les moins de 21 ans.
