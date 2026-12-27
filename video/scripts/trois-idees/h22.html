@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf8><style>*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#000;overflow:hidden;-webkit-font-smoothing:antialiased;font-family:"Liberation Sans",Arial,sans-serif}
+#bande{position:absolute;left:0;top:265px;width:1080px;height:1230px;background:#fdfdfc;overflow:hidden}#cam{position:absolute;inset:0;transform-origin:0 0}#cam img{position:absolute;left:0;top:0;width:1080px;height:1230px}
+#nom{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;font-size:100px;line-height:1;color:#111}
+#pil{position:absolute;left:90px;top:236px;width:900px;height:158px;border-radius:79px;border:6px solid #111;background:#fff}
+#cad{position:absolute;left:150px;top:276px}.t{position:absolute;left:0;width:1080px;text-align:center;color:#111;white-space:nowrap}
+#fin{position:absolute;inset:0}svg{position:absolute;left:0;top:0}</style>
+<div id=bande><div id=cam><img src=fond3.png></div>
+<div id=fin><svg id=bul width=1080 height=1230><path d="M75 262H1005A45 45 0 0 1 1050 307V527A45 45 0 0 1 1005 572H300L205 745L215 572H75A45 45 0 0 1 30 527V307A45 45 0 0 1 75 262Z" fill=#fff stroke=#111 stroke-width=6 stroke-linejoin=round /></svg>
+<div id=m class=t style="top:290px;font-size:60px">Moi j'ai 22 ans, c'est trop tard.</div><div id=l1 class=t style="top:384px;font-size:57px">Toi, va voir combien tu vas mesurer</div><div id=l2 class=t style="top:468px;font-size:57px">et comment grandir plus !</div>
+<svg width=1080 height=1230 text-anchor=middle fill=#111><g id=pt><path id=sp fill=#8a8a8a /><g id=tp><text x=520 y=-52 font-size=38>Maintenant</text><text x=520 font-size=48>1m71</text></g></g><g id=gr><path id=sg fill=#8a8a8a /><g id=tg><text x=770 y=-64 font-size=44>Plus tard</text><text id=cm x=770 font-size=60>1m71</text></g></g></svg></div>
+<div id=nom>grandimi<span id=com></span></div></div>
+<script src=sil.js></script><script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,k)=>a+(b-a)*k,io=u=>u<.5?8*u**4:1-(-2*u+2)**4/2,out=x=>1-(1-x)**4,res=x=>x<=0?0:x>=1?1:1-Math.exp(-6.5*x)*Math.cos(11*x);
+const T0=6.95,F=1212;$('sp').setAttribute('d',SIL);$('sg').setAttribute('d',SIL);let w=0,A,B;
+const ap=(id,t,t0,dy=40)=>{const k=out(cl((t-t0)/.25));$(id).style.opacity=cl((t-t0)/.12);$(id).style.transform=`translateY(${(1-k)*dy}px)`};
+window.seek=t=>{if(!w){w=$('nom').offsetWidth;$('com').textContent='.com';const W=$('nom').offsetWidth,s=1.3;A={x:1062-w*.17,y:1160,s:.17};B={x:540-W*s/2,y:150-57*s,s}}
+ const e=io(cl((t-T0)/.36)),s=Math.exp(mix(Math.log(A.s),Math.log(B.s),e)),x=mix(A.x,B.x,e**1.5),y=mix(A.y,B.y,1-(1-e)**1.9),k=s/A.s;
+ $('nom').style.transform=`translate(${x}px,${y}px) scale(${s})`;$('cam').style.transform=e?`translate(${x-A.x*k}px,${y-A.y*k}px) scale(${k})`:'';$('cam').style.opacity=1-cl((e-.25)/.6);
+ $('com').textContent='.com'.slice(0,Math.round(4*cl((t-T0-.4)/.14)));
+ const p=res(cl((t-7.85)/.45));$('bul').style.cssText=`transform-origin:205px 745px;transform:scale(${p})`;ap('m',t,7.95,16);ap('l1',t,8.75,16);ap('l2',t,9.45,16);
+ const a=out(cl((t-9.3)/.35)),h1=370*a;$('sp').setAttribute('transform',`translate(520 ${F}) scale(${h1/100})`);$('tp').setAttribute('transform',`translate(0 ${F-h1-20})`);$('pt').style.opacity=cl((t-9.3)/.1);
+ const g=io(cl((t-10)/.9)),cm=Math.round(mix(171,185,g)),h=mix(370,490,g),b=t>10.9?Math.exp(-5*(t-10.9)):0;$('sg').setAttribute('transform',`translate(770 ${F}) scale(${h/100*(1+.03*b)})`);$('tg').setAttribute('transform',`translate(0 ${F-h*(1+.03*b)-20})`);$('cm').textContent='1m'+(cm-100);$('gr').style.opacity=cl((t-9.9)/.12);
+};
+</script>

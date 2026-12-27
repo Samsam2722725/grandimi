@@ -47,3 +47,5 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Troisième vidéo de la série : il pleure (V11)
 - `h20.html` + `sil.js` (silhouette tirée par `sil.py`), `pleure.py` : zoom sur le lien au moment du cri, fin en schéma sans tableau de bord, 13,3 s.
+
+- V14 (`h23.html`, `pleure4.py`) : le nom du site atterrit dans la phrase de la bulle, mots simples, sans barre ni orange.
