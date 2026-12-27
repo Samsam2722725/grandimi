@@ -1,0 +1,262 @@
+/* CALCULATEUR — le seul bloc clair de la page.
+
+   Mise en page simple et volontairement « brute » : fond blanc, un
+   résultat en vert au-dessus des cases. C'est l'écran que les vidéos
+   TikTok montrent ; le visiteur doit retrouver ici ce qu'il y a vu.
+   Dimensions pensées pour un iPhone de 390 px. */
+
+.calc {
+  background: #fff;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 21px;
+  padding: 0 0 28px;
+}
+.calc *,
+.calc *::before {
+  box-sizing: border-box;
+}
+.calc-cadre {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 9.5px;
+}
+.calc-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.calc-tete a {
+  color: #336699;
+  text-decoration: none;
+}
+.calc-tete .logo {
+  color: #111;
+  font: bold 19px Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+.calc h1 {
+  color: #333;
+  font: bold 24px/28px Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  margin: 6px 0 8px;
+}
+.calc p {
+  margin: 0;
+}
+
+/* ---------- Résultat ---------- */
+
+.calc-resultat {
+  scroll-margin-top: 62px;
+}
+.calc-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 33px;
+  margin-top: 8px;
+  padding: 0 5px;
+  background: #518428;
+  color: #fff;
+  font-weight: bold;
+  font-size: 19.5px;
+}
+.calc-barre span:last-child {
+  font-size: 16px;
+}
+.calc .calc-phrase {
+  margin: 18px 0 0;
+  color: #333;
+  font-weight: bold;
+  font-size: 23.9px;
+  line-height: 28px;
+}
+.calc-phrase b {
+  color: #008000;
+}
+.calc-phrase i {
+  font-style: normal;
+  font-weight: normal;
+}
+
+/* ---------- Onglets ---------- */
+
+.calc-onglets {
+  display: flex;
+  gap: 4px;
+  margin: 22px 10px 0;
+  height: 39px;
+  position: relative;
+  z-index: 1;
+}
+.calc-onglets button {
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: #336699;
+  color: #fff;
+  font: bold 16.7px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.calc-onglets button[aria-pressed='true'] {
+  height: 39px;
+  background: #eee;
+  color: #000;
+  border: 1px solid #bbb;
+  border-bottom: 0;
+}
+
+/* ---------- Cases ---------- */
+
+.calc form {
+  margin: -1px 10px 0;
+  padding: 18.5px 9px 18px;
+  background: #eee;
+  border: 1px solid #bbb;
+}
+.calc-champ {
+  margin-bottom: 14px;
+}
+.calc-champ label,
+.calc-sexe legend {
+  display: block;
+  height: 19.5px;
+  padding: 0 0 0 1.5px;
+  color: #555;
+  font-size: 16.8px;
+  line-height: 19px;
+}
+.calc-case {
+  display: flex;
+  align-items: center;
+  height: 41.5px;
+  background: #fff;
+  border: 1px solid #044284;
+  border-radius: 2px;
+  box-shadow: 1px 1px 2px #666;
+}
+.calc-case:focus-within {
+  outline: 2px solid #6aa5e0;
+}
+.calc-case input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 5px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #000;
+  font: 18.3px Arial, Helvetica, sans-serif;
+}
+.calc-case span {
+  padding: 0 7px 0 6px;
+  color: #888;
+  font-size: 16.5px;
+}
+.calc-case [hidden],
+.calc [hidden] {
+  display: none;
+}
+.calc-sexe {
+  margin: 0 0 11.8px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.calc-sexe div {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  height: 36px;
+  align-items: center;
+  color: #222;
+  position: relative;
+  top: -2px;
+}
+.calc-sexe label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.calc-sexe input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  background: #fff;
+  border: 2px solid #336699;
+  border-radius: 50%;
+}
+.calc-sexe input:checked {
+  border-width: 7px;
+}
+.calc-sexe input:focus-visible {
+  outline: 2px solid #6aa5e0;
+  outline-offset: 2px;
+}
+
+.calc-boutons {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.calc-boutons button {
+  height: 41px;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  font: 16px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.calc-boutons [type='submit'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 10px 0 16px;
+  background: #4c7b25;
+  font-weight: bold;
+}
+.calc-boutons [type='submit']::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M8 5.5v11l8-5.5z' fill='%23fff'/%3E%3C/svg%3E") #93b37b;
+}
+.calc-boutons [type='reset'] {
+  padding: 0 9px;
+  background: #aaa;
+}
+
+.calc .calc-erreur {
+  margin: 12px 0 0;
+  color: #b00020;
+}
+
+/* ---------- Après le calcul ---------- */
+
+.calc-suite {
+  display: block;
+  margin: 18px 10px 0;
+  padding: 15px 12px;
+  background: #ff5a1f;
+  color: #17120e;
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  text-decoration: none;
+}
+.calc .calc-note {
+  margin: 14px 10px 0;
+  color: #666;
+  font-size: 13px;
+  line-height: 18px;
+}
