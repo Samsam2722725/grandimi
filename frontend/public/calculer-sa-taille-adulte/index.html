@@ -101,19 +101,18 @@
 
         <h1>Calculer sa taille adulte</h1>
         <p>
-          Ce calculateur prédit ta taille adulte avec ton âge, ta taille, ton poids et la
-          taille de tes parents.
+          Remplis les cases et découvre combien tu mesureras quand tu seras adulte.
         </p>
 
         <div id="calc-resultat" class="calc-resultat" aria-live="polite" hidden>
-          <div class="calc-barre"><span>Résultat</span><span>grandimi.com</span></div>
-          <p class="calc-phrase">Taille adulte prévue : <b id="calc-valeur"></b><i>.</i></p>
+          <div class="calc-barre"><img src="/icon-192.png" alt="" width="30" height="30" />grandimi.com</div>
+          <p class="calc-phrase">Quand tu seras adulte,<br />tu mesureras <b id="calc-valeur"></b><i>.</i></p>
         </div>
 
         <div class="calc-onglets" role="group" aria-label="Unités">
-          <button type="button" data-unite="us" aria-pressed="false">Unités US</button>
-          <button type="button" data-unite="cm" aria-pressed="true">Centimètres</button>
           <button type="button" data-unite="m" aria-pressed="false">Mètres</button>
+          <button type="button" data-unite="cm" aria-pressed="true">Centimètres</button>
+          <button type="button" data-unite="us" aria-pressed="false">Pieds</button>
         </div>
 
         <form id="calc-form" novalidate>
@@ -121,21 +120,22 @@
             <label for="calc-age">Ton âge</label>
             <div class="calc-case">
               <input id="calc-age" name="age" inputmode="decimal" autocomplete="off" />
+              <span>ans</span>
             </div>
           </div>
           <fieldset class="calc-sexe">
-            <legend>Ton sexe</legend>
+            <legend>Tu es</legend>
             <div>
               <label><input type="radio" name="sexe" value="M" checked />garçon</label>
               <label><input type="radio" name="sexe" value="F" />fille</label>
             </div>
           </fieldset>
           <div class="calc-champ">
-            <label for="calc-taille">Ta taille</label>
+            <label for="calc-taille">Ta taille aujourd’hui</label>
             <div class="calc-case">
               <input id="calc-taille" name="taille" inputmode="decimal" autocomplete="off" />
               <span data-taille>cm</span>
-              <input name="taille-po" inputmode="decimal" autocomplete="off" aria-label="Ta taille, pouces" data-us hidden />
+              <input name="taille-po" inputmode="decimal" autocomplete="off" aria-label="Ta taille aujourd’hui, pouces" data-us hidden />
               <span data-us hidden>po</span>
             </div>
           </div>

@@ -105,6 +105,13 @@
     return Math.max(p.taille, estimation)
   }
 
+  /* « 1m79 » se compare d'un coup d'œil à « 1m80 » ; « 179 centimètres » non. */
+  function enClair(cm) {
+    var n = Math.round(cm)
+    if (n < 100) return n + ' cm'
+    return Math.floor(n / 100) + 'm' + String(n % 100).padStart(2, '0')
+  }
+
   if (typeof module !== 'undefined') module.exports = tailleAdulte
   if (typeof document === 'undefined') return
 
@@ -191,7 +198,7 @@
       resultat.hidden = true
       return
     }
-    phrase.textContent = Math.round(tailleAdulte(p)) + ' centimètres'
+    phrase.textContent = enClair(tailleAdulte(p))
     resultat.hidden = false
     if (document.activeElement) document.activeElement.blur()
     resultat.scrollIntoView({ block: 'start' })
