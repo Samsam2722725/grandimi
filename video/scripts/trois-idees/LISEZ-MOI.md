@@ -42,3 +42,5 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V8 (`h17.html`, `dash17.js`, `choc2.py`) : même montage, chiffres 171 / 180 / 185 cm et « Grandimi avant 21 ans : +5 cm ».
 
 - V9 (`h18.html`, `dash18.js`, `choc3.py`) : 7,5 s, zoom à 2,2 s, « Optimise de 5 cm », sans titre sur le graphique.
+
+- V10 (`h19.html`, `choc4.py`, avec `dash18.js`) : 8 s de réaction, transition, 6 s de tableau de bord, 14,7 s.
