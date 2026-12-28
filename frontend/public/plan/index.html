@@ -88,7 +88,7 @@ h1 span{display:block;color:#e9d3c7}
 .o.sel{border-color:#fff;background:var(--or);box-shadow:0 0 5rem #ff5a1f}.o.sel small{color:#fff}.o.sel em{background:#fff;color:#c23c0b}
 /* resultat */
 #res{align-items:stretch;text-align:left;overflow-y:auto;padding-bottom:10rem;scrollbar-width:none}
-#res .k{margin-top:2.6rem}#res h1{font-family:DM;font-size:7rem;font-weight:800;line-height:1}
+#res .k{margin-top:2.6rem}#res h1{margin-bottom:2.2rem;font-family:DM;font-size:7rem;font-weight:800;line-height:1}
 #res p{margin:.8rem 0 2.2rem;color:var(--dim)}
 .act{display:block;width:100%;flex:none;padding:1.4rem;border-radius:4rem;border:.15rem solid #ffd9c573;background:#ff6a2c2b;font-weight:700;font-size:1.65rem;text-align:center;transition:.2s}
 .act.main{padding:1.9rem;border:0;background:#fff;color:#1c0a03;font-size:1.95rem;box-shadow:0 0 4.4rem #ff6a2ccc}
@@ -119,12 +119,12 @@ h1 span{display:block;color:#e9d3c7}
 </main>
 <script>{
 const $=s=>document.querySelector(s),view=$('#view'),demo=location.hash==='#demo';
-const ico={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'};
+const ico={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'};
 const Q=[null,
- {i:'clock',k:'Ton échéance',t:'Quand est-ce que',s:'tu veux commencer ?',o:[['Aujourd’hui','je m’y mets dès ce soir'],['Cette semaine','je m’organise et je commence'],['Dans le mois','le temps de m’installer'],['Pas de date fixe','j’avance sans me presser']]},
+ {i:'clock',k:'Ton échéance',t:'En combien de temps',s:'tu veux ta taille max ?',o:[['Le plus vite possible','je m’y mets dès ce soir'],['En 6 mois','je pousse fort'],['En 1 an','j’avance chaque semaine'],['Pas de date fixe','sans me presser']]},
  {i:'bolt',k:'Ta mise',t:'Combien de temps',s:'tu mets par jour ?',o:[['5 minutes','le strict nécessaire'],['15 minutes','une vraie routine'],['30 minutes','étirements et exercices'],['Plus de 30 minutes','je veux tout donner']]},
- {i:'moon',k:'Ton sommeil',t:'Tu dors combien',s:'d’heures par nuit ?',o:[['Moins de 6 h','je me couche trop tard'],['6 à 8 h','ça dépend des soirs'],['Plus de 8 h','je dors bien']]},
- {i:'map',k:'Ton accompagnement',t:'Tu as besoin d’un plan',s:'détaillé pour grandir ?',o:[['Oui','dis-moi quoi faire, jour par jour'],['Non','je sais me débrouiller seul']],two:1}];
+ {i:'lock',k:'Ton blocage',t:'Qu’est-ce qui',s:'t’empêche de grandir ?',o:[['Mon sommeil','je me couche trop tard'],['Mon alimentation','je mange mal'],['Je ne sais pas','dis-moi ce qui me bloque']]},
+ {i:'map',k:'Ton accompagnement',t:'Tu veux le plan exact',s:'pour ta taille max ?',o:[['Oui','dis-moi quoi faire, jour par jour'],['Non','je sais me débrouiller seul']],two:1}];
 let step=0,ans=[165],busy=false,timer=0;
 const m=c=>Math.floor(c/100)+'m'+String(c%100).padStart(2,'0');
 $('#rise').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37+5)%96}%;font-size:${1.1+(i%4)*.4}rem;animation-duration:${7+i%5*1.6}s;animation-delay:${-i*1.37}s">${i%3?'↑':'+cm'}</i>`).join('');
@@ -151,18 +151,18 @@ function choice(q){
 function pick(i){if(busy||ans[step]!=null&&view.querySelector('.sel'))return;ans[step]=i;hot(null);view.querySelectorAll('.o')[i].classList.add('sel');const s=step;setTimeout(()=>{if(step===s)go(s+1)},420)}
 const lab=n=>Q[n].o[ans[n]??0][0];
 function result(){
- show(`<section class="scr" id="res"><div class="k">Ton objectif</div><h1>${m(ans[0])}</h1><p>Un plan pour maximiser ta taille, adapté à tes réponses.</p>
+ show(`<section class="scr" id="res"><div class="k">Ton objectif</div><h1>${m(ans[0])}</h1>
  <button class="act main" id="mk">Générer mon plan →</button><div class="tags"><span>Étirements</span><span>Repas</span><span>Sommeil</span></div>
  <a class="act" href="/">Prédire ma taille adulte</a><div class="tags"><span>Âge</span><span>Parents</span><span>Poids</span></div>
  <a class="act" href="/">Voir ce qui me bloque</a><div class="tags"><span>Habitudes</span><span>Posture</span></div>
- <div class="st"><b>${lab(2)}</b><small>par jour, ta mise</small></div><div class="st"><b>${lab(3)}</b><small>de sommeil par nuit</small></div></section>`);
+ <div class="st"><b>${lab(2)}</b><small>par jour, ta mise</small></div><div class="st"><b>${lab(1)}</b><small>ton délai</small></div></section>`);
  $('#mk').onclick=()=>go(6);
 }
 function gen(){
  const D=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],goal='Objectif '+m(ans[0]);
  show(`<section class="scr" id="gen"><div id="win"><header>Ton plan</header><div id="ttl"></div><div id="g1"><div id="goal">${m(ans[0])}</div><div class="man" id="gm"><b></b><u></u></div><div id="days">${D.map((d,i)=>`<div><span>${d}</span><i style="width:${5+i*3%7}rem"></i><i style="width:${3+i*5%6}rem"></i></div>`).join('')}</div></div></div>
  <div id="log" aria-live="polite"></div><div id="pb"><i></i></div><div id="pt"><b id="pc">0 %</b> <span id="ph"></span></div></section>`);
- const L=[[3,'objectif : '+m(ans[0])],[9,'départ : '+lab(1).toLowerCase()],[16,'temps : '+lab(2).toLowerCase()+' par jour'],[23,'sommeil : '+lab(3).toLowerCase()],[31,'étirements : répartis sur la semaine'],[42,'repas : un menu par jour'],[56,'exercices : adaptés à ton temps'],[72,'suivi : ta taille chaque mois'],[88,'il manque tes mesures']];
+ const L=[[3,'objectif : '+m(ans[0])],[9,'délai : '+lab(1).toLowerCase()],[16,'temps : '+lab(2).toLowerCase()+' par jour'],[23,'blocage : '+(ans[3]===2?'à trouver':lab(3).toLowerCase())],[31,'étirements : répartis sur la semaine'],[42,'repas : un menu par jour'],[56,'exercices : adaptés à ton temps'],[72,'suivi : ta taille chaque mois'],[88,'il manque tes mesures']];
  const P=[[0,'Lecture de tes réponses'],[14,'Calcul de ton rythme'],[28,'Structure de ta semaine'],[50,'Choix des exercices'],[80,'Dernière étape']];
  const t0=performance.now();let k=0;
  (function f(){if(step!==6||!$('#pc'))return;const p=Math.min(100,(performance.now()-t0)/150);
