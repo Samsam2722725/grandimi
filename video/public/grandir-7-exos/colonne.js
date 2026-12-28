@@ -3,8 +3,8 @@ import { ENCRE } from './perso.js';
 const W = 1080, H = 1920, HV = 138, pr = i => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5; return x - Math.floor(x); };
 const goutteP = new Path2D('M0 -15 C9 -2 10 5 0 12 C-10 5 -9 -2 0 -15Z');
 export function colonne(C, o) {
-  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); const g = C.createRadialGradient(540, 900, 80, 540, 960, 1250); g.addColorStop(0, '#17498a'); g.addColorStop(.55, '#0c2c5e'); g.addColorStop(1, '#04122c'); C.fillStyle = g; C.fillRect(0, 0, W, H);
-  if (o.secoue) C.translate(o.secoue, o.secoue * .4); if (o.couche) { C.translate(540, 1010); C.rotate(Math.PI / 2); C.translate(-540, -1010); }
+  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); const g = C.createRadialGradient(540, 900, 80, 540, 960, 1250); g.addColorStop(0, '#123c70'); g.addColorStop(.55, '#0a254c'); g.addColorStop(1, '#040f24'); C.fillStyle = g; C.fillRect(0, 0, W, H);
+  C.translate(540, 1010); C.scale(.9, .9); C.translate(-540, -1010); if (o.secoue) C.translate(o.secoue, o.secoue * .4); if (o.couche) { C.translate(540, 1010); C.rotate(Math.PI / 2); C.translate(-540, -1010); }
   const w = Math.sin(o.t * .9) * 8, cx = 545, ld = HV + 14 + 62 * o.ep, L = 200;
   C.lineWidth = 6; C.strokeStyle = 'rgba(112,196,255,.55)'; C.shadowColor = '#4fb4ff'; C.shadowBlur = 16; for (const [s, d] of [[-1, 425], [1, 450]]) { C.beginPath(); for (let y = -500; y <= 2500; y += 60) C.lineTo(cx + s * (d + Math.sin(y / 330 + s) * 34) + w * s * .4, y); C.stroke(); } C.shadowBlur = 0;
   C.strokeStyle = 'rgba(120,190,255,.13)'; C.lineWidth = 11; for (let y = -500; y < 2500; y += 125) { C.beginPath(); C.moveTo(cx - 400, y + 210); C.quadraticCurveTo(cx - 340, y + 60, cx - 215, y); C.stroke(); }
@@ -21,5 +21,5 @@ export function colonne(C, o) {
   if (!o.couche) { // repère : hauteur de départ et hauteur actuelle
     const y0 = 2350 - 7 * (HV + 76) - HV - 76 + 60, y1 = haut + 60, xa = 118, xb = 292; C.lineCap = 'round'; C.strokeStyle = '#fff'; C.lineWidth = 8; if (y1 - y0 > 6) { C.setLineDash([22, 15]); C.beginPath(); C.moveTo(xa, y0); C.lineTo(xb, y0); C.stroke(); C.setLineDash([]); } C.strokeStyle = '#ff5b45'; C.lineWidth = 10; C.beginPath(); C.moveTo(xa, y1); C.lineTo(xb, y1); C.stroke(); if (y1 - y0 > 50) { C.beginPath(); C.moveTo(205, y0 + 18); C.lineTo(205, y1 - 18); C.moveTo(173, y1 - 52); C.lineTo(205, y1 - 18); C.lineTo(237, y1 - 52); C.stroke(); } }
   if (o.fleche !== undefined) for (const d of [.5, .95, 1.42]) { const a = o.fleche - d; if (a < 0 || a > .42) continue; const u = a / .42, y = haut - 40 + u * 70; C.save(); C.globalAlpha = Math.sin(Math.min(1, u * 1.5 + .2) * Math.PI) ** .6 || 0; C.fillStyle = '#ff5b45'; C.strokeStyle = ENCRE; C.lineWidth = 13; C.lineJoin = 'round'; C.beginPath(); C.moveTo(cx - 34, y - 80); C.lineTo(cx + 34, y - 80); C.lineTo(cx + 34, y); C.lineTo(cx + 82, y); C.lineTo(cx, y + 88); C.lineTo(cx - 82, y); C.lineTo(cx - 34, y); C.closePath(); C.stroke(); C.fill(); C.restore(); }
-  C.restore(); const v = C.createRadialGradient(540, 960, 600, 540, 960, 1240); v.addColorStop(0, 'rgba(2,8,24,0)'); v.addColorStop(1, 'rgba(2,8,24,.6)'); C.fillStyle = v; C.fillRect(0, 0, W, H);
+  C.restore(); C.setTransform(1, 0, 0, 1, 0, 0); const v = C.createRadialGradient(540, 960, 600, 540, 960, 1240); v.addColorStop(0, 'rgba(2,8,24,0)'); v.addColorStop(1, 'rgba(2,8,24,.6)'); C.fillStyle = v; C.fillRect(0, 0, W, H);
 }

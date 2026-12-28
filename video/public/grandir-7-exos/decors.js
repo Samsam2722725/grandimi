@@ -167,7 +167,7 @@ export function chambre() {
   boite(g, 15, 8, 6, -36, 48, -158, M(0x3a1a18)); const heureT = h => tex(toile(160, 80, (c, w) => { c.fillStyle = '#2a0f10'; c.fillRect(0, 0, w, 80); c.fillStyle = '#ff6a4a'; c.font = '700 52px Inter'; c.textAlign = 'center'; c.fillText(h, 80, 58); })), h1 = heureT('20:15'), h2 = heureT('22:41'), rv = plan(g, 13, 6.4, -36, 48, -154.8, new T.MeshBasicMaterial({ map: h2 }));
   // lit : tête contre le mur gauche, le long du fond
   boite(g, 6, 82, 98, -292, 41, -136, br); boite(g, 6, 50, 98, -92, 25, -136, br); boite(g, 196, 17, 5, -192, 24, -88, br); boite(g, 192, 20, 90, -190, 38, -136, M(0xe4dfe6), { bord: false });
-  const lt = M(0x2a5580); boite(g, 128, 9, 97, -160, 48, -135, lt, { bord: false }); boite(g, 128, 26, 3, -160, 38, -87, lt, { bord: false }); boite(g, 16, 10, 98, -230, 49, -135, M(0xe6ddd0), { bord: false }); boite(g, 16, 28, 4, -230, 38, -86.6, M(0xe6ddd0), { bord: false });
+  const lt = M(0x2a5580); boite(g, 108, 9, 97, -150, 48, -135, lt, { bord: false }); boite(g, 108, 30, 3, -150, 37, -86, lt, { bord: false }); { const fo = M(0xe6ddd0), dr = (x, l, h, p, m) => { const q = new T.Mesh(new T.CylinderGeometry(1, 1, l, 28), m); q.rotation.z = Math.PI / 2; q.scale.set(h, 1, p); q.position.set(x, 50, -106); q.castShadow = q.receiveShadow = true; g.add(q); }; dr(-150, 108, 24, 21, lt); dr(-203, 13, 26, 23, fo); boite(g, 13, 10, 98, -203, 49, -135, fo, { bord: false }); boite(g, 13, 34, 4, -203, 35, -84.6, fo, { bord: false }); }
   const co = new T.Mesh(new T.SphereGeometry(1, 28, 18), M(0xf1ecef)); co.scale.set(19, 7.5, 30); co.position.set(-268, 53, -136); co.castShadow = co.receiveShadow = true; g.add(co);
   // bibliothèque contre le mur gauche, plante dessus
   const bi = new T.Group(); g.add(bi); bi.position.set(-282, 0, -32); bi.rotation.y = Math.PI / 2; const bf = M(0x5e2f22); for (const y of [3, 36, 69, 102]) boite(bi, 92, 4, 30, 0, y, 0, bf); for (const x of [-45, 45]) boite(bi, 4, 104, 30, x, 52, 0, bf); boite(bi, 90, 102, 2, 0, 52, -14, bf);
@@ -191,7 +191,7 @@ export function chambre() {
   const sp = new T.SpotLight(0xffd6a0, 5, 0, .5, 1, 0); sp.position.set(-40, 420, 170); sp.target.position.set(0, 0, 10); sp.castShadow = true; sp.shadow.mapSize.set(2048, 2048); sp.shadow.radius = 6; sp.shadow.bias = -.002; sp.shadow.camera.near = 100; sp.shadow.camera.far = 900; s.add(sp, sp.target);
   const pt = new T.PointLight(0xffc27e, 9000, 260, 1.7); pt.position.set(-52, 70, -146); s.add(pt);
   s.userData.ambiance = a => { // 'soir' | 'nuit' | 'coucher' | 'dodo'
-    const so = a === 'soir', dd = a === 'dodo', cc = a === 'coucher'; ciel.map = so ? cSoir : cNuit; ciel.color.setScalar(dd ? .55 : 1); ciel.needsUpdate = true; rv.material.map = so ? h1 : h2;
+    const so = a === 'soir', dd = a === 'dodo', cc = a === 'coucher'; bi.position.z = dd || cc ? 175 : -32; ciel.map = so ? cSoir : cNuit; ciel.color.setScalar(dd ? .55 : 1); ciel.needsUpdate = true; rv.material.map = so ? h1 : h2;
     he.color.set(so ? 0xd6bcd6 : cc ? 0xd8ccc4 : 0xb4b2de); he.intensity = so ? 1.45 : cc ? 1.7 : dd ? .8 : 1.35; sp.intensity = dd ? .12 : cc ? .5 : so ? 3 : 2.9; sp.color.set(so ? 0xffcba0 : 0xffd8ae); pt.intensity = dd ? 0 : 9000; aj.material.color.set(dd ? 0x51506e : 0xffe6b8); amp.color.set(dd ? 0xa39cb0 : 0xffedc6);
   };
   return s;

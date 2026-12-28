@@ -76,6 +76,7 @@ function main(C, p, a, type, o, miroir = 1) {
   C.save(); C.translate(...p); C.rotate(a - Math.PI / 2); C.scale(miroir, 1); const pe = o.rayon ? ray.encre : GRIS, om = { ombre: '#4d5277', ...o.c }, li = (c, t) => { if (!o.rayon) for (const [x, y, u, v] of t) fil(c, [[x, y], [u, v]], '#2b2c42', .85); };
   if (type === 'poing') { const q = new Path2D(); q.roundRect(-5, -4, 10.4, 10.6, 4); couche(C, [q], pe, { ...om, detail: c => li(c, [[-2.4, 6.4, -2.2, 2.8], [.3, 6.6, .3, 2.8], [2.9, 6.4, 2.7, 2.8]]) }); }
   else if (type === 'ouverte') { const q = new Path2D(); q.roundRect(-4.6, -4, 9.6, 16.4, 4.2); couche(C, [membre([[-3.6, -1], [-6.8, 4.6]], [2, 1.7]), q], pe, { ...om, detail: c => li(c, [[-2, 12, -1.9, 5], [.4, 12.4, .3, 4.6], [2.7, 12, 2.5, 5]]) }); }
+  else if (type === 'doigt') { const q = new Path2D(); q.roundRect(-5, -4, 10.4, 10.2, 4); couche(C, [membre([[-2.6, 4], [-2.8, 16]], [2.2, 1.9]), q], pe, { ...om, detail: c => li(c, [[.2, 6.2, .2, 2.6], [2.8, 6, 2.7, 2.6]]) }); }
   else { const q = new Path2D(); q.moveTo(-3.9, -3); q.bezierCurveTo(-5.6, 3, -5, 8, -3.6, 11.4); q.quadraticCurveTo(-.4, 14.4, 2.9, 11.4); q.bezierCurveTo(4.8, 7, 4.6, 2, 3.9, -3); q.closePath(); couche(C, [membre([[3.2, 0], [5.6, 5.6]], [1.9, 1.5]), q], pe, { ...om, detail: c => li(c, [[-1.7, 12, -1.5, 6.4], [.9, 12.2, .8, 6.2]]) }); }
   C.restore();
 }
@@ -85,8 +86,8 @@ const degrade = (c, a, b) => { const g = c.createLinearGradient(...a, ...b); g.a
 export const REPOS = { mg: [-25, 60], md: [25, 60], cg: -1, cd: 1, pg: [-7.6, 3.5], pd: [7.6, 3.5], bx: 0, by: 64, ex: 0, ey: 113, ta: 0, tx: 0, b: 'plat', joues: 0, abdos: 0, th: 21.5 };
 export function face(C, q, o = {}) {
   const p = { ...REPOS, ...q }, R = o.rayon, peau = R ? ray.peau : PEAU, omb = R ? ray.ombre : undefined, base = { ombre: omb, encre: R ? ray.encre : ENCRE };
-  const hg = [p.bx - 7, p.by - 2], hd = [p.bx + 7, p.by - 2], gg = ik(hg, p.pg, 29.32, 29.32, p.kg ?? -1), gd = ik(hd, p.pd, 29.32, 29.32, p.kd ?? 1);
-  const eg = [p.ex - 13, p.ey - 4.6], ed = [p.ex + 13, p.ey - 4.6], bg = p.eg || ik(eg, p.mg, 26, 26, p.cg), bd = p.ed || ik(ed, p.md, 26, 26, p.cd);
+  const hg = [p.bx - 7, p.by - 2], hd = [p.bx + 7, p.by - 2], J = 29.32 + (p.lj || 0) / 2, gg = ik(hg, p.pg, J, J, p.kg ?? -1), gd = ik(hd, p.pd, J, J, p.kd ?? 1);
+  const eg = [p.ex - 13, p.ey - 4.6], ed = [p.ex + 13, p.ey - 4.6], bg = p.eg || ik(eg, p.mg, p.lb || 26, p.lb || 26, p.cg), bd = p.ed || ik(ed, p.md, p.lb || 26, p.lb || 26, p.cd);
   const pied = (a, s) => membre([[a[0], a[1] + 1.4], [a[0] + s * 7.4 + (p.dp || 0), a[1] - 1.4]], [4.3, 3.6]);
   // jambes
   couche(C, [membre([hg, gg, p.pg], [7.3, 5.9, 4.3], .2), pied(p.pg, -1), membre([hd, gd, p.pd], [7.3, 5.9, 4.3], .2), pied(p.pd, 1)], peau, { ...base, detail: c => { if (R) { for (const w of [[hg, gg, p.pg], [hd, gd, p.pd]]) { fibres(c, w, 7); os(c, w, 1.5, o.os === 'jambes'); } } else { degrade(c, gg, p.pg); degrade(c, gd, p.pd); fil(c, [[gg[0] - 2.4, gg[1] - 1], [gg[0] + 1.6, gg[1] - 2]], '#8b88a0', .6, .7); fil(c, [[gd[0] - 1.6, gd[1] - 2], [gd[0] + 2.4, gd[1] - 1]], '#8b88a0', .6, .7); } } });
