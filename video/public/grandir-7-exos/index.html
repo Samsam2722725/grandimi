@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(/m/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:700;src:url(/m/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(/m/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/m/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/m/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/m/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+body{margin:0;background:#000}canvas{width:360px}</style>
+<script type="importmap">{"imports":{"three":"/m/three/build/three.module.js"}}</script>
+<script type="module">
+import {pret,image,toile,PLANS,B,FIN} from './film.js';
+await pret();document.body.append(toile);window.PLANS=PLANS.map(p=>[p.d*B,p.f*B]);window.DUREE=FIN*B;
+window.img=(t,q=.95)=>{image(t);return toile.toDataURL('image/jpeg',q).slice(23)};window.ok=1;
+if(!navigator.webdriver){const t0=performance.now();(function f(){image(((performance.now()-t0)/1000)%DUREE);requestAnimationFrame(f)})()}
+</script>
