@@ -54,3 +54,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Quatrième vidéo : le streamer refait en personnage 3D (V16)
 - `cap-visage.py` (mediapipe 0.10.21, Python 3.12) relève tête, bouche, yeux, sourcils ; `prep-pose.py` en fait `pose.js` ; `perso-3d.html` (npm i three, port 8097) rejoue les gestes ; `rendre-perso.cjs` sort les images ; `perso.py` monte sur `h25.html`. 14,3 s, contenu de x = 110 à 970 environ.
+
+## Cinquième vidéo : le vrai streamer et le tableau de bord de la vidéo à 8 K (V17)
+- `streamer-nettete.py` (agrandit et nettoie chaque image), `h26.html` + `dash.js` (page), `streamer.py` (montage). Zoom à 6 s, tableau de bord de 6,5 à 12,9 s, contenu réduit à 90 %.
