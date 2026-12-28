@@ -51,3 +51,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V14 (`h23.html`, `pleure4.py`) : le nom du site atterrit dans la phrase de la bulle, mots simples, sans barre ni orange.
 
 - V15 (`h24.html`, `pleure5.py`) : 15,3 s, texte qui arrive plus lentement et reste 5 s complet.
+
+## Quatrième vidéo : le streamer refait en personnage 3D (V16)
+- `cap-visage.py` (mediapipe 0.10.21, Python 3.12) relève tête, bouche, yeux, sourcils ; `prep-pose.py` en fait `pose.js` ; `perso-3d.html` (npm i three, port 8097) rejoue les gestes ; `rendre-perso.cjs` sort les images ; `perso.py` monte sur `h25.html`. 14,3 s, contenu de x = 110 à 970 environ.
