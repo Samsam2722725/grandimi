@@ -17,13 +17,20 @@ const cyl = (g, r1, r2, h, x, y, z, mat, o = {}) => { const m = new T.Mesh(new T
 const boule = (g, r, x, y, z, mat, o = {}) => { const m = new T.Mesh(new T.SphereGeometry(r, 28, 18), mat); m.position.set(x, y, z); if (o.s) m.scale.set(...o.s); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
 const plan = (g, w, h, x, y, z, mat, o = {}) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.position.set(x, y, z); if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; m.receiveShadow = o.recoit !== false; g.add(m); return m; };
 
-const parquet = () => tex(toile(2048, 2048, (c, w, h) => {
+// plafond chaud au centre, sombre aux bords ; tache de lumière de fenêtre ; halo ; tissu drapé
+const plafond = (a, b) => tex(toile(256, 256, (c, w, h) => { const q = c.createLinearGradient(0, 256, 0, 0); q.addColorStop(0, a); q.addColorStop(.42, b); q.addColorStop(1, b); c.fillStyle = q; c.fillRect(0, 0, w, h); }));
+const lum = (f) => { const t = tex(toile(512, 512, f)); return t; };
+const fenetre = (g, w, h, x, y, z, a) => plan(g, w, h, x, y, z, new T.MeshBasicMaterial({ map: lum(c => { c.filter = 'blur(26px)'; c.fillStyle = 'rgba(255,252,240,.85)'; c.beginPath(); c.moveTo(70, 40); c.lineTo(440, 74); c.lineTo(440, 480); c.lineTo(70, 446); c.fill(); }), transparent: true, opacity: a, depthWrite: false }), { recoit: false });
+const halo = (g, d, x, y, z, a) => plan(g, d, d, x, y, z, new T.MeshBasicMaterial({ map: lum(c => { const q = c.createRadialGradient(256, 256, 8, 256, 256, 250); q.addColorStop(0, 'rgba(255,246,224,1)'); q.addColorStop(.35, 'rgba(255,240,214,.5)'); q.addColorStop(1, 'rgba(255,236,205,0)'); c.fillStyle = q; c.fillRect(0, 0, 512, 512); }), transparent: true, opacity: a, depthWrite: false }), { recoit: false });
+const drap = (g, x0, x1, y, z0, z1, tombe, pli, mat) => { const nx = 60, nz = 60, L = (z1 - z0) + tombe + 14, geo = new T.PlaneGeometry(1, 1, nx, nz), p = geo.attributes.position; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, s = j / nz * L, r = 8, plat = z1 - z0 - r; let Y, Z; if (s < plat) { Y = 0; Z = s; } else if (s < plat + r * 1.571) { const a = (s - plat) / r; Y = -r + Math.cos(a) * r; Z = plat + Math.sin(a) * r; } else { Y = -r - (s - plat - r * 1.571); Z = plat + r; } const x = x0 + u * (x1 - x0), f = (Math.sin(x * .16 + s * .045) * .6 + Math.sin(x * .33 - s * .03 + 1.7) * .35 + Math.sin(x * .07 + s * .09) * .5) * pli * .5; p.setXYZ(j * (nx + 1) + i, x, y + Y + (s < plat ? f : f * .3), z0 + Z + (s < plat ? 0 : f)); } geo.computeVertexNormals(); const m = new T.Mesh(geo, mat); m.material.side = T.DoubleSide; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+
+const parquet = (k = 1) => tex(toile(2048, 2048, (c, w, h) => {
   const n = 7, ph = h / n;
   for (let i = 0; i < n; i++) {
     let x = -R(500);
     while (x < w) {
       const L = R(620, 1100), t = R(-14, 14);
-      c.fillStyle = `rgb(${168 + t},${112 + t * .8},${74 + t * .6})`; c.fillRect(x, i * ph, L, ph);
+      c.fillStyle = `rgb(${(168 + t) * k | 0},${(112 + t * .8) * k * (k > 1 ? 1.16 : 1) | 0},${(74 + t * .6) * k * (k > 1 ? 1.4 : 1) | 0})`; c.fillRect(x, i * ph, L, ph);
       for (let k = 0; k < 46; k++) { c.strokeStyle = `rgba(${R() > .5 ? '92,48,22' : '222,160,104'},${R(.05, .2)})`; c.lineWidth = R(1, 4); const y = i * ph + R(ph); c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + L * .3, y + R(-9, 9), x + L * .6, y + R(-9, 9), x + L, y + R(-4, 4)); c.save(); c.beginPath(); c.rect(x, i * ph, L, ph); c.clip(); c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + L * .3, y + R(-12, 12), x + L * .6, y + R(-12, 12), x + L, y); c.stroke(); c.restore(); }
       if (R() > .6) { c.fillStyle = 'rgba(70,34,16,.6)'; c.beginPath(); c.ellipse(x + R(80, L - 80), i * ph + R(50, ph - 50), 17, 8, 0, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(48,22,10,.85)'; c.fillRect(x, i * ph, 5, ph); x += L;
@@ -41,7 +48,7 @@ const affiche = fond => tex(toile(512, 720, (c, w, h) => {
     c.fillStyle = '#efe6d6'; c.font = '66px Anton'; c.textAlign = 'center'; c.fillText('SANS GRAVITÉ', w / 2, 640);
   } else {
     c.fillStyle = '#c9b79c'; c.fillRect(0, 0, w, h); c.fillStyle = '#d2402c'; c.beginPath(); c.arc(256, 262, 118, 0, 7); c.fill();
-    c.fillStyle = '#17223a'; c.beginPath(); c.moveTo(0, 720); c.lineTo(0, 520); c.lineTo(150, 300); c.lineTo(205, 360); c.lineTo(256, 262); c.lineTo(330, 380); c.lineTo(372, 330); c.lineTo(512, 520); c.lineTo(512, 720); c.fill();
+    c.fillStyle = '#17223a'; c.beginPath(); c.moveTo(0, 720); c.lineTo(0, 560); c.lineTo(170, 270); c.lineTo(214, 322); c.lineTo(256, 268); c.lineTo(300, 322); c.lineTo(342, 270); c.lineTo(512, 560); c.lineTo(512, 720); c.fill();
   }
 }));
 export const toise = (rouge = 160) => toile(300, 1500, (c, w, h) => {
@@ -56,16 +63,17 @@ export const toise = (rouge = 160) => toile(300, 1500, (c, w, h) => {
 /* ───────── 1. Mur à toise ───────── */
 export function murToise() {
   const s = new T.Scene(), g = new T.Group(); s.add(g); s.background = new T.Color(0xcfc3b2);
-  const bois = parquet(); bois.repeat.set(1.5, 1.5); bois.rotation = 1.32;
-  plan(g, 900, 700, 0, 0, 250, new T.MeshLambertMaterial({ map: bois }), { rx: -Math.PI / 2 });
-  const mur = new T.MeshLambertMaterial({ color: 0xdedbd4 });
+  const bois = parquet(1.18); bois.repeat.set(2.2, 3.6); bois.rotation = 1.42;
+  plan(g, 900, 900, 0, 0, 350, new T.MeshLambertMaterial({ map: bois, color: 0xfff0dc }), { rx: -Math.PI / 2 });
+  const mur = new T.MeshLambertMaterial({ color: 0xe6e3dc });
   plan(g, 900, 270, 0, 135, -40, mur);
-  plan(g, 900, 700, 0, 262, 300, new T.MeshBasicMaterial({ color: 0x7d6a58 }), { rx: Math.PI / 2 });
+  plan(g, 900, 700, 0, 252, 310, new T.MeshBasicMaterial({ map: plafond('#a58d74', '#6a5846') }), { rx: Math.PI / 2 });
   const gm = new T.MeshLambertMaterial({ color: 0xf1efea });
   // porte
   boite(g, 10, 226, 7, -36, 113, -38, gm); boite(g, 10, 226, 7, 72, 113, -38, gm); boite(g, 118, 10, 7, 18, 230, -38, gm);
-  boite(g, 100, 226, 3, 18, 113, -39, M(0xeeebe5), { ombre: false });
-  for (const [y, h] of [[62, 86], [170, 96]]) for (const x of [-5, 41]) { boite(g, 36, h, 2, x, y, -37, M(0xebe8e1), { ombre: false }); }
+  boite(g, 100, 226, 3, 18, 113, -39, M(0xf6f4f0), { ombre: false });
+  for (const [y, h] of [[62, 86], [170, 96]]) for (const x of [-5, 41]) { boite(g, 36, h, 2, x, y, -37, M(0xf3f1ec), { ombre: false }); }
+  fenetre(g, 118, 190, 24, 128, -34.5, .55);
   boule(g, 4, 61, 100, -32, M(0x4a4038));
   boite(g, 340, 11, 4, -211, 5.5, -37, gm); boite(g, 340, 11, 4, 247, 5.5, -37, gm);
   const t = new T.Mesh(new T.BoxGeometry(20, 120, 2.5), new T.MeshLambertMaterial({ map: tex(toise()) })); s.userData.regle = t; t.position.set(-56, 145, -34); t.castShadow = true; g.add(t);
@@ -78,15 +86,15 @@ export function murToise() {
 
 /* ───────── 2. Parc en automne ───────── */
 const feuillage = () => tex(toile(256, 256, (c, w) => {
-  for (let i = 0; i < 120; i++) { const a = R(6.3), r = Math.sqrt(R()) * 108, x = w / 2 + Math.cos(a) * r, y = w / 2 + Math.sin(a) * r; const l = R(.62, 1.05); c.fillStyle = `rgb(${225 * l | 0},${(R(84, 128)) * l | 0},${36 * l | 0})`; c.save(); c.translate(x, y); c.rotate(R(6.3)); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(0, -10, 13, 0); c.quadraticCurveTo(0, 10, -13, 0); c.fill(); c.restore(); }
+  for (let i = 0; i < 230; i++) { const a = R(6.3), r = Math.sqrt(R()) * 112, x = w / 2 + Math.cos(a) * r, y = w / 2 + Math.sin(a) * r; const l = R(.62, 1.05); c.fillStyle = `rgb(${212 * l | 0},${(R(78, 116)) * l | 0},${40 * l | 0})`; c.save(); c.translate(x, y); c.rotate(R(6.3)); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -7, 9, 0); c.quadraticCurveTo(0, 7, -9, 0); c.fill(); c.restore(); }
 }));
 function arbre(g, x, z, k, mf) {
   const mt = M(0x4a2c1c), m = new T.Group(); m.position.set(x, 0, z); m.scale.setScalar(k); g.add(m);
   const bras = (a, b, r1, r2) => { const d = new T.Vector3().subVectors(b, a), L = d.length(), c = new T.Mesh(new T.CylinderGeometry(r2, r1, L, 9), mt); c.position.copy(a).addScaledVector(d, .5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); c.castShadow = true; m.add(c); };
   const V = (a, b, c) => new T.Vector3(a, b, c), n = V(R(-8, 8), 190, 0); bras(V(0, -5, 0), n, 21, 14);
   const bouts = [];
-  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + R(.5), b = V(n.x + Math.cos(a) * R(70, 130), R(290, 380), Math.sin(a) * R(50, 100)); bras(n, b, 11, 5); bouts.push(b); for (let j = 0; j < 2; j++) { const e = b.clone().add(V(R(-80, 80), R(20, 90), R(-60, 60))); bras(b, e, 5, 2); bouts.push(e); } }
-  const N = 300, q = new T.InstancedMesh(new T.PlaneGeometry(70, 70), mf, N), o = new T.Object3D(), col = new T.Color();
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + R(.5), b = V(n.x + Math.cos(a) * R(70, 130), R(290, 380), Math.sin(a) * R(50, 100)); bras(n, b, 12, 6); bouts.push(b); for (let j = 0; j < 2; j++) { const e = b.clone().add(V(R(-80, 80), R(20, 90), R(-60, 60))); bras(b, e, 6, 2.4); bouts.push(e); } }
+  const N = 260, q = new T.InstancedMesh(new T.PlaneGeometry(70, 70), mf, N), o = new T.Object3D(), col = new T.Color();
   for (let i = 0; i < N; i++) { const b = bouts[i % bouts.length]; o.position.set(b.x + R(-75, 75), b.y + R(-45, 80), b.z + R(-65, 65)); o.rotation.set(R(-.7, .7), R(-.8, .8), R(6.3)); o.scale.setScalar(R(.6, 1.15)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); const l = .85 + .75 * Math.min(1, Math.max(0, (o.position.y - 230) / 260)) + R(-.1, .1); q.setColorAt(i, col.setRGB(l, l * R(.86, 1), l * .9)); }
   q.castShadow = true; m.add(q);
 }
@@ -96,11 +104,11 @@ const facade = (c1, c2) => tex(toile(1024, 768, (c, w, h) => {
 }));
 export function parc() {
   const s = new T.Scene(), g = new T.Group(); s.add(g);
-  s.background = tex(toile(16, 1024, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#6f6b80'); q.addColorStop(.3, '#8f8693'); q.addColorStop(.52, '#c9b3a6'); q.addColorStop(.7, '#ecd2ac'); q.addColorStop(1, '#e6c096'); c.fillStyle = q; c.fillRect(0, 0, w, h); }));
-  s.fog = new T.Fog(0xe0b88c, 700, 3600);
-  const herbe = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#6a6a2e'; c.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { c.strokeStyle = `rgba(${R(70, 160)},${R(80, 140)},${R(24, 54)},.55)`; c.lineWidth = 2; const x = R(w), y = R(h); c.beginPath(); c.moveTo(x, y); c.lineTo(x + R(-5, 5), y - R(6, 18)); c.stroke(); } }), 12, 12);
+  s.background = tex(toile(16, 1024, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#77717c'); q.addColorStop(.24, '#958b90'); q.addColorStop(.42, '#c2b2a6'); q.addColorStop(.58, '#e8d6b8'); q.addColorStop(1, '#e6cda6'); c.fillStyle = q; c.fillRect(0, 0, w, h); }));
+  s.fog = new T.Fog(0xd9c0a2, 450, 3000);
+  const herbe = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#5c5c2c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { c.strokeStyle = `rgba(${R(70, 160)},${R(80, 140)},${R(24, 54)},.55)`; c.lineWidth = 2; const x = R(w), y = R(h); c.beginPath(); c.moveTo(x, y); c.lineTo(x + R(-5, 5), y - R(6, 18)); c.stroke(); } }), 12, 12);
   plan(g, 5000, 5000, 0, -1, -900, new T.MeshLambertMaterial({ map: herbe }), { rx: -Math.PI / 2 });
-  const piste = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#87392c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.fillStyle = R() > .5 ? 'rgba(60,20,16,.3)' : 'rgba(210,110,80,.25)'; c.fillRect(R(w), R(h), 3, 3); } }), 4, 3);
+  const piste = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#74301f'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.fillStyle = R() > .5 ? 'rgba(60,20,16,.3)' : 'rgba(210,110,80,.25)'; c.fillRect(R(w), R(h), 3, 3); } }), 4, 3);
   plan(g, 620, 330, 0, .3, 20, new T.MeshLambertMaterial({ map: piste }), { rx: -Math.PI / 2 });
   const bt = M(0xb6a694); boite(g, 636, 7, 9, 0, 2, -148, bt); boite(g, 636, 7, 9, 0, 2, 188, bt); boite(g, 9, 7, 336, -314, 2, 20, bt); boite(g, 9, 7, 336, 314, 2, 20, bt);
   plan(g, 5000, 150, 0, .1, -420, M(0x93877f), { rx: -Math.PI / 2 });
@@ -110,7 +118,7 @@ export function parc() {
   cyl(g, 2.4, 2.4, 210, 0, 235, 0, M(0xc3c1c4), { rz: Math.PI / 2, n: 14 });
   cyl(g, 7, 7, 190, 235, 95, -40, noir); cyl(g, 2.4, 2.4, 136, 170, 150, -20, M(0xb7b5b8), { rz: Math.PI / 2, n: 12 });
   // immeubles, haies
-  const f1 = facade('#c79f82', '#a97f66'), f2 = facade('#cf9a80', '#ad7560');
+  const f1 = facade('#b79a86', '#97796a'), f2 = facade('#bd9684', '#9c7465');
   for (const [w, h, x, z, f] of [[900, 640, -620, -1500, f1], [820, 760, 330, -1750, f1], [700, 560, 1050, -1450, f2], [560, 480, -1300, -1350, f2]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, 200), new T.MeshLambertMaterial({ map: f })); m.position.set(x, h / 2, z); g.add(m); boite(g, w + 20, 16, 210, x, h + 8, z, M(0x9a7a68), { bord: false }); }
   const h1 = M(0x59582c), h2 = M(0x4b4c26); for (let i = 0; i < 40; i++) boule(g, R(80, 125), -1500 + i * 78, R(18, 45), -900 - R(120), i % 2 ? h1 : h2, { s: [1.15, .95, .7] });
   const mf = new T.MeshLambertMaterial({ map: feuillage(), alphaTest: .45, side: T.DoubleSide });
@@ -126,10 +134,10 @@ export function parc() {
   for (const x of [150, 330]) for (const d of [-24, 24]) { const m = cyl(g, 3.6, 3.6, 215, x, 104, -470 + d, rouge); m.rotation.x = d > 0 ? -.22 : .22; } cyl(g, 3.6, 3.6, 190, 240, 208, -470, rouge, { rz: Math.PI / 2 }); for (const x of [205, 275]) { for (const d of [-12, 12]) cyl(g, .8, .8, 150, x + d, 133, -470, noir, { n: 6 }); boite(g, 30, 4, 14, x, 58, -470, noir); }
   // feuilles au sol + brins d'herbe
   const lf = new T.Shape(); lf.moveTo(-5, 0); lf.quadraticCurveTo(0, 3.6, 5, 0); lf.quadraticCurveTo(0, -3.6, -5, 0);
-  const NF = 1300, fe = new T.InstancedMesh(new T.ShapeGeometry(lf), new T.MeshLambertMaterial({ side: T.DoubleSide }), NF), o = new T.Object3D(), col = new T.Color();
-  for (let i = 0; i < NF; i++) { o.position.set(R(-420, 420), 1.6, R(-420, 230)); o.rotation.set(-Math.PI / 2 + R(-.3, .3), R(-.3, .3), R(6.3)); o.scale.setScalar(R(.7, 1.5)); o.updateMatrix(); fe.setMatrixAt(i, o.matrix); fe.setColorAt(i, col.set([0xe0792c, 0xc9501f, 0xe9a23c, 0xb23a1c][i % 4])); } fe.receiveShadow = true; g.add(fe);
+  const NF = 2400, fe = new T.InstancedMesh(new T.ShapeGeometry(lf), new T.MeshLambertMaterial({ side: T.DoubleSide }), NF), o = new T.Object3D(), col = new T.Color();
+  for (let i = 0; i < NF; i++) { o.position.set(R(-420, 420), 1.6, R(-420, 230)); o.rotation.set(-Math.PI / 2 + R(-.3, .3), R(-.3, .3), R(6.3)); o.scale.setScalar(R(.45, 1.05)); o.updateMatrix(); fe.setMatrixAt(i, o.matrix); fe.setColorAt(i, col.set([0xe0792c, 0xc9501f, 0xe9a23c, 0xb23a1c][i % 4])); } fe.receiveShadow = true; g.add(fe);
   const br = new T.Shape(); br.moveTo(-1, 0); br.lineTo(1, 0); br.lineTo(.5, 17); const NB = 4200, he = new T.InstancedMesh(new T.ShapeGeometry(br), new T.MeshLambertMaterial({ side: T.DoubleSide }), NB);
-  for (let i = 0; i < NB; i++) { const av = i % 3 === 0; o.position.set(R(-520, 520), 0, av ? R(194, 330) : R(-360, -154)); o.rotation.set(R(-.25, .25), R(-.5, .5), R(-.35, .35)); o.scale.set(1, R(.5, 1.25), 1); o.updateMatrix(); he.setMatrixAt(i, o.matrix); he.setColorAt(i, col.setRGB(R(.45, .75), R(.45, .62), R(.14, .24))); } g.add(he);
+  for (let i = 0; i < NB; i++) { const av = i % 3 === 0; o.position.set(R(-520, 520), 0, av ? R(194, 330) : R(-360, -154)); o.rotation.set(R(-.25, .25), R(-.5, .5), R(-.35, .35)); o.scale.set(1, R(.5, 1.25), 1); o.updateMatrix(); he.setMatrixAt(i, o.matrix); he.setColorAt(i, col.setRGB(R(.36, .66), R(.38, .55), R(.13, .22))); } g.add(he);
   s.add(new T.HemisphereLight(0xe6d2cc, 0x5e4840, 1.45));
   const so = new T.DirectionalLight(0xffc48a, 2.0); so.position.set(420, 520, 260); so.target.position.set(0, 60, -120); so.castShadow = true; so.shadow.mapSize.set(2048, 2048); Object.assign(so.shadow.camera, { left: -700, right: 700, top: 700, bottom: -500, near: 50, far: 1800 }); so.shadow.radius = 4; so.shadow.bias = -.002; s.add(so, so.target);
   return s;
@@ -138,8 +146,8 @@ export function parc() {
 /* ───────── 3. Chambre ─────────  mur du fond z=-190 (bleu), mur gauche x=-300 et droit x=300 (mauves) */
 export function chambre() {
   const s = new T.Scene(), g = new T.Group(); s.add(g); s.background = new T.Color(0x2b2a44);
-  const bois = parquet(); bois.repeat.set(1.5, 1.5); bois.rotation = .35;
-  plan(g, 1100, 1100, 0, 0, 300, new T.MeshLambertMaterial({ map: bois }), { rx: -Math.PI / 2 });
+  const bois = parquet(); bois.repeat.set(2.4, 4.2); bois.rotation = .35;
+  plan(g, 1100, 1100, 0, 0, 300, new T.MeshLambertMaterial({ map: bois, color: 0xe9dcd4 }), { rx: -Math.PI / 2 });
   const mur = M(0x66769a), mur2 = M(0xb3a2b4), etoiles = 120, ciel = new T.MeshBasicMaterial({ map: null });
   const ct = soir => tex(toile(768, 768, (c, w, h) => {
     const q = c.createLinearGradient(0, 0, 0, h); if (soir) { q.addColorStop(0, '#8a6a9c'); q.addColorStop(.5, '#d98a92'); q.addColorStop(1, '#f7c090'); } else { q.addColorStop(0, '#132050'); q.addColorStop(1, '#35519a'); } c.fillStyle = q; c.fillRect(0, 0, w, h);
@@ -154,7 +162,7 @@ export function chambre() {
   plan(g, 260, 230, 60, 165, -230, ciel, { recoit: false });
   const bl = M(0xe9e6ec); boite(g, 138, 8, 9, 54, f.y1, -188, bl); boite(g, 146, 6, 16, 54, f.y0, -184, bl); for (const x of [f.x0, 54, f.x1]) boite(g, 5, 134, 7, x, 165, -188, bl); boite(g, 128, 4, 5, 54, 192, -188, bl);
   const rid = M(0xddccb4); for (const x of [-24, 130]) for (let i = 0; i < 6; i++) cyl(g, 4, 5, 196, x - 15 + i * 6.4, 146, -177 + (i % 2) * 5, rid, { n: 10 }); cyl(g, 1.8, 1.8, 212, 54, 246, -174, M(0x231e2a), { rz: Math.PI / 2 });
-  plan(g, 1100, 1100, 0, 272, 300, M(0x8d7e84), { rx: Math.PI / 2 }); plan(g, 1100, 272, -300, 136, 300, mur2, { ry: Math.PI / 2 }); plan(g, 1100, 272, 300, 136, 300, mur2, { ry: -Math.PI / 2 });
+  const pf0 = new T.MeshBasicMaterial({ map: plafond('#c9ab90', '#6f5f60') }); plan(g, 620, 620, 0, 272, 100, pf0, { rx: Math.PI / 2 }); plan(g, 1100, 272, -300, 136, 300, mur2, { ry: Math.PI / 2 }); plan(g, 1100, 272, 300, 136, 300, mur2, { ry: -Math.PI / 2 });
   const pl = M(0xd2ccd8); boite(g, 600, 12, 4, 0, 6, -188, pl); boite(g, 4, 12, 700, -298, 6, 150, pl); boite(g, 4, 12, 700, 298, 6, 150, pl);
   // bureau, ordinateur, tasse, livres, chaise
   const br = M(0x7a4530), nr = M(0x25232f); boite(g, 158, 5, 56, 66, 74, -156, br); for (const x of [-8, 140]) for (const z of [-178, -132]) boite(g, 5, 73, 5, x, 36, z, nr); boite(g, 34, 50, 40, 118, 46, -160, M(0xd9d3dc));
@@ -167,7 +175,7 @@ export function chambre() {
   boite(g, 15, 8, 6, -36, 48, -158, M(0x3a1a18)); const heureT = h => tex(toile(160, 80, (c, w) => { c.fillStyle = '#2a0f10'; c.fillRect(0, 0, w, 80); c.fillStyle = '#ff6a4a'; c.font = '700 52px Inter'; c.textAlign = 'center'; c.fillText(h, 80, 58); })), h1 = heureT('20:15'), h2 = heureT('22:41'), rv = plan(g, 13, 6.4, -36, 48, -154.8, new T.MeshBasicMaterial({ map: h2 }));
   // lit : tête contre le mur gauche, le long du fond
   boite(g, 6, 82, 98, -292, 41, -136, br); boite(g, 6, 50, 98, -92, 25, -136, br); boite(g, 196, 17, 5, -192, 24, -88, br); boite(g, 192, 20, 90, -190, 38, -136, M(0xe4dfe6), { bord: false });
-  const lt = M(0x2a5580); boite(g, 108, 9, 97, -150, 48, -135, lt, { bord: false }); boite(g, 108, 30, 3, -150, 37, -86, lt, { bord: false }); { const fo = M(0xe6ddd0), dr = (x, l, h, p, m) => { const q = new T.Mesh(new T.CylinderGeometry(1, 1, l, 28), m); q.rotation.z = Math.PI / 2; q.scale.set(h, 1, p); q.position.set(x, 50, -106); q.castShadow = q.receiveShadow = true; g.add(q); }; dr(-150, 108, 24, 21, lt); dr(-203, 13, 26, 23, fo); boite(g, 13, 10, 98, -203, 49, -135, fo, { bord: false }); boite(g, 13, 34, 4, -203, 35, -84.6, fo, { bord: false }); }
+  const lt = M(0x2a5580); drap(g, -206, -95, 57, -183, -83, 20, 3.4, lt); { const fo = M(0xe6ddd0), dr = (x, l, h, p, m) => { const q = new T.Mesh(new T.CylinderGeometry(1, 1, l, 28), m); q.rotation.z = Math.PI / 2; q.scale.set(h, 1, p); q.position.set(x, 50, -106); q.castShadow = q.receiveShadow = true; g.add(q); }; drap(g, -226, -204, 58.5, -183, -81.5, 17, 1.6, fo); }
   const co = new T.Mesh(new T.SphereGeometry(1, 28, 18), M(0xf1ecef)); co.scale.set(19, 7.5, 30); co.position.set(-268, 53, -136); co.castShadow = co.receiveShadow = true; g.add(co);
   // bibliothèque contre le mur gauche, plante dessus
   const bi = new T.Group(); g.add(bi); bi.position.set(-282, 0, -32); bi.rotation.y = Math.PI / 2; const bf = M(0x5e2f22); for (const y of [3, 36, 69, 102]) boite(bi, 92, 4, 30, 0, y, 0, bf); for (const x of [-45, 45]) boite(bi, 4, 104, 30, x, 52, 0, bf); boite(bi, 90, 102, 2, 0, 52, -14, bf);
@@ -191,8 +199,8 @@ export function chambre() {
   const sp = new T.SpotLight(0xffd6a0, 5, 0, .5, 1, 0); sp.position.set(-40, 420, 170); sp.target.position.set(0, 0, 10); sp.castShadow = true; sp.shadow.mapSize.set(2048, 2048); sp.shadow.radius = 6; sp.shadow.bias = -.002; sp.shadow.camera.near = 100; sp.shadow.camera.far = 900; s.add(sp, sp.target);
   const pt = new T.PointLight(0xffc27e, 9000, 260, 1.7); pt.position.set(-52, 70, -146); s.add(pt);
   s.userData.ambiance = a => { // 'soir' | 'nuit' | 'coucher' | 'dodo'
-    const so = a === 'soir', dd = a === 'dodo', cc = a === 'coucher'; bi.position.z = dd || cc ? 175 : -32; ciel.map = so ? cSoir : cNuit; ciel.color.setScalar(dd ? .55 : 1); ciel.needsUpdate = true; rv.material.map = so ? h1 : h2;
-    he.color.set(so ? 0xd6bcd6 : cc ? 0xd8ccc4 : 0xb4b2de); he.intensity = so ? 1.45 : cc ? 1.7 : dd ? .8 : 1.35; sp.intensity = dd ? .12 : cc ? .5 : so ? 3 : 2.9; sp.color.set(so ? 0xffcba0 : 0xffd8ae); pt.intensity = dd ? 0 : 9000; aj.material.color.set(dd ? 0x51506e : 0xffe6b8); amp.color.set(dd ? 0xa39cb0 : 0xffedc6);
+    const so = a === 'soir', dd = a === 'dodo', cc = a === 'coucher'; pf0.color.setScalar(dd ? .22 : cc ? .75 : so ? .95 : .78); ciel.map = so ? cSoir : cNuit; ciel.color.setScalar(dd ? .55 : 1); ciel.needsUpdate = true; rv.material.map = so ? h1 : h2;
+    he.color.set(so ? 0xd6bcd6 : cc ? 0xd8ccc4 : 0xb4b2de); he.intensity = so ? 1.5 : cc ? 1.75 : dd ? .8 : 1.55; sp.intensity = dd ? .12 : cc ? .5 : so ? 3 : 2.9; sp.color.set(so ? 0xffcba0 : 0xffd8ae); pt.intensity = dd ? 0 : 9000; aj.material.color.set(dd ? 0x51506e : 0xffe6b8); amp.color.set(dd ? 0xa39cb0 : 0xffedc6);
   };
   return s;
 }
@@ -200,10 +208,10 @@ export function chambre() {
 /* ───────── 4. Mur nu (anges au mur) ───────── */
 export function murNu() {
   const s = new T.Scene(), g = new T.Group(); s.add(g); s.background = new T.Color(0x8d7a78);
-  const bois = parquet(); bois.repeat.set(1.7, 1.7); bois.rotation = 1.32; plan(g, 900, 700, 0, 0, 260, new T.MeshLambertMaterial({ map: bois }), { rx: -Math.PI / 2 });
-  plan(g, 900, 270, 0, 135, -30, M(0xcfbdbb)); plan(g, 900, 700, 0, 262, 300, new T.MeshBasicMaterial({ color: 0x5c4a45 }), { rx: Math.PI / 2 }); boite(g, 900, 11, 4, 0, 5.5, -28, M(0xf0e2d8));
-  plan(g, 50, 68, -58, 131, -28, new T.MeshLambertMaterial({ map: affiche('mont') }));
-  const tap = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#2f6f68'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9e2cf'; c.lineWidth = 12; c.strokeRect(24, 24, w - 48, h - 48); })); const t = boite(g, 170, 1.6, 110, -78, .9, 150, new T.MeshLambertMaterial({ map: tap })); t.rotation.y = .12;
+  const bois = parquet(); bois.repeat.set(2.4, 4); bois.rotation = 1.15; plan(g, 900, 900, 0, 0, 360, new T.MeshLambertMaterial({ map: bois }), { rx: -Math.PI / 2 });
+  plan(g, 900, 270, 0, 135, -30, M(0xcfbdbb)); plan(g, 900, 700, 0, 240, 320, new T.MeshBasicMaterial({ map: plafond('#98796a', '#5a4642') }), { rx: Math.PI / 2 }); fenetre(g, 150, 130, 96, 96, -27, .22); halo(g, 120, 52, 160, -26.6, .8); boite(g, 900, 11, 4, 0, 5.5, -28, M(0xf0e2d8));
+  plan(g, 50, 68, -44, 128, -28, new T.MeshLambertMaterial({ map: affiche('mont') }));
+  const tap = tex(toile(512, 512, (c, w, h) => { c.fillStyle = '#2f6f68'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9e2cf'; c.lineWidth = 12; c.strokeRect(24, 24, w - 48, h - 48); })); const t = boite(g, 170, 1.6, 90, -120, .9, 120, new T.MeshLambertMaterial({ map: tap })); t.rotation.y = .12;
   const bal = tex(toile(512, 256, (c, w, h) => { c.fillStyle = '#e0702a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#241510'; c.lineWidth = 9; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); for (const x of [0, 128, 256, 384, 512]) { c.moveTo(x, 0); c.lineTo(x, h); } c.stroke(); })); boule(g, 12, -104, 12, -8, new T.MeshLambertMaterial({ map: bal })).rotation.set(.3, .6, .2);
   s.add(new T.HemisphereLight(0xf0dcdc, 0x8a6a62, 1.35)); const sp = new T.SpotLight(0xffe9d4, 3.4, 0, .5, 1, 0); sp.position.set(210, 240, 330); sp.target.position.set(20, 125, -30); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 6; sp.shadow.bias = -.002; sp.shadow.camera.near = 80; sp.shadow.camera.far = 900; s.add(sp, sp.target); return s;
 }
