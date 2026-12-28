@@ -11,3 +11,5 @@
   `monte-168cm.sh 526 568 <sortie>`.
 - Marge : l'iPhone de Samuel coupe environ 48 px de chaque côté d'une vidéo 1080×1920 sur TikTok.
   Garder tout le texte entre x = 54 et x = 1026.
+- **Zoom (retour du 28/12)** : la marge x = 54 est encore « trop zoomée ». Cadre à utiliser : contenu de
+  x = 110 à 970 (réglage déjà dans `fond-168cm.cjs`), carré 412×390 en (528, 548).
