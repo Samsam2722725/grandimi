@@ -1,0 +1,4 @@
+// node page.cjs <dossier> : trois images 1080×2242 (sans cercle, cercle A, cercle B)
+const {chromium}=require('playwright');(async()=>{const o=process.argv[2];const b=await chromium.launch();const p=await b.newPage({viewport:{width:576,height:1196},deviceScaleFactor:1.875});await p.goto('file://'+__dirname+'/page.html');await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('#ph,#logo')].map(e=>e.getBoundingClientRect().right)));
+for(const [n,d,t] of [['p0','none',''],['pA','block',''],['pB','block','translate(380 414) scale(.965) translate(-380.6 -413)']]){await p.evaluate(([d,t])=>{ce.style.display=d;pa.setAttribute('transform',t)},[d,t]);await p.screenshot({path:o+'/'+n+'.png',clip:{x:0,y:0,width:576,height:1196}})}await b.close()})()
