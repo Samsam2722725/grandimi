@@ -1,9 +1,10 @@
+# Version retenue : python chanson.py psola -4 SORTIE 0.8 1
 import onnx, numpy as np, onnxruntime as ort, os, re, json, soundfile as sf, pyworld as pw
 from scipy.signal import butter, sosfilt, fftconvolve
 from kokoro_onnx.tokenizer import Tokenizer
 if not os.path.exists('k/kd.onnx'):
     m=onnx.load('k/kokoro.onnx'); m.graph.output.append(onnx.helper.make_tensor_value_info('/encoder/Clip_output_0',onnx.TensorProto.FLOAT,None)); onnx.save(m,'k/kd.onnx')
-so=ort.SessionOptions();so.intra_op_num_threads=1;S=ort.InferenceSession('k/kd.onnx',so); V=np.load('k/voices.bin')['ff_siwis']; T=Tokenizer(); SR=24000
+so=ort.SessionOptions();so.intra_op_num_threads=1;S=ort.InferenceSession('k/kd.onnx',so); V=np.load('k/voices.bin')['ff_siwis']; T=Tokenizer(); SR=24000; import sys; METH=sys.argv[1]; TR=int(sys.argv[2]); OUT=sys.argv[3]
 L=["Hop, hop, hop, dans le jardin,","Milo saute avec ses copains !","Mais Piou-Piou, petit poussin,","a très peur de l'eau ce matin !",
 "Ne pleure pas, petit Piou-Piou,","on est là, on pense à tout !","Une planche, un grand courage,","et voilà un beau passage !",
 "Un pas, deux pas, tout doucement,","Piou-Piou avance en chantant !","Bravo Piou-Piou, tu l'as fait,","un arc-en-ciel apparaît !",
@@ -18,9 +19,26 @@ BPM=96; B=60/BPM; BAR=4*B; TOT=40.0; hz=lambda n:440*2**((n-69)/12)
 VOW='aeiouyøœəɛɔɑ'
 def tts(p):
     t=T.tokenize(p); s=V[len(t)].reshape(1,256).astype(np.float32)
-    a,d=S.run(None,{'tokens':[[0,*t,0]],'style':s,'speed':np.array([1.0],np.float32)}); return a.squeeze().astype(np.float64),d.squeeze()
+    a,d=S.run(None,{'tokens':[[0,*t,0]],'style':s,'speed':np.array([float(sys.argv[4])],np.float32)}); return a.squeeze().astype(np.float64),d.squeeze()
 voix=np.zeros(int((TOT+1)*SR)); choeur=np.zeros_like(voix); info=[]
+def psola(a,As,Ds,notes,ons):
+    import parselmouth as pm; from parselmouth.praat import call
+    a=np.concatenate([a,np.zeros(int(.3*SR))]); snd=pm.Sound(a,SR); mp=call(snd,'To Manipulation',.005,90,500)
+    dt=call('Create DurationTier','d',0,snd.duration); call(dt,'Add point',max(As[0]-.0005,.0001),1.0)
+    for i in range(len(As)-1):
+        r=(Ds[i+1]-Ds[i])/max(As[i+1]-As[i],1e-3); call(dt,'Add point',As[i]+.0002,r); call(dt,'Add point',As[i+1]-.0002,r)
+    call(dt,'Add point',As[-1]+.0005,1.0)
+    pt=call('Create PitchTier','p',0,snd.duration); td=np.arange(Ds[0],Ds[-1],.005)
+    mid=np.array([notes[max(0,np.searchsorted(ons,t+.02,side='right')-1)] for t in td],float)
+    ker=np.hanning(13);ker/=ker.sum(); mid=np.convolve(np.pad(mid,6,mode='edge'),ker,'valid')
+    last=np.array([t-ons[max(0,np.searchsorted(ons,t,side='right')-1)] for t in td]); mid+=.18*np.clip((last-.18)/.2,0,1)*np.sin(2*np.pi*5.4*td)
+    ts=np.interp(td,Ds,As)
+    for t,m in zip(ts,mid): call(pt,'Add point',float(t),float(hz(m)))
+    call([pt,mp],'Replace pitch tier'); call([dt,mp],'Replace duration tier')
+    y=call(mp,'Get resynthesis (overlap-add)').values[0]; o=int(As[0]*SR); return y[o:o+int((Ds[-1]-Ds[0])*SR)]
 def sing(a,anch_src,anch_dst,notes,ons,form):
+    notes=[n+TR for n in notes]
+    if METH=='psola': return psola(a,anch_src,anch_dst,notes,ons)
     f0,tt=pw.harvest(a,SR,frame_period=5); sp=pw.cheaptrick(a,f0,tt,SR); ap=pw.d4c(a,f0,tt,SR)
     n=int((anch_dst[-1]-anch_dst[0])/.005); td=anch_dst[0]+np.arange(n)*.005
     idx=np.clip(np.interp(td,anch_dst,anch_src)/.005,0,len(f0)-1); i=np.round(idx).astype(int)
@@ -37,6 +55,7 @@ def sing(a,anch_src,anch_dst,notes,ons,form):
 def ligne(b):
     txt,mel=L[b],M[b];res=[]
     p=T.phonemize(txt,'fr-fr').replace('ɑ̃tʁ ','ɑ̃tʁə ').replace('dusm','dusəm').replace('yn pl','ynə pl'); a,d=tts(p); toks=[c for c in p if c in T.vocab]
+    os.makedirs('k/raw',exist_ok=True); sf.write(f'k/raw/{sys.argv[4]}_{b}.wav',a,SR)
     e=np.concatenate([[0],np.cumsum(d)])*600/SR; st=e[1:1+len(toks)]; en=e[2:2+len(toks)]
     v=[]; 
     for i,c in enumerate(toks):
@@ -61,8 +80,8 @@ def ligne(b):
     if b==15: fin=b*BAR+3.7*B
     D.append(fin); A.append(A[-1]+.1);D.append(fin+.1)
     A=np.array(A);D=np.array(D)
-    for buf,form,tr,g,layer in((0,1.10,0,1,0),(1,1.20,0,.5,1),(1,1.16,-5 if CH[b]!='F' else -3,.28,2)):
-        if layer and b not in(0,1,10,11,12,13,14,15): continue
+    for buf,form,tr,g,layer in((0,1.0,0,1,0),(1,1.0,-5 if CH[b]!='F' else -3,.16,2)):
+        if layer: continue
         if layer==2: 
             sc=[n for n in range(48,84) if n%12 in(0,2,4,5,7,9,11)]
             nn=[sc[sc.index(x)-2] for x in mel]
@@ -99,22 +118,26 @@ for b in range(16):
     c=N[CH[b]]; t0=b*BAR; soft=b in(2,3,4)
     for k,(p,up) in enumerate([(0,0),(1,0),(1.5,1),(2.5,1),(3,0),(3.5,1)]):
         nn=[c[0]+0,c[1],c[2],c[0]+12]; nn=nn[::-1] if up else nn
-        for j,n in enumerate(nn): put(uke(n+0),t0+p*B+j*.012,.10*(.65 if soft else 1)*(.7 if up else 1),.35)
+        for j,n in enumerate(nn): put(uke(n+TR),t0+p*B+j*.012,.10*(.65 if soft else 1)*(.7 if up else 1),.35)
     root=c[0] if CH[b]!='G' else 55; root={'C':48,'G':43,'Am':45,'F':41}[CH[b]]
-    put(bass(root),t0,.20); put(bass(root+7),t0+2*B,.16)
+    put(bass(root+TR),t0,.20); put(bass(root+7+TR),t0+2*B,.16)
     for p in(1,3):
         if not soft: 
             for r in range(3): put(noise(.12,900,4500,38),t0+p*B+r*.009,.10,.4+.1*r)
     for p in np.arange(0,4,.5): put(noise(.05,5000,10500,70),t0+p*B,.035 if p%1 else .05,.7)
     fill={0:[(3.5,67)],1:[(3,71),(3.5,74)],2:[(3,76),(3.5,72)],3:[(3,77),(3.5,74)]}.get(b%4,[])
     top=[c[i%3]+12*(1+(i//3)) for i in (0,1,2,3)]
-    for i,n in enumerate(top): put(xyl(n+12),t0+(2.5+i*.375)*B if b%2 else t0+(3+i*.25)*B,.055,.72)
-for i,n in enumerate([72,76,79,84]): put(xyl(n+12),15*BAR+3*B+i*.07,.09,.6)
+    for i,n in enumerate(top): put(xyl(n+12+TR),t0+(2.5+i*.375)*B if b%2 else t0+(3+i*.25)*B,.055,.72)
+for i,n in enumerate([72,76,79,84]): put(xyl(n+12+TR),15*BAR+3*B+i*.07,.09,.6)
 t=np.arange(int(.32*SR))/SR; ir=rng.normal(size=(2,len(t)))*np.exp(-t*16); ir/=np.sqrt((ir**2).sum(1,keepdims=True))
 hp=butter(2,130,'high',fs=SR,output='sos'); v=sosfilt(hp,voix)+sosfilt(hp,choeur)
-v=np.tanh(v*3.2)/3.2*1.9
-mix=np.stack([v+.16*fftconvolve(v,ir[c])[:len(v)] for c in(0,1)])
-np.save('mus.npy',mus); mus2=mus*1.9
+v*=1.5
+def pic(x,f,g,q):
+    from scipy.signal import lfilter
+    A=10**(g/40);w=2*np.pi*f/SR;al=np.sin(w)/(2*q);b=[1+al*A,-2*np.cos(w),1-al*A];a=[1+al/A,-2*np.cos(w),1-al/A];return lfilter(np.array(b)/a[0],np.array(a)/a[0],x)
+if int(sys.argv[5]): v=pic(pic(pic(v,380,-3,.9),2800,6,.7),4500,4,.8)
+mix=np.stack([v+.07*fftconvolve(v,ir[c])[:len(v)] for c in(0,1)])
+np.save(OUT+'_mus.npy',mus); mus2=mus*1.9
 def out(x,f):
     x=x[:,:int(TOT*SR)].copy(); k=int(.35*SR); x[:,-k:]*=np.linspace(1,0,k); x*=.89/np.abs(x).max(); sf.write(f,x.T,SR)
-out(mix+mus2,'chanson.wav'); out(mix,'voix.wav')
+out(mix+mus2,OUT+'_chanson.wav'); out(mix,OUT+'_voix.wav')
