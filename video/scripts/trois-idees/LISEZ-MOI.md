@@ -73,3 +73,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V26 : `h37.html` + `choc6.py`. Même vidéo que V25, tableau de bord en cercle à 7 parts façon GoTall, en orange sur blanc : taille actuelle 171, potentiel 175 (+4 cm), bouton « Optimise ta taille », onglets.
 - V27 : `h38.html` + `choc7.py`. Sans zoom : la vidéo continue et la fenêtre de l’app se pose dessus à 6,5 s (630×864 en 225, 224). Tableau de bord noir recopié sur GoTall, en orange. `logo512.png` = `frontend/public/icon-512.png`.
 - V28 : `h39.html` + `choc8.py`. Même fenêtre que V27, avec une barre d’adresse de navigateur à la place du nom et du logo, sans la taille actuelle, cercle plus grand (700×818 en 190, 240).
+- V29 : `h40.html` + `choc9.py`. La page du site remplit le cadre du schéma (y = 338 à 1495) et monte derrière la personne en 0,42 s à 6,5 s ; plus rien ne dépasse sur les bandes noires.
