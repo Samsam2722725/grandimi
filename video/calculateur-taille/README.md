@@ -13,3 +13,6 @@
   Garder tout le texte entre x = 54 et x = 1026.
 - **Zoom (retour du 28/12)** : la marge x = 54 est encore « trop zoomée ». Cadre à utiliser : contenu de
   x = 110 à 970 (réglage déjà dans `fond-168cm.cjs`), carré 412×390 en (528, 548).
+- « 166 cm » (vraie réaction, demande du 30/12) : `fond-166cm.cjs` puis
+  `streamer-carre.py fond-vert.mp4 fond.png sortie.mp4`. Fond vert : `video/references/meme-streamer/fond-vert.mp4`,
+  branche `claude/zen-newton-via4n5`. Voix d'origine, volume +4 dB, rien d'ajouté. Il faut numpy, scipy, pillow.
