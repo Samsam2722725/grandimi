@@ -60,3 +60,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Sixième vidéo : fin façon « PSL » (V18)
 - `h30.html` (zoom sur la silhouette du schéma, qui devient la photo ronde, puis deux cartes Taille / Potentiel), `rendu_psl.js` (images en 1440×2560), `psl.py` (efface les restes de fond vert de la vidéo de Samuel et ajoute la fin à 17,8 s).
+- Version 2 (V19) : `h31.html` + `psl2.py`. Le zoom va sur le visage de la personne qui réagit (départ à 16,7 s), cartes « Actuelle » / « Final », bouton « Optimise ta taille de 5 cm » qui fait monter le potentiel de 175 à 180, onglets du site ; volume de la vidéo laissé tel quel.
