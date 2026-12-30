@@ -11,3 +11,6 @@ Copie en français, pour Grandimi, d'une vidéo donnée par Samuel (calculatrice
 **Format 1080×2242 (écran de téléphone), pas 1080×1920.** Mesuré sur une capture de Samuel : une vidéo à ce format
 remplit la largeur de son iPhone dans TikTok sans rien rogner sur les côtés ; environ 3 % sont rognés en haut.
 Une vidéo 1080×1920 perd environ 48 px de chaque côté.
+
+Version « 169 cm » (même placement, autres chiffres, pour moins ressembler à l'original) :
+`node page.cjs <dossier> "age=14&taille=158&poids=47&mere=154&pere=168&res=169"`. Résultat vérifié avec le calculateur.
