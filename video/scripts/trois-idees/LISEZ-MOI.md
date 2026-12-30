@@ -57,3 +57,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 
 ## Cinquième vidéo : le vrai streamer et le tableau de bord de la vidéo à 8 K (V17)
 - `streamer-nettete.py` (agrandit et nettoie chaque image), `h26.html` + `dash.js` (page), `streamer.py` (montage). Zoom à 6 s, tableau de bord de 6,5 à 12,9 s, contenu réduit à 90 %.
+
+## Sixième vidéo : fin façon « PSL » (V18)
+- `h30.html` (zoom sur la silhouette du schéma, qui devient la photo ronde, puis deux cartes Taille / Potentiel), `rendu_psl.js` (images en 1440×2560), `psl.py` (efface les restes de fond vert de la vidéo de Samuel et ajoute la fin à 17,8 s).
