@@ -75,3 +75,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V28 : `h39.html` + `choc8.py`. Même fenêtre que V27, avec une barre d’adresse de navigateur à la place du nom et du logo, sans la taille actuelle, cercle plus grand (700×818 en 190, 240).
 - V29 : `h40.html` + `choc9.py`. La page du site remplit le cadre du schéma (y = 338 à 1495) et monte derrière la personne en 0,42 s à 6,5 s ; plus rien ne dépasse sur les bandes noires.
 - V30 : `h41.html` + `choc10.py`. Fenêtre blanche posée dans le cadre du schéma (612×716 en 234, 373), même disposition que GoTall, bouton « Optimiser ma taille ».
+- V31 : `h42.html` + `pleure6.py`. Autre version de V15 pour un autre compte : schéma en couleur, ni zoom ni page blanche, bulle posée sur le schéma à 7 s, 1m71 → 1m75, 13 s.
