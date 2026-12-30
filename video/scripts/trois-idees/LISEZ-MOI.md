@@ -70,3 +70,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - Étape 4 (V23) : `h35.html` + `streamer5.py`. Tableau de bord blanc simple et fixe : taille actuelle 171, potentiel 175, « Optimise de +4 cm », onglets.
 - Étape 5 (V24) : `h36.html` + `streamer6.py`. Même tableau de bord, textes plus petits (« Optimise de +4 cm » en 60 px au lieu de 100).
 - V25 : `choc5.py` sur les images de `h36.html`. Réaction mains sur la tête (images 86 à 170 du fond vert, en aller-retour), même schéma, transition et tableau de bord que V24, 9,9 s.
+- V26 : `h37.html` + `choc6.py`. Même vidéo que V25, tableau de bord en cercle à 7 parts façon GoTall, en orange sur blanc : taille actuelle 171, potentiel 175 (+4 cm), bouton « Optimise ta taille », onglets.
