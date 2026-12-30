@@ -16,3 +16,6 @@
 - « 166 cm » (vraie réaction, demande du 30/12) : `fond-166cm.cjs` puis
   `streamer-carre.py fond-vert.mp4 fond.png sortie.mp4`. Fond vert : `video/references/meme-streamer/fond-vert.mp4`,
   branche `claude/zen-newton-via4n5`. Voix d'origine, volume +4 dB, rien d'ajouté. Il faut numpy, scipy, pillow.
+- « 166 cm » v2 (30/12) : lien dans une barre de navigateur en haut, barre verte « Résultat », décor de chambre
+  (`piece.html` + `piece.cjs`) flouté derrière la personne. Carré mesuré sur la virale : 55 % de la largeur du
+  formulaire, soit 442×416 en (490, 621). La barre du lien commence à y = 224, sous la recherche TikTok.
