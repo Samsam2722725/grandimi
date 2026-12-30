@@ -19,3 +19,6 @@
 - « 166 cm » v2 (30/12) : lien dans une barre de navigateur en haut, barre verte « Résultat », décor de chambre
   (`piece.html` + `piece.cjs`) flouté derrière la personne. Carré mesuré sur la virale : 55 % de la largeur du
   formulaire, soit 442×416 en (490, 621). La barre du lien commence à y = 224, sous la recherche TikTok.
+- « 166 cm » v3 (30/12), cadrage calé sur la virale vue à l'écran : la partie visible sur l'iPhone (x = 48 à 1032)
+  reprend la largeur entière de l'original. Carré 489×461 en (485, 651), soit 49,7 % de l'écran ; marge visible 26 px,
+  comme l'original. Remplace les réglages v1 et v2 ci-dessus. Seul écart : environ 140 px plus bas, à cause du lien.

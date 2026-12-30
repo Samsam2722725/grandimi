@@ -4,14 +4,14 @@ from PIL import Image
 from scipy import ndimage as nd
 FV,FOND,OUT=sys.argv[1:4]
 D=43;N=319;W,H=1024,576
-CX,CY,CW,CH=200,103,425,400            # recadrage : la coupe nette du buste (y=503) tombe sur le bas du carré
-X,Y,L,A=490,621,442,416
+CX,CY,CW,CH=200,103,425,401            # recadrage : la coupe nette du buste (y=503) tombe sur le bas du carré
+X,Y,L,A=485,651,489,461
 raw=sp.run(['ffmpeg','-v','error','-i',FV,'-vf','scale=in_color_matrix=auto:out_range=pc,format=rgb24','-f','rawvideo','-'],capture_output=True).stdout
 V=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3)
 fond=Image.open(FOND).convert('RGB').crop((0,0,1080,1920));F=np.asarray(fond).astype(np.float32)
 yy,xx=np.mgrid[0:A,0:L].astype(np.float32);xx/=L;yy/=A
 B0=Image.open('rv/piece.png').convert('RGB').crop((0,0,960,round(960*A/L))).resize((L,A),Image.LANCZOS)
-B=nd.gaussian_filter(np.asarray(B0).astype(np.float32),(2.6,2.6,0))*.92+3   # décor flou, comme derrière une webcam
+B=nd.gaussian_filter(np.asarray(B0).astype(np.float32),(2.9,2.9,0))*.92+3   # décor flou, comme derrière une webcam
 rng=np.random.default_rng(1)
 def carre(k):
     f=V[min(k,len(V)-1)][CY:CY+CH,CX:CX+CW].astype(np.float32)
