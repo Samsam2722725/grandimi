@@ -68,3 +68,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - Étape 2 (V21) : `h33.html` + `streamer3.py`. Copyright en haut, « grandimi » en bas, image qui s’assombrit pendant la plongée, tableau de bord sans courbe (deux silhouettes 171 / 176 cm), contenu de x = 110 à 970, onglets Prédiction, Optimisation, Chat, Compte.
 - Étape 3 (V22) : `h34.html` + `streamer4.py`. Tableau de bord blanc à texte noir, plus grand (x = 70 à 1010) : taille actuelle 171, potentiel 180, « Optimise ta taille » avec Exercices, Sommeil, Repas.
 - Étape 4 (V23) : `h35.html` + `streamer5.py`. Tableau de bord blanc simple et fixe : taille actuelle 171, potentiel 175, « Optimise de +4 cm », onglets.
+- Étape 5 (V24) : `h36.html` + `streamer6.py`. Même tableau de bord, textes plus petits (« Optimise de +4 cm » en 60 px au lieu de 100).
