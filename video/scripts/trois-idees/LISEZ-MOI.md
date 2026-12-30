@@ -66,3 +66,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - La vidéo à 8 552 vues est la v7 (page `h9`, branche `claude/zealous-feynman-xraddo`), pas la v8.
 - `h32.html` = `h9` avec le nouveau fond ; `streamer2-nettete.py` (images ×2) ; `streamer2.py` (montage : contour calculé en ×2, trous rebouchés, chaise rouge retirée). Plongée à 6,6 s, tableau de bord à 6,98 s, fin à 9,87 s.
 - Étape 2 (V21) : `h33.html` + `streamer3.py`. Copyright en haut, « grandimi » en bas, image qui s’assombrit pendant la plongée, tableau de bord sans courbe (deux silhouettes 171 / 176 cm), contenu de x = 110 à 970, onglets Prédiction, Optimisation, Chat, Compte.
+- Étape 3 (V22) : `h34.html` + `streamer4.py`. Tableau de bord blanc à texte noir, plus grand (x = 70 à 1010) : taille actuelle 171, potentiel 180, « Optimise ta taille avant 21 ans » avec Exercices, Sommeil, Repas.
