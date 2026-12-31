@@ -77,3 +77,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V30 : `h41.html` + `choc10.py`. Fenêtre blanche posée dans le cadre du schéma (612×716 en 234, 373), même disposition que GoTall, bouton « Optimiser ma taille ».
 - V31 : `h42.html` + `pleure6.py`. Autre version de V15 pour un autre compte : schéma en couleur, ni zoom ni page blanche, bulle posée sur le schéma à 7 s, 1m71 → 1m75, 13 s.
 - V32 : `h43.html` + `pleure7.py`. Comme V31, avec une seule graisse (600) et une seule taille (64 px) pour les phrases, apparitions en fondu, bulle sans rebond.
+
+## Meme « je me moque de mon pote » (V33)
+- `meme_rire.py` + `meme_rire.html` (à nommer `texte.html`) : 4,7 s, cadre 1080×1200 en y = 330, texte blanc puis rouge en TikTok Sans (`@fontsource/tiktok-sans`).
