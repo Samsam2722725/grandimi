@@ -14,3 +14,7 @@ Une vidéo 1080×1920 perd environ 48 px de chaque côté.
 
 Version « 169 cm » (même placement, autres chiffres, pour moins ressembler à l'original) :
 `node page.cjs <dossier> "age=14&taille=158&poids=47&mere=154&pere=168&res=169"`. Résultat vérifié avec le calculateur.
+
+Version « 167 cm » (streamer « Fallait faire ça avant ! », voir `monte-167.py`) : 18 ans, 167 cm aujourd'hui → 167 cm,
+vérifié avec le calculateur. Un 2e cercle entoure la taille d'aujourd'hui sur « il n'y avait plus rien à jouer » (8,0 s).
+Le début de la source (Dortmund) est coupé. Dernier argument de `monte-167.py` : gain du son en dB (9.5 → −14 LUFS).
