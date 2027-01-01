@@ -13,18 +13,18 @@ def lire():
     w,h=576,1024
     r=subprocess.run(['ffmpeg','-v','error','-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
     return np.frombuffer(r,np.uint8).reshape(-1,h,w,3)
-LIBRE=os.environ.get('LIBRE')=='1' # sans toise : pleine largeur, posé derrière la case orange
+LIBRE=os.environ.get('LIBRE')=='1' # sans toise : même taille que dans la case, posé derrière la case orange
 if LIBRE:
-    e=1.008*K;X0=0;SOL=489;Y0=SOL*K-(BAS-HAUT)*e
+    e=.8158*K;X0=52.5*K;SOL=489;Y0=SOL*K-(BAS-HAUT)*e
 def masque_libre():
     a=2*K;M=Image.new('L',(2160,3840),255);d=ImageDraw.Draw(M)
     d.rounded_rectangle([51.5*a,481*a,523.5*a,631*a],26*a,fill=0)
     m=np.asarray(M.resize((1080,1920),Image.BOX)).astype(np.float32)/255
-    # hors de la case, le bas des bras suit un arrondi net qui rejoint le coin de la case
+    # le clip coupe les bras tout droit sur les côtés : bord net légèrement arrondi, aligné sur la case orange
     y=np.arange(1920)[:,None]/K;x=np.arange(1080)[None]/K
-    d=np.maximum(np.maximum(80-x,x-495),0)/104
-    bas=SOL-62+84*np.sqrt(1-np.clip(d,0,1)**2)
-    return m*np.clip((bas-y)*K+.5,0,1)*np.clip((y-Y0/K)/5,0,1)
+    rentre=1.5+13*(np.clip(440-y,0,None)/170)**2
+    m=m*np.clip((x-52.5-rentre)*K+.5,0,1)*np.clip((522.5-rentre-x)*K+.5,0,1)
+    return m*np.clip((507-y)*K+.5,0,1)*np.clip((y-Y0/K)/5,0,1)
 def masque():
     if LIBRE:return masque_libre()
     M=Image.new('L',(1080*2,1920*2),0);d=ImageDraw.Draw(M);a=2*K

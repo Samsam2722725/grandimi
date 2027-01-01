@@ -40,4 +40,5 @@ TikTok sur iPhone montre 48→1032. Les clips de départ ne sont pas dans le dé
 
 Samuel a fait retirer la toise, la ligne 1m80 et la case autour de la réaction.
 `node rendu.cjs <fonds> "gars=0&texte=0&toise=0"` puis `LIBRE=1 python reaction.py <fond vert.mp4> <fonds> <images> 1.1`
-(pas besoin d'étiquette) : la réaction prend toute la largeur et sort de derrière la case orange.
+(pas besoin d'étiquette) : la réaction sort de derrière la case orange, à la même taille que dans la version avec toise.
+Samuel a refusé une version où elle était agrandie à toute la largeur (× 1,24) : ne pas changer la taille sans qu'il le demande.
