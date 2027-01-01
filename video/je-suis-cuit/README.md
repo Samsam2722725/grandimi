@@ -22,3 +22,6 @@ mêmes places, mais avec le style du vrai dashboard en blanc. C'est `page-blanc.
 « grandimi.com » répétés, et mettre les onglets en bas. À la place des graphiques : une toise à la vraie échelle
 (4 unités = 1 cm) avec la ligne 1m80 à 0,6 cm au-dessus de sa tête. Le nom n'apparaît qu'une fois, dans la barre du navigateur.
 `ch` : chances de faire 1m80 (43 % = loi normale, moyenne 179,4, écart 3,26). Croissance terminée = 175 / 179,4.
+
+Version 3 : Samuel a préféré l'en-tête d'avant (logo, icônes, menu) à la barre du lien avec sa bande grise vide.
+Il est remis tel quel, et la case de la toise monte jusqu'à lui (5,6 unités = 1 cm).
