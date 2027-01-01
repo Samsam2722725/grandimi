@@ -15,3 +15,10 @@ Chiffres : garçon de 14 ans, 175 cm, 60 kg, parents 156 et 169 → 179,39 cm av
 Demandée par Samuel : même taille que l'original (1080×1920, la version 1080×2242 donnait l'impression d'un écran agrandi),
 mêmes places, mais avec le style du vrai dashboard en blanc. C'est `page-blanc.html`, la page par défaut de `rendu.cjs`
 (`PAGE=page.html` pour la version bleue). `carte=clair` donne la case prédite claire au lieu d'orange pleine.
+
+## Version 2 : la toise (02/01/2027)
+
+`page-toise.html`, page par défaut. Samuel a fait retirer les deux graphiques de silhouettes, leurs titres et les
+« grandimi.com » répétés, et mettre les onglets en bas. À la place des graphiques : une toise à la vraie échelle
+(4 unités = 1 cm) avec la ligne 1m80 à 0,6 cm au-dessus de sa tête. Le nom n'apparaît qu'une fois, dans la barre du navigateur.
+`ch` : chances de faire 1m80 (43 % = loi normale, moyenne 179,4, écart 3,26). Croissance terminée = 175 / 179,4.
