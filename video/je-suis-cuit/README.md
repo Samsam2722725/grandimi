@@ -42,3 +42,4 @@ Samuel a fait retirer la toise, la ligne 1m80 et la case autour de la réaction.
 `node rendu.cjs <fonds> "gars=0&texte=0&toise=0"` puis `LIBRE=1 python reaction.py <fond vert.mp4> <fonds> <images> 1.1`
 (pas besoin d'étiquette) : la réaction garde exactement la taille et la place de la version avec toise, seul le décor part.
 Samuel a refusé deux versions où elle était agrandie (× 1,24) puis déplacée derrière la case orange.
+Ajouter `&emoji=0` pour enlever l'emoji qui crie (demandé ensuite) : le fond ne bouge plus, une seule image suffit, à copier 60 fois.
