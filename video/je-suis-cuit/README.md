@@ -48,3 +48,6 @@ Dernière version (v6) : fond `"gars=0&texte=0&toise=0&emoji=0&egal=1&fi=80&ph=5
 puis `MONTE=77 LIBRE=1 python reaction.py …`. `egal=1` : plus de blanc sous l'en-tête, 44 unités entre tous les blocs.
 58 % : hommes de 18 à 29 ans en France, moyenne 177,8 cm (enquête ENNS 2006-2007, Santé publique France), écart-type
 supposé 7,5 (57 à 59 % selon l'écart-type). 88,5 % était le chiffre pour les hommes du monde entier.
+
+v7 : `egal=2` au lieu de `egal=1`. Samuel a trouvé 44 unités beaucoup trop écarté : 22 partout, et les cases sont un peu
+plus hautes (150→180, 62→76, 146→172) pour ne pas laisser de blanc en bas. La réaction ne bouge pas (`MONTE=77`).
