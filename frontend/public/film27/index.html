@@ -45,11 +45,12 @@ body.demo #top{padding-top:6.4rem}
   <header id="top"><div><span>Grandimi</span><span id="cnt">1 / 5</span></div><div id="bars"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
-.scr{position:absolute;inset:9rem 0 0;padding:0 2.2rem;display:flex;flex-direction:column;align-items:center;text-align:center;animation:in .55s cubic-bezier(.2,.8,.2,1)}
+.scr{position:absolute;inset:9rem 0 0;padding:0 2.2rem;display:flex;flex-direction:column;align-items:center;text-align:center;animation:in .26s ease-out both}
 body.demo .scr{inset:13rem 0 0}
-.scr.out{animation:out .28s forwards}
-@keyframes in{from{opacity:0;filter:blur(1.2rem);transform:translateY(3rem) scale(.97)}}
-@keyframes out{to{opacity:0;filter:blur(1rem);transform:translateY(-2.4rem)}}
+.scr.out{animation:out .12s ease-in forwards;pointer-events:none}
+/* Pas de flou ici : il rendait le passage d'une question à l'autre brouillé. */
+@keyframes in{from{opacity:0;transform:translateX(2.2rem)}}
+@keyframes out{to{opacity:0;transform:translateX(-1.6rem)}}
 .big{position:absolute;top:5rem;left:0;right:0;font:800 27rem/1 DM;color:transparent;-webkit-text-stroke:.12rem #ff8a4c66;pointer-events:none}
 .ic{position:relative;width:6.6rem;height:6.6rem;margin-top:3.2rem;border-radius:1.9rem;border:.15rem solid #ffd9c5a6;background:linear-gradient(#ff7a3f66,#ff4f1724);display:grid;place-items:center;box-shadow:0 0 3.4rem #ff6a2c99,inset 0 0 1.6rem #ffffff2e;animation:pulse 2s ease-in-out infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 5.4rem #ff6a2ce0,inset 0 0 2rem #ffffff4d}}
@@ -78,11 +79,11 @@ h1 span{display:block;color:#e9d3c7}
 /* choix */
 .opts{position:relative;width:100%;margin-top:2.6rem;display:grid;gap:1.1rem}
 .opts.two{grid-template-columns:1fr 1fr}
-.o{position:relative;min-height:6.8rem;padding:1.2rem 4.6rem 1.2rem 1.6rem;text-align:left;border:.15rem solid var(--line);border-radius:1.5rem;background:linear-gradient(100deg,#ffffff1f,#ffffff0d);backdrop-filter:blur(.6rem);transition:.18s;animation:in .5s backwards}
+.o{position:relative;min-height:6.8rem;padding:1.2rem 4.6rem 1.2rem 1.6rem;text-align:left;border:.15rem solid var(--line);border-radius:1.5rem;background:linear-gradient(100deg,#ffffff1f,#ffffff0d),#150d0ae6;transition:.18s}
 .o b{display:block;font:800 1.85rem/1.3 DM}.o small{font-size:1.35rem;color:var(--dim)}
 .o em{position:absolute;right:1.2rem;top:1.2rem;width:2.4rem;height:2.4rem;border:.12rem solid #ffffff80;border-radius:.6rem;font:600 1.2rem/2.2rem DM;text-align:center}
 .two .o{min-height:10.4rem;padding-right:1.4rem}
-.o.hot{border-color:#fff;background:linear-gradient(100deg,#ff6a2c8c,#ff4f1740);box-shadow:0 1rem 3.4rem #ff5a1fb3}
+.o.hot{border-color:#fff;background:linear-gradient(100deg,#ff6a2c8c,#ff4f1740),#150d0ae6;box-shadow:0 1rem 3.4rem #ff5a1fb3}
 .o.hot small{color:#fff}
 .o.sel{border-color:#fff;background:var(--or);box-shadow:0 0 5rem #ff5a1f}.o.sel small{color:#fff}.o.sel em{background:#fff;color:#c23c0b}
 /* resultat */
@@ -128,7 +129,7 @@ let step=0,ans=[165],busy=false,timer=0;
 const m=c=>Math.floor(c/100)+'m'+String(c%100).padStart(2,'0');
 $('#rise').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37+5)%96}%;font-size:${1.1+(i%4)*.4}rem;animation-duration:${7+i%5*1.6}s;animation-delay:${-i*1.37}s">${i%3?'↑':'+cm'}</i>`).join('');
 function show(html){view.innerHTML=html}
-function go(n){if(busy)return;busy=true;const s=view.querySelector('.scr');s?.classList.add('out');setTimeout(()=>{busy=false;step=n;draw()},s?260:0)}
+function go(n){if(busy)return;busy=true;view.style.pointerEvents='none';const s=view.querySelector('.scr');s?.classList.add('out');setTimeout(()=>{step=n;draw();setTimeout(()=>{busy=false;view.style.pointerEvents=''},240)},s?120:0)}
 function draw(){
  $('#cnt').textContent=step<5?(step+1)+' / 5':'';
  document.querySelectorAll('#bars i').forEach((b,i)=>b.classList.toggle('on',i<=step));
@@ -144,10 +145,10 @@ function setH(v,first){ans[0]=v;const p=(v-150)/55,h=8.6+p*11.4;$('#sl').value=v
  $('#val').textContent=m(v);$('#m2').style.height=h+'rem';$('#lvl').style.bottom=h+'rem';
  $('#say').textContent=first?'fais glisser le curseur':v<172?'je démarre':v<183?'solide':v<191?'ambitieux':'très ambitieux'}
 function choice(q){
- show(`<section class="scr"><div class="big" aria-hidden="true">${step+1}</div><div class="ic"><svg viewBox="0 0 24 24">${ico[q.i]}</svg></div><div class="k">${q.k}</div><h1>${q.t}<span>${q.s}</span></h1><div class="opts ${q.two?'two':''}">${q.o.map((o,i)=>`<button class="o" data-i="${i}" style="animation-delay:${.06*i}s"><b>${o[0]}</b><small>${o[1]}</small><em>${i+1}</em></button>`).join('')}</div></section>`);
+ show(`<section class="scr"><div class="big" aria-hidden="true">${step+1}</div><div class="ic"><svg viewBox="0 0 24 24">${ico[q.i]}</svg></div><div class="k">${q.k}</div><h1>${q.t}<span>${q.s}</span></h1><div class="opts ${q.two?'two':''}">${q.o.map((o,i)=>`<button class="o" data-i="${i}"><b>${o[0]}</b><small>${o[1]}</small><em>${i+1}</em></button>`).join('')}</div></section>`);
  view.querySelectorAll('.o').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
 }
-function pick(i){if(busy||ans[step]!=null&&view.querySelector('.sel'))return;ans[step]=i;hot(null);view.querySelectorAll('.o')[i].classList.add('sel');const s=step;setTimeout(()=>{if(step===s)go(s+1)},420)}
+function pick(i){if(busy||ans[step]!=null&&view.querySelector('.sel'))return;ans[step]=i;hot(null);view.querySelectorAll('.o')[i].classList.add('sel');const s=step;setTimeout(()=>{if(step===s)go(s+1)},280)}
 const lab=n=>Q[n].o[ans[n]??0][0];
 function result(){
  show(`<section class="scr" id="res"><div class="k">Ton objectif</div><h1>${m(ans[0])}</h1>

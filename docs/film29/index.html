@@ -40,11 +40,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 #bars i::after{content:"";display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}#bars i.on::after{transform:none}
 /* écrans */
 #v{min-height:calc(100svh - 138px);padding:26px 18px 34px;display:flex;flex-direction:column;justify-content:center}
-.sc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
-.sc>*{animation:in .6s cubic-bezier(.2,.7,.2,1) both}
-.sc>:nth-child(2){animation-delay:.05s}.sc>:nth-child(3){animation-delay:.09s}.sc>:nth-child(4){animation-delay:.14s}.sc>:nth-child(n+5){animation-delay:.2s}
-@keyframes in{from{opacity:0;filter:blur(9px);transform:translateY(14px)}}
-.sc.bye{animation:bye .22s ease both}@keyframes bye{to{opacity:0;filter:blur(7px);transform:translateY(-8px)}}
+/* Pas de flou ici : il rendait le passage d'une question à l'autre brouillé. */
+.sc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;animation:sc .26s ease-out both}
+@keyframes sc{from{opacity:0;transform:translateX(16px)}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.sc.bye{animation:bye .12s ease-in both;pointer-events:none}@keyframes bye{to{opacity:0;transform:translateX(-12px)}}
 .gh{position:absolute;top:36px;left:0;right:0;font:700 190px/1 T;color:transparent;-webkit-text-stroke:1px #20212b0f;pointer-events:none}
 .ic{width:48px;height:48px;border-radius:14px;border:1px solid #20212b38;background:#ffffff80;display:grid;place-items:center;box-shadow:0 6px 18px #5a4a8a14}.ic svg{width:21px}
 .k{margin:18px 0 9px;font:500 11.5px M;letter-spacing:.2em;text-transform:uppercase;color:var(--mid)}
@@ -119,7 +119,7 @@ const pieds=c=>{const t=Math.round(c/2.54);return Math.floor(t/12)+' pieds '+t%1
 // Estimation par la taille des parents (garçon) : (père + mère + 13) / 2.
 const pot=()=>Math.round((+par.pe + +par.me+13)/2);
 const wait=(t,f)=>{const r=run;setTimeout(()=>r===run&&f(),t)};
-function go(n){if(busy)return;busy=1;v.firstElementChild?.classList.add('bye');setTimeout(()=>{busy=0;st=n;draw()},210)}
+function go(n){if(busy)return;busy=1;v.firstElementChild?.classList.add('bye');setTimeout(()=>{st=n;draw();setTimeout(()=>busy=0,240)},120)}
 function head(q,i){return`<div class="gh" aria-hidden="true">0${i+1}</div><div class="ic">${S(I[q.i])}</div><div class="k">${q.k}</div><h1>${q.t}${q.s?`<span>${q.s}</span>`:''}</h1>`}
 function draw(){run++;scrollTo(0,0);document.body.classList.toggle('g',st===6);
  $('#n').innerHTML=`<b>0${Math.min(6,st+1)}</b> / 06`;document.querySelectorAll('#bars i').forEach((b,i)=>b.classList.toggle('on',i<=st));
@@ -131,7 +131,7 @@ function slide(){
 function pick(){const q=Q[st];
  v.innerHTML=`<section class="sc">${head(q,st)}<div class="os ${q.two?'two':''}">${q.o.map((o,i)=>`<button class="o">${o[2]?S(I[o[2]]):''}<b>${o[0]}</b><small>${o[1]}</small><em>${i+1}</em></button>`).join('')}</div></section>`;
  const os=[...v.querySelectorAll('.o')];
- os.forEach((b,i)=>{b.onpointerdown=b.onpointerenter=()=>os.forEach(x=>x.classList.toggle('h',x===b));b.onclick=()=>{if(busy||v.querySelector('.s'))return;a[st]=i;b.classList.add('s');wait(480,()=>go(st+1))}})}
+ os.forEach((b,i)=>{b.onpointerdown=b.onpointerenter=()=>os.forEach(x=>x.classList.toggle('h',x===b));b.onclick=()=>{if(busy||v.querySelector('.s'))return;a[st]=i;b.classList.add('s');wait(280,()=>go(st+1))}})}
 function calc(){
  v.innerHTML=`<section class="sc">${head({i:'haut',k:'Dernière étape',t:'On calcule ta taille max.'},5)}<div id="cal"><div class="ld"></div><p class="ms">On croise tes réponses…</p></div><p class="ft">Une estimation selon la taille des parents, pas une promesse.</p></section>`;
  wait(2600,()=>{const P=pot(),c=$('#cal');c.innerHTML='<div id="res" class="ap"></div>';const t0=performance.now(),r=run;
