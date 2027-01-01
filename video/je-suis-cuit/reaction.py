@@ -13,7 +13,20 @@ def lire():
     w,h=576,1024
     r=subprocess.run(['ffmpeg','-v','error','-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
     return np.frombuffer(r,np.uint8).reshape(-1,h,w,3)
+LIBRE=os.environ.get('LIBRE')=='1' # sans toise : pleine largeur, posé derrière la case orange
+if LIBRE:
+    e=1.008*K;X0=0;SOL=489;Y0=SOL*K-(BAS-HAUT)*e
+def masque_libre():
+    a=2*K;M=Image.new('L',(2160,3840),255);d=ImageDraw.Draw(M)
+    d.rounded_rectangle([51.5*a,481*a,523.5*a,631*a],26*a,fill=0)
+    m=np.asarray(M.resize((1080,1920),Image.BOX)).astype(np.float32)/255
+    # hors de la case, le bas des bras suit un arrondi net qui rejoint le coin de la case
+    y=np.arange(1920)[:,None]/K;x=np.arange(1080)[None]/K
+    d=np.maximum(np.maximum(80-x,x-495),0)/104
+    bas=SOL-62+84*np.sqrt(1-np.clip(d,0,1)**2)
+    return m*np.clip((bas-y)*K+.5,0,1)*np.clip((y-Y0/K)/5,0,1)
 def masque():
+    if LIBRE:return masque_libre()
     M=Image.new('L',(1080*2,1920*2),0);d=ImageDraw.Draw(M);a=2*K
     d.rounded_rectangle([53*a,76*a,522*a,462*a],22*a,fill=255);d.rectangle([0,0,(GAUCHE+.9)*a,3840],fill=0)
     return np.asarray(M.resize((1080,1920),Image.BOX)).astype(np.float32)/255
@@ -31,6 +44,8 @@ def perso(im):
     p=(al>.97).astype(np.float32);den=G(p,2.5)+1e-4
     for c in range(3):
         inn=G(up[...,c]*p,2.5)/den;k=np.clip(den*4,0,1)*(1-p);up[...,c]=up[...,c]*(1-k)+inn*k
+    if LIBRE:                                   # la dernière ligne est prolongée derrière la case
+        n=round(24*K);up=np.concatenate([up,np.repeat(up[-3:-2],n,0)]);al=np.concatenate([al[:-2],np.repeat(al[-3:-2],n+2,0)])
     return up,al
 def une(n):
     im=V[min(int(n*v+.5),F-1)];up,al=perso(im)
@@ -38,10 +53,10 @@ def une(n):
     y0,x0=round(Y0),round(X0);h,w=al.shape;w=min(w,1080-x0)
     A=(al[:,:w]*M[y0:y0+h,x0:x0+w])[...,None]
     f[y0:y0+h,x0:x0+w]=f[y0:y0+h,x0:x0+w]*(1-A)+up[:,:w]*A
-    f=f*(1-E[...,3:])+E[...,:3]*E[...,3:]
+    if not LIBRE:f=f*(1-E[...,3:])+E[...,:3]*E[...,3:]
     Image.fromarray(f.round().clip(0,255).astype(np.uint8)).save(f'{out}/{n:03d}.png',compress_level=1)
 V=lire()[:-1];F=len(V);M=masque()
-t=Image.open(f'{fonds}/etiquette.png').convert('RGBA');E=np.asarray(t).astype(np.float32)/255;E=np.concatenate([E[...,:3]*255,E[...,3:]],-1)
+if not LIBRE:t=Image.open(f'{fonds}/etiquette.png').convert('RGBA');E=np.asarray(t).astype(np.float32)/255;E=np.concatenate([E[...,:3]*255,E[...,3:]],-1)
 N=int(F/v)
 if __name__=='__main__':
     os.makedirs(out,exist_ok=True)

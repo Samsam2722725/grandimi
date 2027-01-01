@@ -35,3 +35,9 @@ Il est remis tel quel, et la case de la toise monte jusqu'à lui (5,6 unités = 
 
 Cadrage vérifié contre l'original : même grande case (x 97→981, y 903→1183). Rien ne sort de x 96→981, alors que
 TikTok sur iPhone montre 48→1032. Les clips de départ ne sont pas dans le dépôt.
+
+## Version simple : la réaction seule, sans toise ni cadre
+
+Samuel a fait retirer la toise, la ligne 1m80 et la case autour de la réaction.
+`node rendu.cjs <fonds> "gars=0&texte=0&toise=0"` puis `LIBRE=1 python reaction.py <fond vert.mp4> <fonds> <images> 1.1`
+(pas besoin d'étiquette) : la réaction prend toute la largeur et sort de derrière la case orange.
