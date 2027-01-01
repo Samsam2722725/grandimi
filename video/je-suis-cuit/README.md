@@ -25,3 +25,13 @@ mêmes places, mais avec le style du vrai dashboard en blanc. C'est `page-blanc.
 
 Version 3 : Samuel a préféré l'en-tête d'avant (logo, icônes, menu) à la barre du lien avec sa bande grise vide.
 Il est remis tel quel, et la case de la toise monte jusqu'à lui (5,6 unités = 1 cm).
+
+## Version avec réaction (×1,1, sans « Je suis mort »)
+
+1. `node rendu.cjs <fonds> "gars=0&texte=0"` : 60 fonds sans le gars ni le texte, case agrandie.
+2. `<fonds>/etiquette.png` : l'étiquette 1m80 seule (transparente, 1080×1920), posée devant la réaction.
+3. `python reaction.py <fond vert.mp4> <fonds> <images> 1.1` : détourage, le haut du cadre tombe sur la ligne 1m80.
+4. `./monte-reaction.sh <original.mp4> <fond vert.mp4> <images> <sortie.mp4>` : cris devant, chanson à −8 dB jusqu'à 9,98 s.
+
+Cadrage vérifié contre l'original : même grande case (x 97→981, y 903→1183). Rien ne sort de x 96→981, alors que
+TikTok sur iPhone montre 48→1032. Les clips de départ ne sont pas dans le dépôt.
