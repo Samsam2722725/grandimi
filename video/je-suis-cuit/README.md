@@ -43,3 +43,8 @@ Samuel a fait retirer la toise, la ligne 1m80 et la case autour de la réaction.
 (pas besoin d'étiquette) : la réaction garde exactement la taille et la place de la version avec toise, seul le décor part.
 Samuel a refusé deux versions où elle était agrandie (× 1,24) puis déplacée derrière la case orange.
 Ajouter `&emoji=0` pour enlever l'emoji qui crie (demandé ensuite) : le fond ne bouge plus, une seule image suffit, à copier 60 fois.
+
+Dernière version (v6) : fond `"gars=0&texte=0&toise=0&emoji=0&egal=1&fi=80&ph=58&qui=des jeunes hommes français&tp=16.6"`,
+puis `MONTE=77 LIBRE=1 python reaction.py …`. `egal=1` : plus de blanc sous l'en-tête, 44 unités entre tous les blocs.
+58 % : hommes de 18 à 29 ans en France, moyenne 177,8 cm (enquête ENNS 2006-2007, Santé publique France), écart-type
+supposé 7,5 (57 à 59 % selon l'écart-type). 88,5 % était le chiffre pour les hommes du monde entier.

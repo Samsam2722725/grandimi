@@ -17,7 +17,7 @@ text{white-space:pre}
 </defs>
 <g id=tout transform="translate(0 0)"></g></svg>
 <script>
-const q=new URLSearchParams(location.search),N=(k,d)=>+(q.get(k)||d),fr=(x,n=1)=>x.toFixed(n).replace('.',',');
+const q=new URLSearchParams(location.search),N=(k,d)=>+(q.get(k)||d),fr=(x,n=1)=>x.toFixed(n).replace(".0","").replace('.',',');
 const mere=N('mere',156),toi=N('toi',175),pere=N('pere',169),fut=N('fut',179.4),ph=q.get('ph')||88.5,pa=q.get('pa')||94.2;
 const t=(x,y,s,w,c,txt,o='')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${c}" ${o}>${txt}</text>`,M='text-anchor=middle',B='#4a4a4a',C='#ff5a1f',G='#8b8782';
 const CARTE=q.get('carte')||'plein';let g='';
@@ -40,16 +40,22 @@ g+=`<rect x=424 y=120 width=80 height=34 rx=10 fill=#e3202c />`+t(464,144,20.5,8
 if(q.get('toise')==='0')g=avant; // sans toise ni cadre
 // phrase
 if(q.get('texte')!=='0')g+=`<text id=cuit x=342 y=470.3 text-anchor=end style="font-family:T" font-size=35.5 fill=#000 letter-spacing=-.3>Je suis mort</text>`;
+// egal=1 : plus de blanc sous l'en-tete, meme espace (44) entre tous les blocs, tailles inchangees
+const EG=q.get('egal')==='1',monte=n=>EG?`<g transform="translate(0 ${-n})">`:'<g>';
+g+=monte(52);
 // carte : la case orange « Taille prédite » du site
 g+=CARTE==='plein'?`<rect x=51.5 y=481 width=472 height=150 rx=26 fill="url(#or)" filter="url(#om)"/>`+t(288,532.6,17.5,700,'#3a1400','TAILLE PRÉDITE',M+' letter-spacing=3.2')+t(288,587.5,43,800,'#120600',fr(fut)+' cm',M+' letter-spacing=-1.2')
 :`<rect x=52.7 y=482.4 width=469.6 height=147.6 rx=25 fill="url(#ca)" stroke=#ff6a2b stroke-width=2.7 filter="url(#om)"/>`+t(288,532.6,17,700,'#ff7d45','TAILLE PRÉDITE',M+' letter-spacing=3.2')+t(288,587.5,43,800,C,fr(fut)+' cm',M+' letter-spacing=-1.2');
 const K='fill=#fff stroke=#ebe7e3 stroke-width=1.3 filter="url(#pe)"';
 const L='letter-spacing=-.25';
-g+=`<rect x=53 y=654 width=469 height=62 rx=17 ${K}/><rect x=53 y=735 width=226 height=146 rx=20 ${K}/><rect x=296 y=735 width=226 height=146 rx=20 ${K}/>`;
-g+=`<g transform="translate(89.5 685)" fill=none stroke=#ff6a2b stroke-width=2.6><path d="M-8 -10.5H-13.2C-13.4 -4.6 -11.4 -1.6 -6.6 -1M8 -10.5H13.2C13.4 -4.6 11.4 -1.6 6.6 -1"/><path d="M-8.4 -13.6H8.4V-5C8.4 1 5 4.6 1.9 5.4V9.4H6.4V13.4H-6.4V9.4H-1.9V5.4C-5 4.6 -8.4 1 -8.4 -5Z" fill=#ff6a2b stroke=none /></g>`;
-g+=t(123.5,691.2,17.2,500,'#222',`Plus grand que <tspan font-weight=800 fill=#ff5a1f>${fr(+ph)} %</tspan> des hommes du monde`,'letter-spacing=-.45');
-const ch=+(q.get('ch')||43),fi=toi/fut*100;
+g+='</g>'+monte(31);
+g+=`<rect x=53 y=654 width=469 height=62 rx=17 ${K}/></g>${monte(6)}<rect x=53 y=735 width=226 height=146 rx=20 ${K}/><rect x=296 y=735 width=226 height=146 rx=20 ${K}/>`;
+g+='</g>'+monte(31);g+=`<g transform="translate(89.5 685)" fill=none stroke=#ff6a2b stroke-width=2.6><path d="M-8 -10.5H-13.2C-13.4 -4.6 -11.4 -1.6 -6.6 -1M8 -10.5H13.2C13.4 -4.6 11.4 -1.6 6.6 -1"/><path d="M-8.4 -13.6H8.4V-5C8.4 1 5 4.6 1.9 5.4V9.4H6.4V13.4H-6.4V9.4H-1.9V5.4C-5 4.6 -8.4 1 -8.4 -5Z" fill=#ff6a2b stroke=none /></g>`;
+g+=t(123.5,691.2,+(q.get('tp')||17.2),500,'#222',`Plus grand que <tspan font-weight=800 fill=#ff5a1f>${fr(+ph)} %</tspan> ${q.get('qui')||'des hommes du monde'}`,'letter-spacing=-.45');
+g+='</g>'+monte(6);
+const ch=+(q.get('ch')||43),fi=+(q.get('fi')||toi/fut*100);
 [[53,'Chances','de faire 1m80',ch+' %',ch],[296,'Croissance','terminée',fr(fi)+' %',fi]].forEach(([x,a,b,n,p])=>{g+=t(x+20,763.5,17,600,'#55504b',a,L)+t(x+20,784.5,17,600,'#55504b',b,L)+t(x+20,829,35,800,'#111',n,'letter-spacing=-1.1')+`<rect x=${x+20} y=847 width=186 height=14 rx=7 fill=#f1ece8 /><rect x=${x+20} y=847 width=${1.86*p} height=14 rx=7 fill="url(#or)"/>`});
+g+='</g>';
 // onglets
 g+=`<rect x=0 y=918 width=576 height=110 fill=#fff /><path d="M0 918H576" stroke=#e6e2dd stroke-width=1.2 />`;
 const ic=['<circle cx=0 cy=-8.6 r=4.6 fill=currentColor stroke=none /><path d="M-7 .8Q-7 -2 -4 -2H4Q7 -2 7 .8V7H4.4V13H-4.4V7H-7Z" fill=currentColor stroke=none />','<path d="M-13 1H-7.5L-3 -11 3.5 12 7.5 1H13"/>','<circle cx=-2.5 cy=-5.5 r=4.6 /><path d="M-11.5 11.5C-11 5 -8 2.2 -2.5 2.2S6 5 6.5 11.5M6.4 -10A4.4 4.4 0 0 1 6.4 -1.4M9.4 3.2C12 4.8 12.8 7.6 13 11.5"/>','<rect x=-11.5 y=-10 width=23 height=22 rx=4 /><path d="M-11.5 -2.8H11.5M-5 -13.5V-8M5 -13.5V-8"/>','<circle cx=0 cy=0 r=12 /><circle cx=0 cy=-3.2 r=3.9 /><path d="M-7.6 8.6C-6 4.6 -3.4 3.2 0 3.2S6 4.6 7.6 8.6"/>'];

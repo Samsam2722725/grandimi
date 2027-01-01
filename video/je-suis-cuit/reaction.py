@@ -7,7 +7,8 @@ from scipy.ndimage import gaussian_filter as G,binary_opening
 from multiprocessing import Pool
 src,fonds,out=sys.argv[1:4];v=float(sys.argv[4]) if len(sys.argv)>4 else 1.1
 K=1.875;HAUT,BAS=544,943            # cadre utile de la réaction (576x1024)
-LIGNE,SOL,GAUCHE,DROITE=137,462.5,117,522 # case, en unités de la page
+MONTE=float(os.environ.get('MONTE','0'))    # remonte la réaction d'autant (77 avec egal=1)
+LIGNE,SOL,GAUCHE,DROITE=137-MONTE,462.5-MONTE,117,522 # case, en unités de la page
 e=(SOL-LIGNE)/(BAS-HAUT)*K;X0=76*K;Y0=LIGNE*K
 def lire():
     w,h=576,1024
@@ -16,7 +17,7 @@ def lire():
 LIBRE=os.environ.get('LIBRE')=='1' # sans toise ni cadre : même taille et même place que dans le cadre
 def masque_libre():
     x=np.arange(1080)[None]/K;y=np.arange(1920)[:,None]/K
-    return np.clip((DROITE-x)*K+.5,0,1)*np.clip((462-y)*K+.5,0,1)
+    return np.clip((DROITE-x)*K+.5,0,1)*np.clip((462-MONTE-y)*K+.5,0,1)
 def masque():
     if LIBRE:return masque_libre()
     M=Image.new('L',(1080*2,1920*2),0);d=ImageDraw.Draw(M);a=2*K
