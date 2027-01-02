@@ -81,3 +81,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 ## Meme « je me moque de mon pote » (V33)
 - `meme_rire.py` + `meme_rire.html` (à nommer `texte.html`) : 4,7 s, cadre 1080×1200 en y = 330, texte blanc puis rouge en TikTok Sans (`@fontsource/tiktok-sans`).
 - V35 : `h44.html` + `streamer7.py`. Streamer (réaction et son de V24), fin avec la fenêtre blanche de V30 : 172 cm, « Tu aurais pu faire +5 cm ».
+- V36 : `h45.html` + `streamer8.py`. Comme V35, mais la fenêtre monte derrière lui sans transparence (0,6 s), le cercle se remplit, le chiffre monte de 160 à 172, puis « +5 cm » arrive à 7,65 s.
