@@ -94,3 +94,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - `moi-aussi/` : copie plan par plan d’une pub TikTok de l’app PSL (carré 1080×1080, 10,27 s). `photo.py` prépare la photo (`python photo.py fichier.jpg` pour en mettre une autre), `hnp.html` contient tous les plans, `rendu.sh` fabrique la vidéo. Photo et vidéo de référence non versionnées.
 - V45 : même vidéo recopiée en détail (18 changements d’image identiques, flash blanc, place et hauteur des fiches, lueurs, pseudo gothique, en-tête avec deux icônes de navigateur). `avatar.jpg` (petit rond de la réponse) non versionné.
 - V46 : « Actuelle » et « Final » remplacés par les mots de l’original, « Low-Tier Normie » et « Chad ». Rendu en 7 s (une image par plan fixe).
+- V47 : commentaire « Moi après », réponse « fais moi aussi stp » ; fiches 3 à 6 = Croissance finie, Taille de rêve (mots et formules du site), Génétique, Habitudes.
