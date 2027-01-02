@@ -87,3 +87,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V39 : `h48.html` + `dash4.js` + `streamer11.py`. V38 avec le tableau de bord d’origine en entier (mêmes proportions, au-dessus de sa tête), fixe, sans animation. Son : chaîne audio de `meme_virale3.py` (ligne 45) sans `atempo` et sans le pop de 9,35 s.
 - V40 : `h49.html` + `dash4.js` + `streamer12.py`. V39 avec le tableau de bord à la taille de la vidéo postée (Samuel ne veut pas qu’il soit réduit).
 - V41 : `h50.html` + `dash4.js` + `streamer13.py`. V40 avec le tableau de bord à la place exacte de la vidéo postée (86 px plus bas que V40).
+- V42 : `h51.html` + `dash5.js` + `streamer14.py`. V41 avec le tableau de bord étiré vers le bas pour remplir le même cadre que le schéma (1080×1157, de y = 338 à 1495).
