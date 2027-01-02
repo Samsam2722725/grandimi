@@ -83,3 +83,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V35 : `h44.html` + `streamer7.py`. Streamer (réaction et son de V24), fin avec la fenêtre blanche de V30 : 172 cm, « Tu aurais pu faire +5 cm ».
 - V36 : `h45.html` + `streamer8.py`. Comme V35, mais la fenêtre monte derrière lui sans transparence (0,6 s), le cercle se remplit, le chiffre monte de 160 à 172, puis « +5 cm » arrive à 7,65 s.
 - V37 : `h46.html` + `dash3.js` + `streamer9.py`. La vidéo postée (8 650 vues) à l’identique : même fond, même son, même tableau de bord noir. Changé : transition en un seul mouvement, cases animées une par une, courbe moins haute et onglets à droite de lui (rien de caché), sans halo.
+- V38 : `h47.html` + `streamer10.py`. V37 avec le schéma en couleur (fond6.png) ; rien d’autre ne change.
