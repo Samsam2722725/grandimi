@@ -84,3 +84,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V36 : `h45.html` + `streamer8.py`. Comme V35, mais la fenêtre monte derrière lui sans transparence (0,6 s), le cercle se remplit, le chiffre monte de 160 à 172, puis « +5 cm » arrive à 7,65 s.
 - V37 : `h46.html` + `dash3.js` + `streamer9.py`. La vidéo postée (8 650 vues) à l’identique : même fond, même son, même tableau de bord noir. Changé : transition en un seul mouvement, cases animées une par une, courbe moins haute et onglets à droite de lui (rien de caché), sans halo.
 - V38 : `h47.html` + `streamer10.py`. V37 avec le schéma en couleur (fond6.png) ; rien d’autre ne change.
+- V39 : `h48.html` + `dash4.js` + `streamer11.py`. V38 avec le tableau de bord d’origine en entier (mêmes proportions, au-dessus de sa tête), fixe, sans animation. Son : chaîne audio de `meme_virale3.py` (ligne 45) sans `atempo` et sans le pop de 9,35 s.
