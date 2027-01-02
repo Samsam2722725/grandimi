@@ -89,3 +89,6 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V41 : `h50.html` + `dash4.js` + `streamer13.py`. V40 avec le tableau de bord à la place exacte de la vidéo postée (86 px plus bas que V40).
 - V42 : `h51.html` + `dash5.js` + `streamer14.py`. V41 avec le tableau de bord étiré vers le bas pour remplir le même cadre que le schéma (1080×1157, de y = 338 à 1495).
 - V43 : `sans_reaction.sh`. V42 sans le streamer ni sa voix, pour que Samuel ajoute lui-même la réaction ; restent les deux bruitages de la transition.
+
+## Commentaire avec photo, puis fiches de note (V44)
+- `moi-aussi/` : copie plan par plan d’une pub TikTok de l’app PSL (carré 1080×1080, 10,27 s). `photo.py` prépare la photo (`python photo.py fichier.jpg` pour en mettre une autre), `hnp.html` contient tous les plans, `rendu.sh` fabrique la vidéo. Photo et vidéo de référence non versionnées.
