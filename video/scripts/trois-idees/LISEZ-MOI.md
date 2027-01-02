@@ -85,3 +85,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V37 : `h46.html` + `dash3.js` + `streamer9.py`. La vidéo postée (8 650 vues) à l’identique : même fond, même son, même tableau de bord noir. Changé : transition en un seul mouvement, cases animées une par une, courbe moins haute et onglets à droite de lui (rien de caché), sans halo.
 - V38 : `h47.html` + `streamer10.py`. V37 avec le schéma en couleur (fond6.png) ; rien d’autre ne change.
 - V39 : `h48.html` + `dash4.js` + `streamer11.py`. V38 avec le tableau de bord d’origine en entier (mêmes proportions, au-dessus de sa tête), fixe, sans animation. Son : chaîne audio de `meme_virale3.py` (ligne 45) sans `atempo` et sans le pop de 9,35 s.
+- V40 : `h49.html` + `dash4.js` + `streamer12.py`. V39 avec le tableau de bord à la taille de la vidéo postée (Samuel ne veut pas qu’il soit réduit).
