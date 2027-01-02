@@ -88,3 +88,4 @@ Version suivante, demandée par l'utilisateur (« Optimise de 3 cm », un seul �
 - V40 : `h49.html` + `dash4.js` + `streamer12.py`. V39 avec le tableau de bord à la taille de la vidéo postée (Samuel ne veut pas qu’il soit réduit).
 - V41 : `h50.html` + `dash4.js` + `streamer13.py`. V40 avec le tableau de bord à la place exacte de la vidéo postée (86 px plus bas que V40).
 - V42 : `h51.html` + `dash5.js` + `streamer14.py`. V41 avec le tableau de bord étiré vers le bas pour remplir le même cadre que le schéma (1080×1157, de y = 338 à 1495).
+- V43 : `sans_reaction.sh`. V42 sans le streamer ni sa voix, pour que Samuel ajoute lui-même la réaction ; restent les deux bruitages de la transition.
